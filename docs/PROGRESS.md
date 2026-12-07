@@ -14,6 +14,12 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
+
+ARPIT chose "Open Home first, keep intro aside" after the UX review found the intro (about 10.6 MB before Home) stood between visitors and the club.
+- `/` redirects to `/home`. The painted intro is unchanged at `/intro` (full screen, no nav); Skip and the canopy still land on Home. Home's footer has a "Watch the intro" link. Switching back is one line in `app/page.tsx`.
+- Tests: Vitest 106/106; sweep and home specs 46 passed, 2 failed (the expected "API OK", no backend). entry.spec now visits /intro (not run this round: software WebGL makes it take several minutes).
+
 ## 2026-12-07 (2:30 PM IST): Quick plans and the new Discover are in the real site (ARPIT: "push it in")
 
 - Home and the contents now have Quick plans as chapter II (I to VIII); it borrows the Vibers like you clip until ARPIT sends one. `/plans` keeps its own page.

@@ -174,7 +174,12 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
         </nav>
 
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-4 text-sm text-muted">
-          <span>Design preview: everyone here is a fictional sample Viber. </span>
+          <span>
+            Design preview: everyone here is a fictional sample Viber.{" "}
+            <a href="/intro" className="link">
+              Watch the intro
+            </a>
+          </span>
           <span className="flex items-center gap-2">
             <span className="kicker">System status</span> <HealthStatus />
           </span>

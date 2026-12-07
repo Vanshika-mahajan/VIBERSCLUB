@@ -28,7 +28,7 @@ test("the door opens onto the Earth with the keyboard", async ({ page }) => {
   // software WebGL is slow on CI machines (about a frame a second with the Earth behind the door)
   test.setTimeout(360_000);
   const errors = consoleErrors(page);
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/intro", { waitUntil: "load" });
   await expect(page.locator('[data-entry][data-state="ready"]')).toBeAttached({ timeout: 60_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).include("[data-entry]").analyze();
@@ -45,7 +45,7 @@ test("the door opens onto the Earth with the keyboard", async ({ page }) => {
 
 test("a tap on the door opens it too", async ({ page }) => {
   test.setTimeout(360_000);
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/intro", { waitUntil: "load" });
   await expect(page.locator('[data-entry][data-state="ready"]')).toBeAttached({ timeout: 60_000 });
   await page.getByRole("button", { name: "Open the door to Vibers Club" }).click();
   await expect(page.locator("[data-entry]")).toHaveCount(0, { timeout: 150_000 });
@@ -54,7 +54,7 @@ test("a tap on the door opens it too", async ({ page }) => {
 
 test("the Unveil What Awaits button opens it", async ({ page }) => {
   test.setTimeout(360_000);
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/intro", { waitUntil: "load" });
   await expect(page.locator('[data-entry][data-state="ready"]')).toBeAttached({ timeout: 60_000 });
   const unveil = page.getByRole("button", { name: "Unveil What Awaits" });
   await expect(unveil).toBeInViewport();
@@ -66,7 +66,7 @@ test("the Unveil What Awaits button opens it", async ({ page }) => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("goes straight to Home, with no entry", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/intro");
     await expect(page.locator("[data-entry]")).toHaveCount(0, { timeout: 20_000 });
     await reachesHome(page);
   });
