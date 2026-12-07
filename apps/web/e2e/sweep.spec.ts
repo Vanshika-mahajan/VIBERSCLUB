@@ -22,6 +22,7 @@ const routes = [
   "/vibers/meera-kapoor",
   "/universe",
   "/plans",
+  "/palette-preview",
 ];
 
 test.beforeEach(async ({ page }) => {
