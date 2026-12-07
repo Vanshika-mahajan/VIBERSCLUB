@@ -1,139 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PlansScreen } from "@/features/plans/PlansScreen";
+import { BRAND, CURRENT, presets, theme, type BgBase, type Strengths } from "./mix";
 
 /**
- * Preview of colour strengths taken from ARPIT's reference picture (2026-12-07): warmer cream,
- * deep olive instead of espresso, dusk blue as the second voice instead of sage, amber kept as the
- * action. It overrides the theme tokens on this page only; nothing else on the site changes.
+ * Palette lab (ARPIT, 2026-12-07): the same four colours (Ivory, Espresso, Sage, Amber), with a slider
+ * for how strong each one is, and the page background free to take any of them. While this page is open
+ * the whole site takes the mix (top line and contents too); the Vibers Club logo keeps its own colours.
+ * Nothing is saved: leaving the page puts the site back as it was.
  */
-type Base = {
-  paper: string; recess: string; surface: string; sand: string;
-  ink: string; ink2: string; muted: string;
-  dark: string; darkHover: string;
-  second: string; secondDeep: string; secondNum: string; wash: string;
-  amber: string; amberHover: string; amberText: string;
-};
-
-const tokens = (b: Base) =>
-  ({
-    "--color-canvas": b.paper,
-    "--color-recess": b.recess,
-    "--color-surface": b.surface,
-    "--color-raised": b.surface,
-    "--color-ivory": b.paper,
-    "--color-ink": b.ink,
-    "--color-ink2": b.ink2,
-    "--color-muted": b.muted,
-    "--color-espresso": b.dark,
-    "--color-olive": b.dark,
-    "--color-brand": b.dark,
-    "--color-brand-hover": b.darkHover,
-    "--color-cta": b.amber,
-    "--color-cta-hover": b.amberHover,
-    "--color-on-amber": b.ink,
-    "--color-on-cta": b.paper,
-    "--color-accent": b.amberText,
-    "--color-sage": b.second,
-    "--color-sage-ink": b.second,
-    "--color-sage-deep": b.secondDeep,
-    "--color-sage-num": b.secondNum,
-    "--color-accent-wash": b.wash,
-    "--color-mist": b.wash,
-    "--color-sand": b.sand,
-    "--color-line": "rgba(40, 40, 20, 0.14)",
-    "--color-line2": "rgba(40, 40, 20, 0.3)",
-  }) as Record<string, string>;
-
-type Option = { id: string; label: string; note: string; swatches: [string, string][]; base?: Base };
-
-const options: Option[] = [
-  {
-    id: "current", label: "Current", note: "What the site uses today.",
-    swatches: [["Ivory", "#F7F2E8"], ["Espresso", "#2A1B13"], ["Sage", "#879A6B"], ["Amber", "#D5851F"]],
-  },
-  {
-    id: "a", label: "A · From your picture", note: "Cream paper, deep olive for structure, dusk blue for people and places.",
-    swatches: [["Cream", "#F8EBDB"], ["Deep olive", "#32331E"], ["Dusk blue", "#3B5C6F"], ["Amber", "#DE7E1E"]],
-    base: { paper: "#F8EBDB", recess: "#FBF3E8", surface: "#F1E2CE", sand: "#E8DAC5", ink: "#282814", ink2: "#3E3E28", muted: "#5E5B45", dark: "#32331E", darkHover: "#45462C", second: "#3B5C6F", secondDeep: "#2E4A5A", secondNum: "#4E7186", wash: "#DCE4E6", amber: "#DE7E1E", amberHover: "#E8963F", amberText: "#9A4F0A" },
-  },
-  {
-    id: "b", label: "B · Sky leads", note: "The blue sky becomes the strong colour; olive moves to tags.",
-    swatches: [["Sand", "#F5EDE0"], ["Dusk navy", "#233746"], ["Olive", "#4F5634"], ["Amber", "#DE7E1E"]],
-    base: { paper: "#F5EDE0", recess: "#FAF5EC", surface: "#ECE2D2", sand: "#E4DACA", ink: "#1E2A33", ink2: "#33414B", muted: "#55606A", dark: "#233746", darkHover: "#30495B", second: "#4F5634", secondDeep: "#3E4428", secondNum: "#656C47", wash: "#E3E4D3", amber: "#DE7E1E", amberHover: "#E8963F", amberText: "#9A4F0A" },
-  },
-  {
-    id: "c", label: "C · Soft olive", note: "Lighter paper and a gentler olive; calm and airy.",
-    swatches: [["Light cream", "#F6EFE2"], ["Olive", "#3A3B26"], ["Moss", "#5F6E45"], ["Amber", "#D5851F"]],
-    base: { paper: "#F6EFE2", recess: "#FBF7EF", surface: "#EEE6D6", sand: "#E3E7D5", ink: "#2C2C1C", ink2: "#424230", muted: "#5F5E4B", dark: "#3A3B26", darkHover: "#4C4D33", second: "#5F6E45", secondDeep: "#4A5735", secondNum: "#6E7D53", wash: "#E3E7D5", amber: "#D5851F", amberHover: "#E29A40", amberText: "#8A4F0C" },
-  },
-  {
-    id: "d", label: "D · Golden hour", note: "Peachier paper, the darkest olive, brighter amber and a lighter blue.",
-    swatches: [["Peach cream", "#F9E8D3"], ["Night olive", "#2B2A1A"], ["Lake blue", "#4A7086"], ["Bright amber", "#E5761A"]],
-    base: { paper: "#F9E8D3", recess: "#FCF2E6", surface: "#F2DFC7", sand: "#EAD8C0", ink: "#24231A", ink2: "#3B3A2A", muted: "#5D5847", dark: "#2B2A1A", darkHover: "#3E3D28", second: "#3F6478", secondDeep: "#30505F", secondNum: "#4A7086", wash: "#DCE6EA", amber: "#E5761A", amberHover: "#EE8F3C", amberText: "#9A4706" },
-  },
-];
+const bgNames: Record<BgBase, string> = { ivory: "Ivory", sage: "Sage", amber: "Amber", espresso: "Espresso" };
 
 export function PalettePreview() {
-  const [mode, setMode] = useState("a");
-  const option = options.find((o) => o.id === mode)!;
-  // the whole page takes the colours (top line and contents too), and goes back when you leave it
+  const [s, setS] = useState<Strengths>(presets[1].s);
+  const t = useMemo(() => theme(s), [s]);
+  const up = (patch: Partial<Strengths>) => setS((x) => ({ ...x, ...patch }));
+
   useEffect(() => {
-    if (!option.base) return;
     const root = document.documentElement;
-    const entries = Object.entries(tokens(option.base));
+    const entries = Object.entries(t.tokens);
     for (const [k, v] of entries) root.style.setProperty(k, v);
-    document.body.style.background = option.base.paper;
+    document.body.style.background = t.paper;
+    document.body.style.color = t.tokens["--color-ink"];
     return () => {
       for (const [k] of entries) root.style.removeProperty(k);
       document.body.style.background = "";
+      document.body.style.color = "";
     };
-  }, [option]);
+  }, [t]);
+
+  const slider = (key: "espresso" | "sage" | "amber", label: string) => (
+    <label className="block">
+      <span className="flex items-center justify-between text-sm">
+        <span className="flex items-center gap-2 font-semibold">
+          <span className="inline-block h-4 w-4 border border-line2" style={{ background: BRAND[key] }} aria-hidden="true" />
+          {label}
+        </span>
+        <span className="text-muted">{s[key] === 50 ? "as today" : s[key] < 50 ? "softer" : "stronger"} · {s[key]}</span>
+      </span>
+      <input type="range" min={0} max={100} value={s[key]} onChange={(e) => up({ [key]: Number(e.target.value) })} className="mt-2 w-full accent-[var(--color-cta)]" />
+    </label>
+  );
+
   return (
     <div>
-      <div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="kicker">Palette preview</h1>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Palette">
-            {options.map((o) => (
-              <button key={o.id} type="button" className="chip" aria-pressed={mode === o.id} onClick={() => setMode(o.id)}>
-                {o.label}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="kicker">Palette lab · same four colours</h1>
+        <button type="button" className="link text-sm" onClick={() => setS(CURRENT)}>Back to today</button>
+      </div>
+
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Starting mixes">
+        {presets.map((p) => (
+          <button key={p.id} type="button" className="chip" aria-pressed={JSON.stringify(p.s) === JSON.stringify(s)} onClick={() => setS(p.s)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <section aria-label="Strengths" className="mb-8 grid gap-6 border-y border-ink py-5 md:grid-cols-2">
+        <div>
+          <p className="mb-2 text-sm font-semibold">Page background</p>
+          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Background colour">
+            {(Object.keys(BRAND) as BgBase[]).map((b) => (
+              <button key={b} type="button" className="chip" aria-pressed={s.bg === b} onClick={() => up({ bg: b, bgAmount: b === "ivory" ? 0 : s.bgAmount || 25 })}>
+                <span className="inline-block h-3 w-3 border border-line2" style={{ background: BRAND[b] }} aria-hidden="true" />
+                {bgNames[b]}
               </button>
             ))}
           </div>
+          <label className="block">
+            <span className="flex justify-between text-sm">
+              <span>How much {bgNames[s.bg]}</span>
+              <span className="text-muted">{s.bg === "ivory" ? "plain paper" : `${s.bgAmount}%`}</span>
+            </span>
+            <input type="range" min={0} max={100} value={s.bgAmount} disabled={s.bg === "ivory"} onChange={(e) => up({ bgAmount: Number(e.target.value) })} className="mt-2 w-full accent-[var(--color-cta)]" />
+          </label>
+          <p className="mt-3 text-xs text-muted">
+            Paper now <b className="text-ink">{t.paper.toUpperCase()}</b>
+            {t.dark ? " · a dark page, so the text turns ivory" : ""}
+          </p>
         </div>
-        <p className="mb-3 text-sm text-ink2">{option.note} The Vibers Club logo stays the same in every option.</p>
-        <ul className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Colours">
-          {option.swatches.map(([name, hex]) => (
-            <li key={name} className="border border-line">
-              <span className="block h-16" style={{ background: hex }} />
-              <span className="block px-3 py-2 text-sm">
-                <b className="block">{name}</b>
-                <span className="text-muted">{hex}</span>
-              </span>
+        <div className="grid gap-4">
+          {slider("espresso", "Espresso (type, lines, bands)")}
+          {slider("sage", "Sage (people and places)")}
+          {slider("amber", "Amber (the main action)")}
+        </div>
+        <ul className="grid gap-1 text-xs md:col-span-2 md:grid-cols-5" aria-label="Readability">
+          {t.checks.map((c) => (
+            <li key={c.label} className="flex items-center gap-1.5">
+              <span className={`inline-block h-2 w-2 rounded-full ${c.ratio >= 4.5 ? "bg-ok" : "bg-danger"}`} aria-hidden="true" />
+              {c.label}: {c.ratio.toFixed(1)}:1 {c.ratio >= 4.5 ? "" : "(too low)"}
             </li>
           ))}
         </ul>
+      </section>
 
-        <section data-tone="dark" className="mb-12 bg-brand px-6 py-10 text-on-cta md:px-10 md:py-14" aria-label="Sample band">
-          <p className="mb-4 text-[0.7rem] tracking-[0.2em] uppercase opacity-80">A cultural lifestyle community</p>
-          <p className="font-display text-[2.6rem] leading-[0.92] font-bold tracking-[-0.03em] md:text-[4.4rem]">
-            Spaces for curious people<span className="text-cta">.</span>
-          </p>
-          <div className="mt-8 grid gap-6 border-t border-white/20 pt-6 sm:grid-cols-3">
-            {[["01", "People", "Meet Vibers on your dates."], ["02", "Places", "Spots locals love."], ["03", "Events", "Bonfires, treks, jams."]].map(([n, t, d]) => (
-              <div key={n}>
-                <span className="text-sm opacity-80">{n}</span>
-                <b className="block font-display text-2xl">{t}</b>
-                <span className="text-sm opacity-85">{d}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section data-tone="dark" className="mb-12 bg-brand px-6 py-10 text-on-cta md:px-10 md:py-14" aria-label="Sample band">
+        <p className="mb-4 text-[0.7rem] tracking-[0.2em] uppercase opacity-80">A cultural lifestyle community</p>
+        <p className="font-display text-[2.6rem] leading-[0.92] font-bold tracking-[-0.03em] md:text-[4.4rem]">
+          Spaces for curious people<span className="text-cta">.</span>
+        </p>
+        <div className="mt-8 grid gap-6 border-t border-current/20 pt-6 sm:grid-cols-3">
+          {[["01", "People", "Meet Vibers on your dates."], ["02", "Places", "Spots locals love."], ["03", "Events", "Bonfires, treks, jams."]].map(([n, title, d]) => (
+            <div key={n}>
+              <span className="text-sm opacity-80">{n}</span>
+              <b className="block font-display text-2xl">{title}</b>
+              <span className="text-sm opacity-85">{d}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <PlansScreen />
-      </div>
+      <PlansScreen />
     </div>
   );
 }
