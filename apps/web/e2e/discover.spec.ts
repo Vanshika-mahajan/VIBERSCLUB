@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+/** Discover without swiping (ARPIT, 2026-12-07): Vibers on your dates and in your plans, one Connect button. */
+test.beforeEach(async ({ page }) => {
+  // sample portraits come from a photo CDN; keep tests independent of the network
+  await page.route("**/images.pexels.com/**", (r) => r.abort());
+  await page.goto("/discover");
+});
+
+test("shows Vibers on your dates, with no Like, Pass or Save", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Vibers on your dates", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Connect with/ }).first()).toBeVisible();
+  for (const name of ["Like", "Pass", "Save"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+});
+
+test("Connect, then Message once they accept", async ({ page }) => {
+  // Meera is a sample Viber who accepts straight away in the demo
+  await page.getByRole("button", { name: "Connect with Meera" }).click();
+  await page.getByRole("link", { name: "Message Meera" }).click();
+  await expect(page).toHaveURL(/\/chats\?with=/);
+});
+
+test("people from a plan you joined show under In your plans", async ({ page }) => {
+  await expect(page.getByText(/Join a plan and the people in it show up here/)).toBeHidden();
+  await page.goto("/plans");
+  await page.getByRole("button", { name: /^Join Momos/ }).click();
+  await page.keyboard.press("Escape");
+  await page.goto("/discover");
+  await expect(page.getByText("In Momos at the bridge stall").first()).toBeVisible();
+});
+
+test("changing your dates changes who is here", async ({ page }) => {
+  const count = page.getByText(/· \d+ Vibers$/);
+  await expect(count).toBeVisible();
+  await page.getByRole("button", { name: "Travellers" }).click();
+  await expect(page.getByRole("button", { name: "Travellers" })).toHaveAttribute("aria-pressed", "true");
+  const before = await count.textContent();
+  const far = new Date();
+  far.setFullYear(far.getFullYear() + 1);
+  const iso = far.toISOString().slice(0, 10);
+  await page.locator("input[type=date]").nth(1).fill(iso);
+  await page.locator("input[type=date]").nth(0).fill(iso);
+  await expect(count).not.toHaveText(before!);
+  await expect(page.getByText(/Nobody on these dates yet/)).toBeVisible();
+});
+
+test("the main navigation stays reachable", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  // Explore is a chapter of Home now: the link takes you there
+  await nav.getByRole("link", { name: "Explore" }).click();
+  await expect(page).toHaveURL(/\/home#explore$/);
+  await expect(page.locator("#explore")).toBeAttached();
+});

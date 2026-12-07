@@ -7,13 +7,13 @@
 
 ```mermaid
 flowchart TD
-    Welcome["Welcome"] --> SignIn["Sign in: Google, Apple, email code"]
+    Welcome["Welcome"] --> SignIn["Sign in: Google or email code"]
     SignIn --> Basics["Name and birthday"]
     Basics --> Onb["Onboarding steps (skippable after status):<br/>status, area, dates, intents, vibe, photo, interests"]
     Onb --> Tabs
 
-    subgraph Tabs["Bottom tabs"]
-        Discover["Discover<br/>card stack, saved Vibers"]
+    subgraph Tabs["Main sections (bottom bar on phones, sidebar on wide screens)"]
+        Discover["Discover<br/>sphere, thought bar, saved Vibers"]
         Events["Events<br/>for you, all, my events, create"]
         Explore["Explore<br/>places, roadmaps, properties"]
         Chats["Chats<br/>requests, conversations"]
@@ -36,7 +36,7 @@ flowchart TD
 | --- | --- |
 | Entry | Welcome; Sign in; Email code; Name and birthday; Under-18 stop |
 | Onboarding | Travel status; Area; Dates and flexibility; Intents; Vibe composer with suggested chips; Interest picker; Photo |
-| Discover | Card stack; Card expanded (Viber profile); Mutual-like prompt; Connection request sheet; Saved Vibers; Empty state |
+| Discover | Sphere with thought bar and chips; Formation of matches; Narrow it down; Why these?; Profile panel (side panel on wide screens, bottom sheet on phones) with like, pass, save; List view; Calm mode; About dialog; Mutual-like prompt; Connection request sheet; Saved Vibers; Empty state. Design source: `docs/design/discovery-prototype.html` and `docs/design/DISCOVERY_DESIGN.md` |
 | Events | For you; All events with filters; Event detail; Register confirmation (paid: payment instructions and disclaimer); Waitlist state; Create event (details, time, place or property, capacity and price, interests confirm, preview); Edit event; Cancel event; My events (hosting, attending, past); Registrants; Send update; Rate event |
 | Explore | Explore home; Places list with filters; Place detail; Roadmaps list; Roadmap detail; Property page |
 | Chats | Requests inbox; Conversations list; Chat; Report message |
@@ -48,8 +48,8 @@ flowchart TD
 
 - **Two minutes to value.** Only travel status is mandatory; every other onboarding step shows "Skip".
 - **Explain every match** in one line on the card.
-- **Ask for push permission after a meaningful moment** (first like, first RSVP), not on first launch.
+- **Mobile first:** design every page for a 360 px wide phone screen first, then widen. Offer "Add to Home Screen" after a meaningful moment (first like, first RSVP), not on first visit.
 - **Safety in reach:** Block and Report in the overflow menu of every profile, chat, event, review and property.
 - **Patchy networks:** show cached lists, queue chat sends, and show clear retry states.
 - **Honest data:** places and roadmaps show "Curated by Vibers Club"; paid events show "Pay the host directly; Vibers Club does not handle payments or refunds".
-- **Accessibility:** minimum 44 pt touch targets; text scales with system font size; colour is never the only signal.
+- **Accessibility:** minimum 44 px touch targets; text scales with browser zoom; colour is never the only signal; keyboard navigation works on desktop.

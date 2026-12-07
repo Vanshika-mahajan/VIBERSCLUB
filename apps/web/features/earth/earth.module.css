@@ -1,0 +1,89 @@
+/* The Earth behind the door on the first page (DoorToEarth, EarthStage). */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.canvas[data-live] {
+  opacity: 1;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* behind the door on the first page, as the camp was */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: #05040b;
+}
+
+/* the place name under Manali, as the journey showed it (journey/discovery.module.css) */
+.place {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 24px);
+  transform: translateX(-50%);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  background: rgba(6, 10, 26, 0.5);
+  border: 1px solid rgba(231, 188, 105, 0.45);
+  backdrop-filter: blur(6px);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fbe7c2;
+  text-shadow: 0 0 18px rgba(231, 188, 105, 0.65);
+  opacity: 0;
+}
+
+.placeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd9a0;
+  box-shadow:
+    0 0 0 4px rgba(255, 217, 160, 0.18),
+    0 0 16px 4px rgba(255, 196, 120, 0.7);
+}
+
+/* the meadow still between the Earth and the door (DoorToEarth): seen only if the 3D fails to draw */
+.still {
+  position: fixed;
+  inset: 0;
+  z-index: 57;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%; /* the door stands a little right of centre */
+}
+
+/* the home page's own colour, opening out from the centre at the end of the dive (as in the journey) */
+.arrive {
+  --r: -30%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--color-canvas);
+  -webkit-mask-image: radial-gradient(circle at 50% 58%, #000 var(--r), transparent calc(var(--r) + 45%));
+  mask-image: radial-gradient(circle at 50% 58%, #000 var(--r), transparent calc(var(--r) + 45%));
+}

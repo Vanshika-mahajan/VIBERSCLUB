@@ -1,0 +1,733 @@
+@import "tailwindcss";
+
+/* Vibers Club look: THE EDITORIAL CLUB (2026-11-05). An independent culture magazine crossed with a
+   members club and a fashion label. Warm Ivory and Deep Espresso carry almost everything (pages, type,
+   navigation, buttons, hairlines). Sage Green is atmosphere: photo toning, big numbers, quiet washes.
+   Amber Glow is jewellery: small dots, active states, one highlight at a time. Flat colour, hairlines,
+   square corners on surfaces, no glow, no heavy shadow, no glass. Syne for brand, hero and section
+   titles; Inter for everything else. Every text pairing is at least 4.5:1, so sage and amber are never
+   small text on ivory; their darker text shades are accent and sage-ink.
+   `static` emits every token as a CSS variable, so CSS modules and canvas code can read them too.
+   No apostrophes in comments inside this block: Tailwind drops every token after one. */
+@theme static {
+  /* the palette, by name */
+  --color-ivory: #f7f2e8;
+  --color-espresso: #2a1b13;
+  --color-sage: #879a6b;
+  --color-sage-ink: #5e6e48;
+  /* sage deep enough for oversized numbers on ivory (3.3:1, the large-type minimum is 3:1) */
+  --color-sage-num: #798b5e;
+  --color-amber: #d5851f;
+  /* sage at its deepest: the olive of dark atmospheric bands, ivory type on it */
+  --color-olive: #343824;
+  /* older names, kept so every screen follows the palette */
+  --color-butter: #f7f2e8;
+  --color-vanilla: #f7f2e8;
+  --color-deep-plum: #2a1b13;
+  --color-almond: #efe8da;
+  --color-lavender: #879a6b;
+  --color-cherry: #2a1b13;
+  --color-mulberry: #2a1b13;
+  --color-plum: #4a382c;
+  --color-ivy: #efe8da;
+  --color-moss: #dfe3d2;
+  --color-leaf: #879a6b;
+
+  /* surfaces: recess (wells, inputs), canvas (the page), surface (panels), raised (hover, menus) */
+  --color-recess: #fbf8f1;
+  --color-canvas: #f7f2e8;
+  --color-surface: #efe8da;
+  --color-raised: #f2ecdf;
+  /* sand is now a pale sage: photo grounds, the other side of a chat */
+  --color-sand: #dfe3d2;
+  /* brand: Deep Espresso fills for active and selected things, with ivory type */
+  --color-brand: #2a1b13;
+  --color-brand-hover: #3d2a1f;
+  --color-brand-deep: #2a1b13;
+  --color-brand-ink: #2a1b13;
+  /* the main call to action, one per screen: Amber, set in espresso (5.6 to 1) */
+  --color-cta: #d5851f;
+  --color-cta-hover: #e29a40;
+  --color-on-amber: #2a1b13;
+  --color-on-cta: #f7f2e8;
+  /* accent: a readable dark amber for small text and icons; a pale sage wash behind tags */
+  --color-accent: #8a4f0c;
+  --color-accent-hover: #2a1b13;
+  --color-accent-wash: #e4e7d8;
+  --color-rose: #879a6b;
+  --color-rose-wash: #e4e7d8;
+  /* highlight: the one jewel (active dots, new marks): Amber Glow */
+  --color-highlight: #d5851f;
+  /* the second world (places, nature): sage washes with espresso line work */
+  --color-forest: #efe8da;
+  --color-forest-surface: #e4e7d8;
+  --color-support: #879a6b;
+  --color-mist: #e4e7d8;
+  --color-mist-deep: #d6dcc6;
+  /* type: Deep Espresso, a softer espresso for body, a muted brown for metadata */
+  --color-ink: #2a1b13;
+  --color-ink2: #4a382c;
+  --color-muted: #6b5a4d;
+  --color-silver: #a89b8c;
+  --color-line: rgba(42, 27, 19, 0.14);
+  --color-line2: rgba(42, 27, 19, 0.3);
+  --color-on-dark: #f7f2e8;
+  /* type on a sage wash: sage at its deepest, 5.7 to 1 */
+  --color-on-wine: #4d5b3a;
+  --color-sage-deep: #4d5b3a;
+  --color-on-forest: #2a1b13;
+  /* status, readable on ivory */
+  --color-ok: #3f5a2a;
+  --color-warn: #8a4f0c;
+  --color-danger: #a8261c;
+  --color-danger-hover: #861d15;
+  --color-danger-fill: #a8261c;
+  --color-focus: #2a1b13;
+
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne Variable", Syne, "Inter Variable", ui-sans-serif, sans-serif;
+  /* the door and the Earth keep their own serif, exactly as they were */
+  --font-serif: "Fraunces Variable", Fraunces, ui-serif, Georgia, serif;
+  /* shadows: none on surfaces, which rely on hairlines; only floating things get a faint lift */
+  --shadow-soft: 0 18px 40px -30px rgba(42, 27, 19, 0.28);
+  --shadow-card: none;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  /* flat, warm vanilla: the yellow world */
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* edge to edge sections (100vw) must not add a sideways scroll */
+  overflow-x: clip;
+}
+
+/* a fine grain over everything, like printed paper; never over text contrast */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+::selection {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@layer components {
+  /* a panel: flat ivory paper with a hairline edge and square corners, no shadow */
+  .card {
+    @apply rounded-[2px] border border-line bg-surface;
+  }
+  /* pills, used selectively: tags and filters only */
+  .chip {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-full border border-line2 bg-transparent px-3 text-[0.8rem] font-medium tracking-[0.01em] whitespace-nowrap text-ink2;
+  }
+  button.chip {
+    @apply cursor-pointer transition duration-300 hover:border-ink hover:text-ink;
+  }
+  /* selected: espresso, the club colour for "this one" */
+  .chip[aria-pressed="true"],
+  .chip[aria-selected="true"] {
+    @apply border-brand bg-brand text-on-cta;
+  }
+  /* the main action: a solid espresso bar set in ivory, square, medium weight */
+  .btn {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-cta bg-cta px-5 text-[0.9rem] font-medium tracking-[0.02em] text-on-amber transition duration-300 hover:bg-cta-hover active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45;
+  }
+  .btn-accent {
+    @apply border-brand bg-brand text-on-cta hover:bg-brand-hover;
+  }
+  .btn-danger {
+    @apply border-danger-fill bg-danger-fill text-ivory hover:bg-danger-hover;
+  }
+  /* the quiet action: a thin espresso line */
+  .btn-ghost {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-ink bg-transparent px-5 text-[0.9rem] font-medium tracking-[0.02em] text-ink transition duration-300 hover:bg-ink hover:text-on-cta active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45;
+  }
+  .btn-sm {
+    @apply h-9 px-4 text-[0.82rem];
+  }
+  .kicker {
+    @apply text-[0.68rem] font-medium tracking-[0.18em] text-ink2 uppercase;
+  }
+  .link {
+    @apply font-medium text-brand-ink underline decoration-line2 decoration-1 underline-offset-4 hover:decoration-ink;
+  }
+  .field {
+    @apply w-full rounded-[2px] border border-line2 bg-recess px-3 py-2.5 text-ink outline-none placeholder:text-muted/80 focus:border-ink focus:ring-0;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-danger/60 focus:border-danger;
+  }
+  .display {
+    @apply font-display font-bold tracking-[-0.025em] text-ink;
+  }
+  /* one word in a headline, picked out in dark amber */
+  .accent-word {
+    @apply font-display text-accent not-italic;
+  }
+  /* an arrow that leans forward when its link is hovered */
+  .arrow {
+    @apply inline-block transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)];
+  }
+  a:hover .arrow,
+  button:hover .arrow {
+    @apply translate-x-1;
+  }
+}
+
+/* arriving from the door: the club home settles in out of the journey's last frame, which is this
+   same page colour, so the hand-off reads as one move. Set and cleared by the journey screen. */
+@keyframes vc-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+}
+html[data-arrived] body > .vc-contents,
+html[data-arrived] body > main {
+  animation: vc-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+html[data-arrived] body > main {
+  animation-delay: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-arrived] body > .vc-contents,
+  html[data-arrived] body > main {
+    animation: vc-fade 0.3s ease-out both;
+  }
+}
+@keyframes vc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The page column. On wider screens it keeps clear of the docked contents at the left: --main-ml is
+   the column's left margin and --main-pl its padding, so edge-to-edge parts (.vc-bleed) can reach
+   back to the edge of the screen. */
+:root {
+  --main-ml: 0px;
+  --main-pl: 1rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --main-pl: 2.5rem;
+    --main-ml: max(0px, calc((100vw - 64rem) / 2));
+  }
+  :root:has(body > .vc-contents) {
+    --main-ml: max(232px, calc((100vw - 64rem) / 2));
+  }
+}
+body > main {
+  margin-left: var(--main-ml);
+  margin-right: auto;
+  padding-left: var(--main-pl);
+  width: min(64rem, calc(100% - var(--main-ml)));
+  max-width: none;
+}
+.vc-bleed {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(-1 * (var(--main-ml) + var(--main-pl)));
+}
+
+/* behind the top line: paper, once the page under it is paper, with a hairline */
+.vc-band {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 42;
+  height: calc(68px + env(safe-area-inset-top));
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.vc-band.is-paper {
+  opacity: 1;
+}
+/* The wordmark, top left: back to the top of Home. Ivory over the dark opening, espresso on paper. */
+.vc-word {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  font: 800 1.2rem/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--color-ivory);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.vc-word.is-paper {
+  color: var(--color-espresso);
+}
+/* The logo block: a solid block in the wordmark colour (currentColor), the letters in the opposite colour.
+   VIBERS heavy, CLUB light, both in the display face. */
+.vc-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.5em 0.8em;
+  background: currentColor;
+  font: 800 0.95rem/1 var(--font-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.vc-logo b,
+.vc-logo span {
+  color: var(--color-espresso);
+  transition: color 0.3s;
+}
+.vc-logo b {
+  font-weight: 800;
+}
+.vc-logo span {
+  font-weight: 400;
+}
+.vc-word.is-paper .vc-logo b,
+.vc-word.is-paper .vc-logo span {
+  color: var(--color-ivory);
+}
+.vc-word:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+/* + Post, in the top line: a thin outline, square, in the colour of what is under it */
+.vc-plus {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: var(--color-ivory);
+  font: 500 13px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background 0.2s;
+}
+.vc-plus.is-paper {
+  color: var(--color-espresso);
+}
+/* a narrow phone keeps only the + */
+@media (max-width: 520px) {
+  .vc-plus {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .vc-plus span {
+    display: none;
+  }
+}
+.vc-plus:hover {
+  background: rgb(247 242 232 / 0.14);
+}
+.vc-plus.is-paper:hover {
+  background: rgb(42 27 19 / 0.06);
+}
+.vc-plus:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+/* the posting sheet */
+.vc-sheet {
+  width: min(1040px, calc(100vw - 24px));
+  max-height: calc(100svh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-line2);
+  border-radius: 2px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overflow: auto;
+}
+.vc-sheet::backdrop {
+  background: rgb(42 27 19 / 0.55);
+}
+.vc-sheet__body {
+  position: relative;
+  padding: 28px 22px 22px;
+}
+.vc-sheet__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line2);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* Top right: the bell (on Home) and your initial, which opens your profile */
+.vc-top {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vc-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-line2);
+  transition: transform 0.2s ease;
+}
+.vc-bell:hover {
+  transform: scale(1.04);
+}
+.vc-profile__button {
+  position: relative;
+  display: block;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--color-line2);
+  transition: transform 0.2s ease;
+}
+.vc-profile__button:hover {
+  transform: scale(1.04);
+}
+.vc-profile__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.vc-profile__badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+/* full screen pages (the door, the universe) have no contents or top line to make room for */
+body:not(:has(> .vc-contents)) > main {
+  padding-top: 1.5rem;
+  padding-bottom: 7rem;
+}
+@media (min-width: 768px) {
+  body:not(:has(> .vc-contents)) > main {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+  }
+}
+
+/* Discover's wheel: names the sphere and the gallery under it, at the right edge */
+.vc-wheel {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  top: 50%;
+  z-index: 30;
+  width: min(240px, 48vw);
+  height: 150px;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  font-family: var(--font-display);
+}
+.vc-wheel .option-wheel__item {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 640px) {
+  /* on a phone it sits at the side of the sphere, clear of the thought box */
+  .vc-wheel {
+    top: 34%;
+    width: 42vw;
+    height: 96px;
+  }
+  .vc-wheel .option-wheel__item {
+    font-size: 0.8rem;
+  }
+}
+
+/* Explore's wheel: under the section switch, it sticks to the top of the screen while you scroll,
+   so you can jump between parts from anywhere; on wide screens it floats at the right edge like Discover's */
+.vc-wheel--inline {
+  position: sticky;
+  right: auto;
+  top: env(safe-area-inset-top);
+  z-index: 35;
+  width: auto;
+  height: 100px;
+  margin: 0 0 8px;
+  transform: none;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line);
+}
+.vc-explore-wheel--side {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .vc-explore-wheel--side {
+    display: block;
+  }
+  .vc-explore-wheel--inline {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .vc-wheel.vc-wheel--inline {
+    top: env(safe-area-inset-top);
+    width: auto;
+    height: 108px;
+  }
+  .vc-wheel--inline .option-wheel__item {
+    font-size: 0.95rem;
+  }
+}
+/* jumping to a part of Explore lands its heading just below the sticky wheel */
+@media (max-width: 1279px) {
+  #places,
+  #posts-like-yours,
+  #day-plans {
+    scroll-margin-top: 112px;
+  }
+}
+
+/* a selected chip keeps its ivory type under the pointer (the hover colour used to hide it) */
+.chip[aria-pressed="true"]:hover,
+.chip[aria-selected="true"]:hover {
+  color: var(--color-on-cta);
+}
+
+/* What's new: the tabs are words, the current one underlined; rows are ruled; faces are sage-toned
+   squares (initials on sage, photos in their own colours); the unread mark stays a small amber dot */
+.vc-inbox [role="tablist"] {
+  gap: 22px;
+}
+.vc-inbox [role="tablist"] .chip {
+  height: auto;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-muted);
+  font: 700 1.15rem/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 6px;
+}
+.vc-inbox .vc-inbox [role="tablist"] .chip {
+  font-size: 0.95rem;
+}
+.vc-inbox [role="tablist"] .chip:hover {
+  color: var(--color-ink);
+}
+.vc-inbox [role="tablist"] .chip[aria-selected="true"] {
+  background: none;
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+.vc-inbox__head {
+  padding: 22px 0 8px;
+  border-top: 1px solid var(--color-ink) !important;
+  color: var(--color-sage-ink);
+  font: 500 0.68rem/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.vc-inbox .bg-accent-wash {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-sage-ink);
+  color: var(--color-ivory);
+  isolation: isolate;
+}
+
+/* PALETTE IN USE (2026-11-06). Ivory and Espresso carry the page; Sage brings atmosphere as deep olive
+   bands and quiet labels; Amber is jewellery: the full stop of the headline, the where-you-are markers, the badge and the moment a link is touched. A fine film grain sits
+   over everything so paper and photographs share one printed surface. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .1 0 0 0 0 .07 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* the count on the bell: an amber bead */
+.vc-profile__badge {
+  background: var(--color-amber);
+  color: var(--color-espresso);
+}
+/* small labels carry the sage */
+.kicker {
+  color: var(--color-sage-ink);
+}
+/* a link, touched, underlines in amber */
+.link:hover,
+.link:focus-visible {
+  text-decoration-color: var(--color-amber);
+  text-decoration-thickness: 2px;
+}
+/* A band of colour from the page column to the right edge of the screen (to both edges on phones),
+   its content still on the column. Espresso for a dark section, olive for an atmospheric one. */
+.vc-panel {
+  --bleed: calc(100vw - 100% - var(--main-ml) - var(--main-pl));
+  margin-right: calc(-1 * var(--bleed));
+  padding: clamp(28px, 4vw, 52px) calc(var(--bleed) + clamp(20px, 3vw, 40px)) clamp(28px, 4vw, 52px)
+    clamp(20px, 3vw, 40px);
+  color: var(--color-ivory);
+}
+@media (max-width: 767px) {
+  .vc-panel {
+    margin-left: calc(-1 * var(--main-pl));
+    margin-right: calc(-1 * var(--main-pl));
+    padding: 28px var(--main-pl);
+  }
+}
+.vc-panel--espresso {
+  background: var(--color-espresso);
+}
+.vc-panel--olive {
+  background: var(--color-olive);
+}
+.vc-panel .kicker,
+.vc-panel .text-muted,
+.vc-panel .text-ink2 {
+  color: rgb(247 242 232 / 0.72);
+}
+.vc-panel .text-ink,
+.vc-panel .link {
+  color: var(--color-ivory);
+}
+.vc-panel .border-line2,
+.vc-panel .border-ink {
+  border-color: rgb(247 242 232 / 0.22);
+}
+.vc-panel .chip {
+  border-color: rgb(247 242 232 / 0.5);
+  background: transparent;
+  color: var(--color-ivory);
+}
+.vc-panel .btn-accent {
+  border-color: var(--color-ivory);
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+}
+.vc-panel .btn-accent:hover {
+  background: transparent;
+  color: var(--color-ivory);
+}
+.vc-panel .btn-ghost {
+  border-color: rgb(247 242 232 / 0.6);
+  color: var(--color-ivory);
+}
+.vc-panel .btn-ghost:hover {
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+}
+/* numbered rows on a band: the numeral in amber on hover, the arrow in a thin square */
+.vc-panel .vc-num {
+  color: rgb(247 242 232 / 0.6);
+  transition: color 0.3s;
+}
+.vc-panel a:hover .vc-num {
+  color: var(--color-amber);
+}
+.vc-panel .vc-go {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(247 242 232 / 0.5);
+  font-size: 1rem;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.vc-panel a:hover .vc-go {
+  background: var(--color-amber);
+  border-color: var(--color-amber);
+  color: var(--color-espresso);
+}
+
+/* PALETTE BALANCE (2026-11-20). Each colour has one job you can feel on every page:
+   Ivory is the paper. Espresso is the structure: type, hairlines, the selected thing, dark bands.
+   Sage is the second voice, for people and places: tags, photo grounds, labels, the other side of a
+   chat, and a real sage band (Day plans) set in espresso. Amber is the one action on a screen (Join,
+   Host, Post, Send), the open tab, the bell, a touched link. */
+.vc-panel--olive {
+  background: var(--color-sage);
+  color: var(--color-espresso);
+}
+.vc-panel--olive .kicker,
+.vc-panel--olive .text-muted,
+.vc-panel--olive .text-ink2 {
+  color: rgb(42 27 19 / 0.82);
+}
+.vc-panel--olive .text-ink,
+.vc-panel--olive .link {
+  color: var(--color-espresso);
+}
+.vc-panel--olive .border-line2,
+.vc-panel--olive .border-ink {
+  border-color: rgb(42 27 19 / 0.3);
+}
+.vc-panel--olive .vc-num {
+  color: rgb(42 27 19 / 0.7);
+}
+.vc-panel--olive a:hover .vc-num {
+  color: var(--color-espresso);
+}
+.vc-panel--olive .vc-go {
+  border-color: rgb(42 27 19 / 0.5);
+}
+.vc-panel--olive a:hover .vc-go {
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+  color: var(--color-ivory);
+}
+/* a chip waiting to be picked leans sage under the pointer */
+button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+  border-color: var(--color-sage-ink);
+  background: var(--color-mist);
+}
