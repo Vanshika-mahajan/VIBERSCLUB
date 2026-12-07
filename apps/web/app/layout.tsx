@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AppNav />
         <SoundEffects />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-[72px] pb-32 md:px-10 md:pt-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-[72px] pb-32 md:px-10 md:pt-[92px]">
           {children}
         </main>
         <Toaster />

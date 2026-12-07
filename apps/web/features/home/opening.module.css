@@ -8,7 +8,8 @@
 }
 @media (min-width: 768px) {
   .opening {
-    margin-top: -2.5rem;
+    /* matches main's top padding on wide screens (92px, clear of the 68px top line) */
+    margin-top: -92px;
   }
 }
 .stage {

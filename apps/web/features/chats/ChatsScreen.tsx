@@ -144,7 +144,9 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
   const [confirmBlock, setConfirmBlock] = useState(false);
   const end = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // scroll only the message list: scrollIntoView also scrolled the page, which slid the header under the top bar
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [list.length]);
 
   const submit = (e: FormEvent) => {
@@ -181,7 +183,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
           </button>
         )}
       </header>
-      <ol className="card min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages with ${v.name}`}>
+      <ol className="card max-h-[58svh] min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages with ${v.name}`}>
         <li className="pb-2 text-center text-xs text-muted">You connected. Meet in public places, and tell someone your plans.</li>
         {list.map((m) => (
           <li key={m.id} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`}>
@@ -225,7 +227,9 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
   const [text, setText] = useState("");
   const end = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // scroll only the message list: scrollIntoView also scrolled the page, which slid the header under the top bar
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [list.length]);
   const ended = status !== "open";
 
@@ -261,7 +265,7 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
           </button>
         )}
       </header>
-      <ol className="card min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages in ${e.title}`}>
+      <ol className="card max-h-[58svh] min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages in ${e.title}`}>
         <li className="pb-2 text-center text-xs text-muted">
           Everyone going is here. The chat closes when the event ends. Meet at {e.meetingPoint}.
         </li>
