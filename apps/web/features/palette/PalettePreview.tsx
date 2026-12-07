@@ -67,7 +67,7 @@ export function PalettePreview() {
           <p className="mb-2 text-sm font-semibold">Page background</p>
           <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Background colour">
             {(Object.keys(P.colours) as BgBase[]).map((b) => (
-              <button key={b} type="button" className="chip" aria-pressed={s.bg === b} onClick={() => up({ bg: b, bgAmount: b === "ivory" ? 0 : s.bgAmount || 25 })}>
+              <button key={b} type="button" className="chip" aria-pressed={s.bg === b} onClick={() => up({ bg: b, bgAmount: b === "ivory" ? 50 : s.bg === "ivory" ? 25 : s.bgAmount })}>
                 <span className="inline-block h-3 w-3 border border-line2" style={{ background: P.colours[b] }} aria-hidden="true" />
                 {bgNames[b]}
               </button>
@@ -75,10 +75,10 @@ export function PalettePreview() {
           </div>
           <label className="block">
             <span className="flex justify-between text-sm">
-              <span>How much {bgNames[s.bg]}</span>
-              <span className="text-muted">{s.bg === "ivory" ? "plain paper" : `${s.bgAmount}%`}</span>
+              <span>{s.bg === "ivory" ? "How strong Ivory (whiter to creamier)" : `How much ${bgNames[s.bg]}`}</span>
+              <span className="text-muted">{s.bg === "ivory" ? (s.bgAmount === 50 ? "as today · 50" : `${s.bgAmount < 50 ? "whiter" : "creamier"} · ${s.bgAmount}`) : `${s.bgAmount}%`}</span>
             </span>
-            <input type="range" min={0} max={100} value={s.bgAmount} disabled={s.bg === "ivory"} onChange={(e) => up({ bgAmount: Number(e.target.value) })} className="mt-2 w-full accent-[var(--color-cta)]" />
+            <input type="range" min={0} max={100} value={s.bgAmount} onChange={(e) => up({ bgAmount: Number(e.target.value) })} className="mt-2 w-full accent-[var(--color-cta)]" />
           </label>
           <p className="mt-3 text-xs text-muted">
             Paper now <b className="text-ink">{t.paper.toUpperCase()}</b>

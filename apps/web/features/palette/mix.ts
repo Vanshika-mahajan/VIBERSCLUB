@@ -29,7 +29,7 @@ export type Strengths = {
   amber: number;
 };
 
-export const CURRENT: Strengths = { set: "today", band: "espresso", bg: "ivory", bgAmount: 0, espresso: 50, sage: 50, amber: 50 };
+export const CURRENT: Strengths = { set: "today", band: "espresso", bg: "ivory", bgAmount: 50, espresso: 50, sage: 50, amber: 50 };
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const toHex = (c: number[]) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
@@ -73,7 +73,13 @@ export function theme(s: Strengths): Theme {
   const P = PALETTES[s.set];
   const C = P.colours;
   const base = C[s.bg];
-  const paper = mix(C.ivory, base, s.bgAmount / 100);
+  // Ivory has its own strength: 0 is near white, 50 is today's Ivory, 100 a deep parchment cream
+  const paper =
+    s.bg === "ivory"
+      ? s.bgAmount <= 50
+        ? mix("#FFFEFB", C.ivory, s.bgAmount / 50)
+        : mix(C.ivory, "#E4D3B4", (s.bgAmount - 50) / 50)
+      : mix(C.ivory, base, s.bgAmount / 100);
   const dark = luminance(paper) < 0.18;
   const espresso = strength(C.ivory, C.espresso, s.espresso, P.deep.espresso);
   const sage = strength(C.ivory, C.sage, s.sage, P.deep.sage);
@@ -143,11 +149,11 @@ export function theme(s: Strengths): Theme {
 export const presets: { id: string; label: string; s: Strengths }[] = [
   { id: "current", label: "Today", s: CURRENT },
   { id: "like-picture", label: "Like my picture", s: { set: "today", band: "sage", bg: "amber", bgAmount: 10, espresso: 62, sage: 100, amber: 58 } },
-  { id: "picture-light", label: "Picture, lighter bands", s: { set: "today", band: "sage", bg: "ivory", bgAmount: 0, espresso: 55, sage: 70, amber: 55 } },
+  { id: "picture-light", label: "Picture, lighter bands", s: { set: "today", band: "sage", bg: "ivory", bgAmount: 50, espresso: 55, sage: 70, amber: 55 } },
   { id: "picture-sage-page", label: "Picture, sage page", s: { set: "today", band: "espresso", bg: "sage", bgAmount: 30, espresso: 60, sage: 90, amber: 60 } },
   { id: "sage-day", label: "Sage paper", s: { set: "today", band: "espresso", bg: "sage", bgAmount: 22, espresso: 50, sage: 70, amber: 55 } },
   { id: "warm", label: "Warm amber paper", s: { set: "today", band: "espresso", bg: "amber", bgAmount: 16, espresso: 60, sage: 45, amber: 65 } },
   { id: "full-sage", label: "Full Sage", s: { set: "today", band: "espresso", bg: "sage", bgAmount: 70, espresso: 70, sage: 80, amber: 60 } },
   { id: "night", label: "Espresso night", s: { set: "today", band: "espresso", bg: "espresso", bgAmount: 100, espresso: 50, sage: 60, amber: 60 } },
-  { id: "bold", label: "Bold ivory", s: { set: "today", band: "espresso", bg: "ivory", bgAmount: 0, espresso: 85, sage: 85, amber: 80 } },
+  { id: "bold", label: "Bold ivory", s: { set: "today", band: "espresso", bg: "ivory", bgAmount: 50, espresso: 85, sage: 85, amber: 80 } },
 ];
