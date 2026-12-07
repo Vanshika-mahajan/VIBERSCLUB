@@ -284,6 +284,33 @@ body > main {
 .vc-word.is-paper {
   color: var(--color-espresso);
 }
+/* The logo block: a solid block in the wordmark colour (currentColor), the letters in the opposite colour.
+   VIBERS heavy, CLUB light, both in the display face. */
+.vc-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.5em 0.8em;
+  background: currentColor;
+  font: 800 0.95rem/1 var(--font-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.vc-logo b,
+.vc-logo span {
+  color: var(--color-espresso);
+  transition: color 0.3s;
+}
+.vc-logo b {
+  font-weight: 800;
+}
+.vc-logo span {
+  font-weight: 400;
+}
+.vc-word.is-paper .vc-logo b,
+.vc-word.is-paper .vc-logo span {
+  color: var(--color-ivory);
+}
 .vc-word:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;

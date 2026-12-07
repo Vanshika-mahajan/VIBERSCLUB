@@ -25,8 +25,12 @@ export function TopBar() {
         <>
           {/* a band of paper behind the top line, shown when the page under it is paper */}
           <div className="vc-band" aria-hidden="true" />
-          <Link href="/home" className="vc-word">
-            Vibers Club
+          <Link href="/home" className="vc-word" aria-label="Vibers Club">
+            {/* the logo: VIBERS CLUB in a solid block (Espresso on paper, Ivory over dark pictures) */}
+            <span className="vc-logo" aria-hidden="true">
+              <b>VIBERS</b>
+              <span>CLUB</span>
+            </span>
           </Link>
         </>
       )}

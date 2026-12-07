@@ -256,6 +256,9 @@
 :global(html[data-home-tabs="stuck"]) :global(.vc-plus) {
   color: var(--color-espresso);
 }
+:global(html[data-home-tabs="stuck"]) :global(.vc-word) :global(.vc-logo) > * {
+  color: var(--color-ivory);
+}
 :global(html[data-home-tabs="off"]) :global(.vc-contents) {
   transition: opacity 0.35s;
 }
