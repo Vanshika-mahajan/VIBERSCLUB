@@ -14,6 +14,14 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-07 (1:55 PM IST): Quick plans and the new Discover, as demo pages
+
+Following the vision page ("plans over profiles"). New pages only; no existing screen changed.
+- `/plans`: Quick plans. New plan in four answers (what, where as a named spot, when, spots), open plans with Join, a plan chat for the people in it that goes read only after the plan ends, Leave plan. Demo data in its own store, `lib/demo/plans.ts`.
+- `/discover-demo`: the new Discover ARPIT chose (no swiping): your Manali dates, Vibers in your plans, Vibers here when you are (overlap days, shared interests, Travellers/Locals), one Connect button that becomes Message. Sample trip dates are made up (`lib/demo/dates.ts`).
+- Tests: Vitest 106/106 pass (5 new); sweep passes for /plans and /discover-demo on phone and desktop.
+- Next: ARPIT to approve swapping /discover and linking Quick plans into Home and the contents.
+
 ## 2026-11-20 (7:00 PM): 3D door swing and fairy dust on the painted door (local, not pushed)
 - ARPIT asked for the door to look 3D and for fairy dust on the cursor (`/film-experiment` only).
 - The painted door now swings in perspective. It is drawn in 16 upright scissored slices, each scaled for how near that part has come, so the free edge grows toward the viewer. Its walnut thickness shows along that edge.
