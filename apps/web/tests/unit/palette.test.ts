@@ -16,7 +16,7 @@ describe("palette lab", () => {
   });
 
   it("a dark page turns the text ivory", () => {
-    const t = theme({ bg: "espresso", bgAmount: 100, espresso: 50, sage: 50, amber: 50 });
+    const t = theme({ set: "today", band: "espresso", bg: "espresso", bgAmount: 100, espresso: 50, sage: 50, amber: 50 });
     expect(t.dark).toBe(true);
     expect(contrast(t.tokens["--color-ink"], t.paper)).toBeGreaterThan(10);
   });
