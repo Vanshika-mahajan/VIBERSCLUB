@@ -13,25 +13,25 @@
   /* the palette, by name */
   --color-ivory: #f7f2e8;
   --color-espresso: #2a1b13;
-  --color-sage: #879a6b;
-  --color-sage-ink: #5e6e48;
+  --color-sage: #3a442b;
+  --color-sage-ink: #1f2716;
   /* sage deep enough for oversized numbers on ivory (3.3:1, the large-type minimum is 3:1) */
-  --color-sage-num: #798b5e;
+  --color-sage-num: #3a442b;
   --color-amber: #d5851f;
   /* sage at its deepest: the olive of dark atmospheric bands, ivory type on it */
-  --color-olive: #343824;
+  --color-olive: #3a442b;
   /* older names, kept so every screen follows the palette */
   --color-butter: #f7f2e8;
   --color-vanilla: #f7f2e8;
   --color-deep-plum: #2a1b13;
   --color-almond: #efe8da;
-  --color-lavender: #879a6b;
+  --color-lavender: #3a442b;
   --color-cherry: #2a1b13;
   --color-mulberry: #2a1b13;
   --color-plum: #4a382c;
   --color-ivy: #efe8da;
-  --color-moss: #dfe3d2;
-  --color-leaf: #879a6b;
+  --color-moss: #cdccbe;
+  --color-leaf: #3a442b;
 
   /* surfaces: recess (wells, inputs), canvas (the page), surface (panels), raised (hover, menus) */
   --color-recess: #fbf8f1;
@@ -39,10 +39,10 @@
   --color-surface: #efe8da;
   --color-raised: #f2ecdf;
   /* sand is now a pale sage: photo grounds, the other side of a chat */
-  --color-sand: #dfe3d2;
+  --color-sand: #cdccbe;
   /* brand: Deep Espresso fills for active and selected things, with ivory type */
-  --color-brand: #2a1b13;
-  --color-brand-hover: #3d2a1f;
+  --color-brand: #3a442b;
+  --color-brand-hover: #565e47;
   --color-brand-deep: #2a1b13;
   --color-brand-ink: #2a1b13;
   /* the main call to action, one per screen: Amber, set in espresso (5.6 to 1) */
@@ -53,28 +53,28 @@
   /* accent: a readable dark amber for small text and icons; a pale sage wash behind tags */
   --color-accent: #8a4f0c;
   --color-accent-hover: #2a1b13;
-  --color-accent-wash: #e4e7d8;
-  --color-rose: #879a6b;
-  --color-rose-wash: #e4e7d8;
+  --color-accent-wash: #999b8a;
+  --color-rose: #3a442b;
+  --color-rose-wash: #999b8a;
   /* highlight: the one jewel (active dots, new marks): Amber Glow */
   --color-highlight: #d5851f;
   /* the second world (places, nature): sage washes with espresso line work */
   --color-forest: #efe8da;
-  --color-forest-surface: #e4e7d8;
-  --color-support: #879a6b;
-  --color-mist: #e4e7d8;
+  --color-forest-surface: #999b8a;
+  --color-support: #3a442b;
+  --color-mist: #999b8a;
   --color-mist-deep: #d6dcc6;
   /* type: Deep Espresso, a softer espresso for body, a muted brown for metadata */
   --color-ink: #2a1b13;
-  --color-ink2: #4a382c;
+  --color-ink2: #302219;
   --color-muted: #6b5a4d;
   --color-silver: #a89b8c;
   --color-line: rgba(42, 27, 19, 0.14);
   --color-line2: rgba(42, 27, 19, 0.3);
   --color-on-dark: #f7f2e8;
   /* type on a sage wash: sage at its deepest, 5.7 to 1 */
-  --color-on-wine: #4d5b3a;
-  --color-sage-deep: #4d5b3a;
+  --color-on-wine: #1f2716;
+  --color-sage-deep: #1f2716;
   --color-on-forest: #2a1b13;
   /* status, readable on ivory */
   --color-ok: #3f5a2a;
@@ -630,7 +630,7 @@ body::after {
   }
 }
 .vc-panel--espresso {
-  background: var(--color-espresso);
+  background: var(--color-brand); /* deep Sage since 2026-12-07 (ARPIT's mix: Sage at full strength) */
 }
 .vc-panel--olive {
   background: var(--color-olive);
@@ -696,40 +696,12 @@ body::after {
 }
 
 /* PALETTE BALANCE (2026-11-20). Each colour has one job you can feel on every page:
-   Ivory is the paper. Espresso is the structure: type, hairlines, the selected thing, dark bands.
-   Sage is the second voice, for people and places: tags, photo grounds, labels, the other side of a
-   chat, and a real sage band (Day plans) set in espresso. Amber is the one action on a screen (Join,
+   Ivory is the paper. Espresso is the structure: type and hairlines.
+   Sage (at full strength since 2026-12-07, ARPIT's mix) is the deep colour: every band, the selected
+   thing, tags, labels, the other side of a chat, all set in ivory. Amber is the one action on a screen (Join,
    Host, Post, Send), the open tab, the bell, a touched link. */
 .vc-panel--olive {
-  background: var(--color-sage);
-  color: var(--color-espresso);
-}
-.vc-panel--olive .kicker,
-.vc-panel--olive .text-muted,
-.vc-panel--olive .text-ink2 {
-  color: rgb(42 27 19 / 0.82);
-}
-.vc-panel--olive .text-ink,
-.vc-panel--olive .link {
-  color: var(--color-espresso);
-}
-.vc-panel--olive .border-line2,
-.vc-panel--olive .border-ink {
-  border-color: rgb(42 27 19 / 0.3);
-}
-.vc-panel--olive .vc-num {
-  color: rgb(42 27 19 / 0.7);
-}
-.vc-panel--olive a:hover .vc-num {
-  color: var(--color-espresso);
-}
-.vc-panel--olive .vc-go {
-  border-color: rgb(42 27 19 / 0.5);
-}
-.vc-panel--olive a:hover .vc-go {
-  background: var(--color-espresso);
-  border-color: var(--color-espresso);
-  color: var(--color-ivory);
+  background: var(--color-sage); /* deep Sage, set in ivory like every band (2026-12-07) */
 }
 /* a chip waiting to be picked leans sage under the pointer */
 button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {

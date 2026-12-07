@@ -1026,3 +1026,10 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
 **Tests**
 - lint and typecheck: clean
 - e2e home, club, sweep and journey: 89 passed, 1 skipped, 2 failed. Both failures are "API OK", which needs the backend.
+
+## 2026-12-07, 5:40 PM IST: ARPIT's palette mix applied site-wide
+
+- What changed: ARPIT picked their mix in the palette lab (Ivory page at 50, deep bands in Sage, Espresso 50, Sage 100, Amber 50) and chose "Yes, apply this mix". `app/globals.css` @theme now uses the lab's values for that mix: deep Sage `#3a442b` for brand, olive, sage and selected things; sage text `#1f2716`; tag wash `#999b8a`; sand `#cdccbe`; ink2 `#302219`. The Your vibe band (`.vc-panel--espresso`) and the Day plans band (`.vc-panel--olive`) are both deep Sage set in ivory. Ivory paper, Espresso type and Amber actions are unchanged, and so is the logo (fixed `--logo-*` vars).
+- Tests: Vitest 109/109 passed. Playwright sweep + palette 34/34 passed. club/home/discover 53 passed, 4 failed: the known `home.spec` "API OK" (needs the backend) and the known pre-existing `club.spec` "home is one page", on both projects.
+- Before/after screenshots: project files `quick-plans/palette-applied/`.
+- Next: lock Home to the tabs after the opening (ARPIT, 5:24 PM), demo first.
