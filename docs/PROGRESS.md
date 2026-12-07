@@ -1039,3 +1039,10 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
 - Quick plans now has its own clip (`public/home/sections/plans.mp4`, a hiker in a flower meadow) instead of borrowing Vibers like you's. Vibers like you (three friends at sunset), Day plans (two friends on a cliff) and Events (a train window onto mountains) have new clips too. All are re-encoded without sound and with faststart, and posters are taken from 1 s in.
 - Tests: sweep + home 48 passed, 2 failed (the known `home.spec` "API OK", which needs the backend).
 - Note: the clips came from a Pinterest downloader (Klickpin), so before a public launch the rights need checking or the clips need replacing.
+
+## 2026-12-07, 6:25 PM IST: Home locks to the tabs (ARPIT OK'd the demo)
+
+- What changed: once the row of tabs reaches the top line, `HomeTabs` settles the page on it and locks it (`html[data-home-lock="on"]` hides the page scroll). After that only the open chapter scrolls, in its own box (`.scroller`) under the tabs, and each tab opens at its top. Clicking the wordmark unlocks the page and glides back up to the opening. The lock is lifted when you leave Home.
+- Tests: home, club, demo, discover and sweep 91 passed, 4 failed. These are the known `home.spec` "API OK" (needs the backend) and the pre-existing `club.spec` "home is one page", on both projects. motion 4/4 passed. Typecheck and lint are clean (the 4 old warnings remain).
+- Known: headless Chromium stalls for about 30 s on the opening's WebGL planet when it scrolls back up. This happens only in the test browser, and real devices are not affected.
+- Demo: project files `quick-plans/tab-lock/`.

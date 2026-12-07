@@ -6,6 +6,27 @@
   background: var(--color-canvas);
 }
 
+/* locked (ARPIT, 2026-12-07): once the row reaches the top line the page stops scrolling, like an
+   app; the area fills the screen under the top line and only the open chapter scrolls */
+:global(html[data-home-lock="on"]),
+:global(html[data-home-lock="on"]) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.area[data-locked] {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 68px - env(safe-area-inset-top));
+}
+.area[data-locked] .scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* the row of tabs, sticking under the top line */
 .bar {
   position: sticky;
