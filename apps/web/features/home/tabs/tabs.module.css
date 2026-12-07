@@ -252,12 +252,14 @@
 :global(html[data-home-tabs="stuck"]) :global(.vc-band) {
   opacity: 1;
 }
-:global(html[data-home-tabs="stuck"]) :global(.vc-word),
 :global(html[data-home-tabs="stuck"]) :global(.vc-plus) {
   color: var(--color-espresso);
 }
+:global(html[data-home-tabs="stuck"]) :global(.vc-word) {
+  color: var(--logo-dark);
+}
 :global(html[data-home-tabs="stuck"]) :global(.vc-word) :global(.vc-logo) > * {
-  color: var(--color-ivory);
+  color: var(--logo-light);
 }
 :global(html[data-home-tabs="off"]) :global(.vc-contents) {
   transition: opacity 0.35s;

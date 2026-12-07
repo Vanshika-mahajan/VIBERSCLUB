@@ -267,6 +267,11 @@ body > main {
   opacity: 1;
 }
 /* The wordmark, top left: back to the top of Home. Ivory over the dark opening, espresso on paper. */
+/* the logo keeps its own brand colours whatever the palette does (ARPIT, 2026-12-07) */
+:root {
+  --logo-dark: #2a1b13;
+  --logo-light: #f7f2e8;
+}
 .vc-word {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top));
@@ -277,12 +282,12 @@ body > main {
   height: 40px;
   font: 800 1.2rem/1 var(--font-display);
   letter-spacing: -0.03em;
-  color: var(--color-ivory);
+  color: var(--logo-light);
   text-decoration: none;
   transition: color 0.3s;
 }
 .vc-word.is-paper {
-  color: var(--color-espresso);
+  color: var(--logo-dark);
 }
 /* The logo block: a solid block in the wordmark colour (currentColor), the letters in the opposite colour.
    VIBERS heavy, CLUB light, both in the display face. */
@@ -298,7 +303,7 @@ body > main {
 }
 .vc-logo b,
 .vc-logo span {
-  color: var(--color-espresso);
+  color: var(--logo-dark);
   transition: color 0.3s;
 }
 .vc-logo b {
@@ -309,7 +314,7 @@ body > main {
 }
 .vc-word.is-paper .vc-logo b,
 .vc-word.is-paper .vc-logo span {
-  color: var(--color-ivory);
+  color: var(--logo-light);
 }
 .vc-word:focus-visible {
   outline: 2px solid var(--color-focus);
