@@ -1033,3 +1033,9 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
 - Tests: Vitest 109/109 passed. Playwright sweep + palette 34/34 passed. club/home/discover 53 passed, 4 failed: the known `home.spec` "API OK" (needs the backend) and the known pre-existing `club.spec` "home is one page", on both projects.
 - Before/after screenshots: project files `quick-plans/palette-applied/`.
 - Next: lock Home to the tabs after the opening (ARPIT, 5:24 PM), demo first.
+
+## 2026-12-07, 6:15 PM IST: new chapter clips from ARPIT
+
+- Quick plans now has its own clip (`public/home/sections/plans.mp4`, a hiker in a flower meadow) instead of borrowing Vibers like you's. Vibers like you (three friends at sunset), Day plans (two friends on a cliff) and Events (a train window onto mountains) have new clips too. All are re-encoded without sound and with faststart, and posters are taken from 1 s in.
+- Tests: sweep + home 48 passed, 2 failed (the known `home.spec` "API OK", which needs the backend).
+- Note: the clips came from a Pinterest downloader (Klickpin), so before a public launch the rights need checking or the clips need replacing.
