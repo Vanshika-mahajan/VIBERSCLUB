@@ -1,0 +1,218 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { AreaId } from "@/lib/taxonomy";
+
+/**
+ * Quick plans (the vision's heart, "plans over profiles"): any Viber posts a small plan in about
+ * 20 seconds (what, where, when, spots). Others tap Join and a group chat opens for just those
+ * people; it closes on its own when the plan ends. Demo only: kept in this browser under its own
+ * key, apart from the main demo store. The API makes this real in the plans milestone.
+ */
+export type PlanKind = "cafe" | "hike" | "sunset" | "jam" | "food" | "other";
+
+export const planKinds: { id: PlanKind; label: string; title: (spot: string) => string }[] = [
+  { id: "cafe", label: "Café", title: (s) => `Coffee at ${s}` },
+  { id: "hike", label: "Hike", title: (s) => `Hike to ${s}` },
+  { id: "sunset", label: "Sunset", title: (s) => `Sunset at ${s}` },
+  { id: "jam", label: "Jam session", title: (s) => `Jam session at ${s}` },
+  { id: "food", label: "Food", title: (s) => `Food at ${s}` },
+  { id: "other", label: "Other", title: (s) => s },
+];
+export const kindLabel = (k: PlanKind) => planKinds.find((p) => p.id === k)!.label;
+
+export type Plan = {
+  id: string;
+  kind: PlanKind;
+  title: string;
+  area: AreaId;
+  /** a named public spot, never anyone's live location */
+  spot: string;
+  /** start, ms since epoch (sample plans are set relative to when the page opens) */
+  startsAt: number;
+  durationHours: number;
+  /** total people including the host */
+  spots: number;
+  hostId: string;
+  /** sample Vibers already in (not counting the host or me) */
+  goingIds: string[];
+  sample: boolean;
+};
+
+export type PlanMessage = { id: string; from: string; text: string };
+
+type SeedPlan = Omit<Plan, "startsAt"> & { time: string; day?: number; chat: [from: string, text: string][] };
+
+/** sample plans at real clock times; a plan of today that is already over rolls to tomorrow, so the demo looks alive at any hour */
+const seeds: SeedPlan[] = [
+  {
+    id: "p-sunset-hampta", kind: "sunset", title: "Sunset at Hampta viewpoint", area: "old_manali", spot: "Hampta viewpoint",
+    time: "17:30", durationHours: 2, spots: 5, hostId: "lena-fischer", goingIds: [], sample: true,
+    chat: [["lena-fischer", "Meeting at the bottom of the steps, I'll have a yellow tote."]],
+  },
+  {
+    id: "p-momos", kind: "food", title: "Momos at the bridge stall", area: "old_manali", spot: "Old Manali bridge",
+    time: "20:00", durationHours: 1.5, spots: 6, hostId: "tenzin", goingIds: ["kavya-anand", "sahil"], sample: true,
+    chat: [["tenzin", "Best ones run out by 9, so 8 sharp!"], ["kavya-anand", "Coming from Vashisht, might be 10 min late"]],
+  },
+  {
+    id: "p-jam", kind: "jam", title: "Jam session at Drifters café", area: "old_manali", spot: "Drifters café",
+    time: "21:00", durationHours: 3, spots: 8, hostId: "noa-levi", goingIds: ["pema", "kabir-anand", "rina-thapa"], sample: true,
+    chat: [["noa-levi", "I've got a guitar and a cajón. Bring anything that makes a sound."]],
+  },
+  {
+    id: "p-jogini", kind: "hike", title: "Hike to Jogini waterfall", area: "vashisht", spot: "Vashisht temple square",
+    time: "09:00", day: 1, durationHours: 4, spots: 4, hostId: "jiya-kohli", goingIds: [], sample: true,
+    chat: [["jiya-kohli", "Easy pace, chai at the top. Good shoes, it's slippery near the falls."]],
+  },
+  {
+    id: "p-coffee", kind: "cafe", title: "Coffee and work at Café 1947", area: "old_manali", spot: "Café 1947",
+    time: "11:00", day: 1, durationHours: 3, spots: 3, hostId: "meera-kapoor", goingIds: ["freya-lindqvist", "harish-negi"], sample: true,
+    chat: [["meera-kapoor", "Wifi is decent, I'll grab the corner table."]],
+  },
+  {
+    id: "p-solang", kind: "other", title: "Shared cab to Solang", area: "solang", spot: "Mall Road taxi stand",
+    time: "10:00", day: 1, durationHours: 5, spots: 4, hostId: "sahil", goingIds: ["noor"], sample: true,
+    chat: [["sahil", "₹1,800 for the cab, so about ₹450 each with four of us."]],
+  },
+  {
+    id: "p-breakfast", kind: "food", title: "Breakfast at the German bakery", area: "vashisht", spot: "Vashisht German bakery",
+    time: "09:30", day: -1, durationHours: 1.5, spots: 4, hostId: "pema", goingIds: ["tashi"], sample: true,
+    chat: [["pema", "Grabbed a table outside!"], ["me", "On my way, 5 minutes"], ["tashi", "That was lovely, same time tomorrow?"]],
+  },
+];
+
+type Stored = { version: 1; created: Plan[]; joined: string[]; left: string[]; messages: Record<string, PlanMessage[]> };
+const KEY = "vibers.plans.v1";
+const fresh = (): Stored => ({ version: 1, created: [], joined: ["p-breakfast"], left: [], messages: {} });
+
+let stored: Stored = fresh();
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as Stored;
+      if (p.version === 1) stored = { ...fresh(), ...p };
+    }
+  } catch {
+    /* blocked or corrupt storage: start fresh */
+  }
+}
+function set(fn: (s: Stored) => Stored) {
+  load();
+  stored = fn(stored);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(stored));
+  } catch {
+    /* the demo then lasts until reload */
+  }
+  listeners.forEach((l) => l());
+}
+const server = fresh();
+export function usePlansState(): Stored {
+  return useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    () => (load(), stored),
+    () => server,
+  );
+}
+
+/** every plan, newest first, with sample plans placed around `now` */
+export function allPlans(s: Stored, now: number): Plan[] {
+  const sample = seeds.map((seed): Plan => {
+    const { time, day = 0, chat, ...p } = seed;
+    void chat;
+    let startsAt = startOf({ day, time }, now);
+    if (day === 0 && startsAt + p.durationHours * 3_600_000 < now) startsAt = startOf({ day: 1, time }, now);
+    return { ...p, startsAt };
+  });
+  return [...s.created, ...sample];
+}
+
+export function seedChat(id: string): PlanMessage[] {
+  const seed = seeds.find((p) => p.id === id);
+  return (seed?.chat ?? []).map(([from, text], i) => ({ id: `${id}-${i}`, from, text }));
+}
+
+export const chatFor = (s: Stored, id: string) => [...seedChat(id), ...(s.messages[id] ?? [])];
+
+export const isIn = (s: Stored, p: Plan) => p.hostId === "me" || (s.joined.includes(p.id) && !s.left.includes(p.id));
+/** people in the plan, counting the host, the sample Vibers and me */
+export const peopleIn = (s: Stored, p: Plan) => 1 + p.goingIds.length + (p.hostId !== "me" && isIn(s, p) ? 1 : 0);
+export const spotsLeft = (s: Stored, p: Plan) => Math.max(0, p.spots - peopleIn(s, p));
+
+export type PlanStatus = "upcoming" | "now" | "ended";
+export function planStatus(p: Plan, now: number): PlanStatus {
+  if (now < p.startsAt) return "upcoming";
+  return now < p.startsAt + p.durationHours * 3_600_000 ? "now" : "ended";
+}
+
+/** "Today, 5:30 PM" or "Tomorrow, 9:00 AM" */
+export function whenLabel(startsAt: number, now: number): string {
+  const d = new Date(startsAt);
+  const day0 = new Date(now);
+  day0.setHours(0, 0, 0, 0);
+  const days = Math.floor((d.getTime() - day0.getTime()) / 86_400_000);
+  const day = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days === -1 ? "Yesterday" : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return `${day}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+}
+
+export type NewPlan = { kind: PlanKind; custom: string; area: AreaId; spot: string; day: 0 | 1; time: string; spots: number };
+export type PlanErrors = Partial<Record<"custom" | "spot" | "time" | "spots", string>>;
+
+/** the rules the API will apply: a named spot, a time that has not passed, 2 to 12 people */
+export function validatePlan(f: NewPlan, now: number): PlanErrors {
+  const e: PlanErrors = {};
+  if (f.kind === "other" && f.custom.trim().length < 3) e.custom = "Say what the plan is, like “Momos at 8”.";
+  if (f.spot.trim().length < 3) e.spot = "Name a public spot, like a café or a viewpoint.";
+  if (!/^\d{2}:\d{2}$/.test(f.time)) e.time = "Pick a time.";
+  else if (startOf(f, now) < now - 15 * 60_000) e.time = "That time has passed today. Pick a later one, or tomorrow.";
+  if (!Number.isInteger(f.spots) || f.spots < 2 || f.spots > 12) e.spots = "Between 2 and 12 people.";
+  return e;
+}
+
+export function startOf(f: { day: number; time: string }, now: number): number {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + f.day);
+  const [h, m] = f.time.split(":").map(Number);
+  d.setHours(h, m);
+  return d.getTime();
+}
+
+export function buildPlan(f: NewPlan, now: number, id = `my-${now.toString(36)}`): Plan {
+  const spot = f.spot.trim();
+  const title = f.kind === "other" ? f.custom.trim() : planKinds.find((k) => k.id === f.kind)!.title(spot);
+  return { id, kind: f.kind, title, area: f.area, spot, startsAt: startOf(f, now), durationHours: f.kind === "hike" ? 4 : 2, spots: f.spots, hostId: "me", goingIds: [], sample: false };
+}
+
+export const planActions = {
+  create(p: Plan) {
+    set((s) => ({ ...s, created: [p, ...s.created] }));
+  },
+  join(id: string) {
+    set((s) => ({ ...s, joined: s.joined.includes(id) ? s.joined : [...s.joined, id], left: s.left.filter((x) => x !== id) }));
+  },
+  leave(id: string) {
+    set((s) => ({ ...s, left: s.left.includes(id) ? s.left : [...s.left, id] }));
+  },
+  /** only people in the plan, and only until it ends */
+  send(p: Plan, text: string, now: number): boolean {
+    load();
+    const clean = text.trim().slice(0, 1000);
+    if (!clean || !isIn(stored, p) || planStatus(p, now) === "ended") return false;
+    set((s) => ({ ...s, messages: { ...s.messages, [p.id]: [...(s.messages[p.id] ?? []), { id: crypto.randomUUID(), from: "me", text: clean }] } }));
+    return true;
+  },
+  reset() {
+    set(() => fresh());
+  },
+};
