@@ -17,7 +17,7 @@ type Who = "all" | "visiting" | "local";
  * The new Discover, without swiping: who is in Manali on your dates, and who is in your plans.
  * One Connect button; messaging opens once they accept (mutual-only, as before).
  */
-export function OnYourDates() {
+export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
   const today = useToday();
   const me = useDemo((s) => s.me);
   const blocked = useDemo((s) => s.blocked);
@@ -62,9 +62,16 @@ export function OnYourDates() {
 
   return (
     <div>
-      <PageHeader kicker="Discover" title={<>Vibers on your <span className="accent-word">dates</span></>}>
-        No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.
-      </PageHeader>
+      {inline ? (
+        <div className="mb-6">
+          <h3 className="display text-[1.9rem] leading-none md:text-[2.6rem]">Vibers on your dates</h3>
+          <p className="mt-3 max-w-xl text-ink2">No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.</p>
+        </div>
+      ) : (
+        <PageHeader kicker="Discover" title={<>Vibers on your <span className="accent-word">dates</span></>}>
+          No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.
+        </PageHeader>
+      )}
 
       <div className="mb-12 flex flex-wrap items-end gap-4 border-y border-ink py-4">
         <p className="w-full font-semibold sm:w-auto sm:pb-2.5">You are in Manali</p>
@@ -162,7 +169,7 @@ function PersonCard({ v, line, shared = [] }: { v: Viber; line: string; shared?:
       )}
       <span className="mt-3">
         {connection === "connected" ? (
-          <Link href={`/chats?with=${v.id}`} className="btn-ghost btn-sm w-full">Message</Link>
+          <Link href={`/chats?with=${v.id}`} className="btn-ghost btn-sm w-full" aria-label={`Message ${firstName(v)}`}>Message</Link>
         ) : connection === "requested" ? (
           <span className="inline-flex h-9 w-full items-center justify-center border border-line2 text-[0.82rem] text-muted" role="status">Requested</span>
         ) : connection === "incoming" ? (

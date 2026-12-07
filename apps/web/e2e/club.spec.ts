@@ -82,7 +82,7 @@ test("Discover sits on the butter page like the rest of the club", async ({ page
   await page.goto("/discover");
   const bg = (sel: string) =>
     page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await bg("[data-formed]")).toBe("rgb(247, 242, 232)");
+  expect(await bg("body")).toBe("rgb(247, 242, 232)");
 });
 
 test("events: join and leave", async ({ page }) => {

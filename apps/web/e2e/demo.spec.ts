@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/images.pexels.com/**", (r) => r.abort());
 });
 
-test("the pitch journey: vibe → discover → like → connect → chat → RSVP", async ({ page, isMobile }) => {
+test("the pitch journey: vibe → discover → connect → chat → RSVP", async ({ page, isMobile }) => {
   // example thoughts (and "Use my vibe") hide on short laptop screens to keep the sphere clear
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 900 });
   // 1. write a vibe in your profile settings; the chips follow as you type
@@ -16,24 +16,17 @@ test("the pitch journey: vibe → discover → like → connect → chat → RSV
   await page.getByRole("button", { name: "Save vibe" }).click();
   await expect(page.getByText(/Vibe saved/)).toBeVisible();
 
-  // 2. Discover with your own vibe
+  // 2. Discover: Vibers on your dates, no swiping
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Discover" }).click();
-  await page.getByRole("button", { name: "Use my vibe" }).click();
-  await page.keyboard.press("Enter");
-  await expect(page.getByText(/Vibers who share this thought/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
 
-  // 3. Meera already liked you: liking back is mutual, and a request connects
-  await page.getByRole("button", { name: "List view" }).click();
-  await page.getByRole("region", { name: "Discover as a list" }).getByRole("button", { name: /Meera Kapoor/ }).click();
-  const panel = page.getByRole("dialog", { name: /profile/ });
-  await panel.getByRole("button", { name: "Like" }).click();
-  await expect(page.getByText(/You and Meera like each other/)).toBeVisible();
-  await panel.getByRole("button", { name: /send a connection request/ }).click();
-  await panel.getByRole("link", { name: "Open chat" }).click();
+  // 3. Meera accepts straight away in the demo: Connect, then Message
+  await page.getByRole("button", { name: "Connect with Meera" }).click();
+  await page.getByRole("link", { name: "Message Meera" }).click();
 
   // 4. chat opens only because you're connected
   await expect(page.getByRole("heading", { name: "Meera Kapoor", level: 1 })).toBeVisible();
-  await page.getByLabel(/Message Meera/).fill("Hot springs tomorrow morning?");
+  await page.getByRole("textbox", { name: /Message Meera/ }).fill("Hot springs tomorrow morning?");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("Hot springs tomorrow morning?")).toBeVisible();
 

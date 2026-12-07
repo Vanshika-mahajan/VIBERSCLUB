@@ -4,16 +4,17 @@ import { Suspense, type ReactNode } from "react";
 import { Events } from "@/features/club/Events";
 import { CommunityFromDoor } from "@/features/club/MovedTabs";
 import s from "@/features/club/club.module.css";
-import { DiscoverScreen } from "@/features/discover/DiscoverScreen";
+import { OnYourDates } from "@/features/connect/OnYourDates";
 import { ExploreHub } from "@/features/explore/ExploreHub";
+import { PlansScreen } from "@/features/plans/PlansScreen";
 import { Chapter } from "./Chapter";
 
 /**
- * Chapters V to VII of Home: the whole of Discover (the thought sphere and the faces under it), Events
+ * Quick plans (II) and chapters VI to VIII of Home: Discover (Vibers on your dates, then the community), Events
  * and Explore, so the club reads as one issue you can scroll through. Each still has its own page
  * (/discover, /events, /explore) for links from elsewhere.
  */
-export type MorePart = "discover" | "events" | "explore";
+export type MorePart = "plans" | "discover" | "events" | "explore";
 
 export function HomeMore({
   only,
@@ -29,14 +30,21 @@ export function HomeMore({
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   return (
     <>
+      {show("plans") && (
+        <section id="plans" aria-label="Quick plans" className="mt-16 scroll-mt-4 md:mt-24">
+          {open("plans", "II", "Quick plans", "/home/chapter-vibers.webp", 0.5)}
+          <PlansScreen inline />
+        </section>
+      )}
+
       {show("discover") && (
       <section
         id="discover"
         aria-label="Discover"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("discover", "V", "Discover", "/home/chapter-discover.webp", 0.55)}
-        <DiscoverScreen inline />
+        {open("discover", "VI", "Discover", "/home/chapter-discover.webp", 0.55)}
+        <OnYourDates inline />
         <section
           id="community"
           aria-label="Community"
@@ -56,7 +64,7 @@ export function HomeMore({
         aria-label="Events"
         className={`${s.club} mt-16 scroll-mt-4 md:mt-24`}
       >
-        {open("events", "VI", "Events", "/home/chapter-events.webp", 0.55)}
+        {open("events", "VII", "Events", "/home/chapter-events.webp", 0.55)}
         <Events />
       </section>
       )}
@@ -67,7 +75,7 @@ export function HomeMore({
         aria-label="Explore"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("explore", "VII", "Explore", "/home/chapter-explore.webp", 0.4)}
+        {open("explore", "VIII", "Explore", "/home/chapter-explore.webp", 0.4)}
         <Suspense>
           <ExploreHub inline />
         </Suspense>

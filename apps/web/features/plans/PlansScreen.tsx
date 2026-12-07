@@ -26,7 +26,7 @@ import { Sheet } from "./Sheet";
 type When = "all" | "today" | "tomorrow";
 
 /** Quick plans: small things to do together, today and tomorrow. Tap Join and the plan's chat opens. */
-export function PlansScreen() {
+export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const today = useToday();
   const now = today?.getTime() ?? 0;
   const s = usePlansState();
@@ -64,9 +64,13 @@ export function PlansScreen() {
 
   return (
     <div>
-      <PageHeader kicker="Manali, today and tomorrow" title={<>Quick <span className="accent-word">plans</span></>}>
-        Join something you already wanted to do. Meeting people happens along the way.
-      </PageHeader>
+      {inline ? (
+        <p className="mb-6 max-w-xl text-ink2">Join something you already wanted to do. Meeting people happens along the way.</p>
+      ) : (
+        <PageHeader kicker="Manali, today and tomorrow" title={<>Quick <span className="accent-word">plans</span></>}>
+          Join something you already wanted to do. Meeting people happens along the way.
+        </PageHeader>
+      )}
 
       <div className="mb-10 flex flex-wrap items-center gap-4 border-y border-ink py-4">
         <button type="button" className="btn" onClick={() => setComposing(true)} aria-haspopup="dialog">

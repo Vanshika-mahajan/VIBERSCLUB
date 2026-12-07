@@ -139,7 +139,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
       </div>
 
       <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
-        {active === "discover" || active === "events" || active === "explore" ? (
+        {active === "plans" || active === "discover" || active === "events" || active === "explore" ? (
           <HomeMore only={active} opener={opener} />
         ) : (
           <HomeSections only={active} post={post} opener={opener} />

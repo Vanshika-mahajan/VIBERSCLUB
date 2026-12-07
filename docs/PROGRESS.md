@@ -14,6 +14,13 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-07 (2:30 PM IST): Quick plans and the new Discover are in the real site (ARPIT: "push it in")
+
+- Home and the contents now have Quick plans as chapter II (I to VIII); it borrows the Vibers like you clip until ARPIT sends one. `/plans` keeps its own page.
+- `/discover` and Home's Discover chapter are now Vibers on your dates (no Like, Pass or Save), with the community gallery below. The thought sphere (`DiscoverScreen`) stays in the code, unrouted. `/discover-demo` redirects to `/discover`.
+- e2e: discover.spec rewritten for the new Discover; demo.spec pitch journey now goes vibe → discover → connect → chat → RSVP.
+- Tests: Vitest 106/106. Playwright home, club, discover, demo, sweep, motion, universe, sound: 85 passed and 4 failed. Two of the failures are the expected "API OK" (no backend running). The other two are club.spec "home is one page", which already failed before this change (outdated since the Home tabs).
+
 ## 2026-12-07 (1:55 PM IST): Quick plans and the new Discover, as demo pages
 
 Following the vision page ("plans over profiles"). New pages only; no existing screen changed.

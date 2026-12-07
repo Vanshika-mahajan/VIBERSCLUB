@@ -6,7 +6,7 @@ test("home shows API OK from the real API", async ({ page }) => {
   await expect(page.getByText("API OK")).toBeVisible();
 });
 
-const CONTENTS = ["Your vibe", "Vibers like you", "This week", "Day plans", "Discover", "Events", "Explore"];
+const CONTENTS = ["Your vibe", "Quick plans", "Vibers like you", "This week", "Day plans", "Discover", "Events", "Explore"];
 
 test("the contents list the chapters of Home, I to VII, open them as tabs, and follow every page", async ({ page }) => {
   // opens five chapters (the sphere, the clips) and two pages: slow when the suite runs side by side

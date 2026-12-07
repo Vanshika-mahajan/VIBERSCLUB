@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { OnYourDates } from "@/features/connect/OnYourDates";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Vibers on your dates" };
-
-/** Demo of the new Discover (no swiping). /discover stays as it is until ARPIT approves the swap. */
+/** the demo of the new Discover is now /discover itself */
 export default function DiscoverDemoPage() {
-  return <OnYourDates />;
+  redirect("/discover");
 }
