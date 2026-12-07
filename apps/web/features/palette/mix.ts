@@ -49,7 +49,7 @@ function strength(colour: string, s: number, deep: string): string {
 function readable(fg: string, bg: string, toward: string): string {
   for (let t = 0; t <= 1; t += 0.05) {
     const c = mix(fg, toward, t);
-    if (contrast(c, bg) >= 4.6) return c;
+    if (contrast(c, bg) >= 5.4) return c; // headroom for cards, which sit a shade darker than the page
   }
   return toward;
 }
