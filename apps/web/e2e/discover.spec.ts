@@ -20,6 +20,10 @@ test("Connect (with a first chat idea), then Message once they accept", async ({
   await page.getByRole("button", { name: / with Meera$/ }).first().click();
   await page.getByRole("link", { name: "Message Meera" }).first().click();
   await expect(page).toHaveURL(/\/chats\?with=/);
+  // the chat suggests a first message; tapping one fills the box
+  const ideas = page.getByRole("group", { name: "Ideas for your first message" });
+  await ideas.getByRole("button").first().click();
+  await expect(page.getByRole("textbox", { name: /Message Meera/ })).not.toHaveValue("");
 });
 
 test("people from a plan you joined show under In your plans", async ({ page }) => {

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Cover, Empty, PageHeader, SampleBadge } from "@/components/ui";
 import type { Viber } from "@/features/discover/types";
 import { isoDay, overlapDays, parseDay, rangeLabel, stayOf } from "@/lib/demo/dates";
-import { starterFor, useJourney, type Starter } from "@/lib/demo/journey";
+import { starterFor, type Starter } from "@/lib/demo/journey";
 import { firstName, vibers } from "@/lib/demo/people";
 import { allPlans, isIn, usePlansState } from "@/lib/demo/plans";
 import { actions, useDemo } from "@/lib/demo/store";
@@ -105,7 +105,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
       <aside className="mb-12 grid gap-3 bg-sage p-6 text-ivory md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-8" data-tone="dark">
         <p className="font-display text-[1.45rem] leading-tight font-bold tracking-[-0.02em] md:max-w-[17ch] md:text-[1.8rem]">Every friendship here starts with something this small.</p>
         <p className="text-[0.95rem]">
-          Tap Connect under anyone. Under each person we suggest a first thing to talk about, like splitting the cab from the bus stand or one local tip. You can talk once they say yes.
+          Tap Connect under anyone. Once they say yes, the chat suggests a small first message, like splitting the cab from the bus stand or asking for one local tip.
         </p>
       </aside>
 
@@ -190,7 +190,6 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
 
 function PersonCard({ v, line, shared = [], starter }: { v: Viber; line: string; shared?: string[]; starter?: Starter }) {
   const connection = useDemo((s) => s.connections[v.id]);
-  const sent = useJourney().starters[v.id];
   return (
     <li className="flex min-w-0 flex-col">
       <Link href={`/vibers/${v.id}`} className="group block" aria-label={`${v.name}, ${v.role}`}>
@@ -219,15 +218,12 @@ function PersonCard({ v, line, shared = [], starter }: { v: Viber; line: string;
           <Link href={`/chats?with=${v.id}`} className="btn-ghost btn-sm w-full" aria-label={`Message ${firstName(v)}`}>Message</Link>
         ) : connection === "requested" ? (
           <span role="status" className="block border border-line2 p-2 text-xs text-ink2">
-            <span className="font-semibold text-ink">Requested.</span> {starter || sent ? <>When {firstName(v)} says yes, you could start with: “{sent ?? starter!.message}”</> : <>You can talk once {firstName(v)} says yes.</>}
+            <span className="font-semibold text-ink">Requested.</span> You can talk once {firstName(v)} says yes. We&apos;ll suggest a first message in the chat.
           </span>
         ) : connection === "incoming" ? (
           <button type="button" className="btn btn-sm w-full" onClick={() => actions.acceptConnection(v.id)}>Accept</button>
         ) : starter ? (
           <>
-            <span className="mb-2 block text-xs text-ink2">
-              <span className="font-semibold text-ink">First chat idea:</span> {starter.label.toLowerCase().replace(/^./, (c) => c.toUpperCase())}
-            </span>
             <button type="button" className="btn-ghost btn-sm w-full" onClick={() => actions.requestConnection(v.id)} aria-label={`Connect with ${firstName(v)}`}>
               Connect
             </button>

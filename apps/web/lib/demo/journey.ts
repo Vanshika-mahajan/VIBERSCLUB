@@ -76,6 +76,20 @@ export function starterFor(v: Viber, stay: Stay, mine: { from: Date; to: Date },
   return { label: "Share a plate of momos", message: "Hi! Momos at the Old Manali bridge one evening? The stall runs out by 9." };
 }
 
+/**
+ * Ideas for the first message, shown in the chat once you're connected (ARPIT, 2026-12-09): the best
+ * small step first, then a couple more from what you both like. Tapping one only fills the message box.
+ */
+export function chatIdeas(v: Viber, stay: Stay, mine: { from: Date; to: Date }, shared: string[]): Starter[] {
+  const first = starterFor(v, stay, mine, shared);
+  const more: Starter[] = [
+    { label: "Share a café table", message: "Hi! Want to share a table at a café one morning while we're both here?" },
+    { label: "Catch one sunset", message: "Hi! Want to catch the sunset at Hampta viewpoint one evening?" },
+    { label: "Ask for one tip", message: `Hi ${v.name.split(" ")[0]}! What's one place in Manali you'd never skip?` },
+  ];
+  return [first, ...more.filter((m) => m.message !== first.message)].slice(0, 3);
+}
+
 /** people asking to join my plan, in the demo */
 export const sampleAskers = ["lena-fischer", "tenzin", "freya-lindqvist", "arjun-desai"];
 

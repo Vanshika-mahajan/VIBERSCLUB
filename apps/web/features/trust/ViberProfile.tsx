@@ -107,7 +107,7 @@ export function ViberProfile({ id }: { id: string }) {
               </Link>
             ) : sent || connection === "requested" ? (
               <p role="status" className="border border-line2 p-3 text-sm text-ink2">
-                <span className="font-semibold text-ink">Requested.</span> {sent || starter ? `When ${name} says yes, you could start with: “${sent ?? starter!.message}”` : `You can talk once ${name} says yes.`}
+                <span className="font-semibold text-ink">Requested.</span> You can talk once {name} says yes. The chat will suggest a first message.
               </p>
             ) : connection === "incoming" ? (
               <button type="button" className="btn" onClick={() => actions.acceptConnection(id)}>
@@ -118,9 +118,7 @@ export function ViberProfile({ id }: { id: string }) {
                 <button type="button" className="btn" aria-label={`Connect with ${name}`} onClick={() => actions.requestConnection(id)}>
                   Connect
                 </button>
-                <p className="mt-2 text-sm text-muted">
-                  <span className="font-semibold text-ink">First chat idea:</span> {starter.label}. You could say: “{starter.message}”
-                </p>
+                <p className="mt-2 text-sm text-muted">Once {name} says yes, the chat suggests a first message.</p>
               </>
             ) : null}
           </div>

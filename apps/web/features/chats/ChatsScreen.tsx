@@ -10,6 +10,10 @@ import { allEvents, firstName, viberById } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { areas } from "@/lib/taxonomy";
 import { playSound } from "@/lib/sound";
+import { chatIdeas } from "@/lib/demo/journey";
+import { stayOf } from "@/lib/demo/dates";
+import { useToday } from "@/lib/demo/useToday";
+import { useMyRange } from "@/features/trust/useMyRange";
 
 const ago = (m: number) => (m < 1 ? "now" : m < 60 ? `${m} min` : m < 60 * 24 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`);
 const none: ChatMessage[] = [];
@@ -143,6 +147,12 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
   const [text, setText] = useState("");
   const [confirmBlock, setConfirmBlock] = useState(false);
   const end = useRef<HTMLLIElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const today = useToday();
+  const mine = useMyRange();
+  const myInterests = useDemo((s) => s.me.interests);
+  // first-message ideas until I have said something (ARPIT, 2026-12-09)
+  const ideas = today && mine && !list.some((m) => m.from === "me") ? chatIdeas(v, stayOf(v, today), mine, v.interests.filter((i) => myInterests.includes(i))) : [];
   useEffect(() => {
     // scroll only the message list: scrollIntoView also scrolled the page, which slid the header under the top bar
     const box = end.current?.parentElement;
@@ -192,11 +202,31 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
         ))}
         <li ref={end} aria-hidden="true" />
       </ol>
+      {ideas.length > 0 && (
+        <div className="mt-3" role="group" aria-label="Ideas for your first message">
+          <p className="mb-2 text-sm font-semibold">Not sure what to say? Start with one:</p>
+          <div className="flex flex-wrap gap-2">
+            {ideas.map((i) => (
+              <button
+                key={i.label}
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setText(i.message);
+                  input.current?.focus();
+                }}
+              >
+                {i.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <form className="mt-3 flex gap-2" onSubmit={submit}>
         <label className="sr-only" htmlFor="msg">
           Message {v.name}
         </label>
-        <input id="msg" className="field flex-1" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder={`Message ${firstName(v)}`} autoComplete="off" />
+        <input ref={input} id="msg" className="field flex-1" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder={`Message ${firstName(v)}`} autoComplete="off" />
         <button type="submit" className="btn" disabled={!text.trim()}>
           Send
         </button>

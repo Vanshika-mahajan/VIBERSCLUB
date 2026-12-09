@@ -1102,3 +1102,9 @@ ARPIT: events only at Vibers Connect verified properties (Manali for now); quick
 - Quick plans background clip (`public/home/sections/plans.mp4`): the last 1.9 s were a black end card with a brand logo. Trimmed to 5.97 s, so it loops on the meadow only.
 - Vibers like you and profiles: the button is just **Connect**. Above it, a "First chat idea" suggests what to talk about first (split the cab, one local tip and so on). Nothing is sent with the request. Once requested, the card says "When X says yes, you could start with: …".
 - Tests: unit 130 passed; typecheck clean; e2e home-v2, discover, demo, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".
+
+## 2026-12-09, 4:55 PM IST: first-message ideas move into the chat
+ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
+- Person cards and profiles show only Connect (no idea line). After a request: "You can talk once X says yes. We'll suggest a first message in the chat."
+- The 1:1 chat shows "Not sure what to say? Start with one:" with up to 3 idea chips (`chatIdeas` in `lib/demo/journey.ts`: the best small step for you two first, like splitting the cab, then a café table, a sunset, one tip). Tapping one fills the message box; nothing sends by itself. The ideas go away once you've sent a message.
+- Tests: unit 130 passed; typecheck and lint clean; e2e discover (now taps an idea), demo, club, home-v2 and sweep: all passed apart from the known `club.spec` "home is one page".
