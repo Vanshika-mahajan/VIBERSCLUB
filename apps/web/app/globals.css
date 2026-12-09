@@ -720,3 +720,9 @@ button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
 @media (prefers-reduced-motion: reduce) {
   .vc-ghost-face { animation: none; opacity: 0.6; }
 }
+
+/* Your vibe sits on a moving clip (ARPIT, 2026-12-09): its fields and boxes are see-through too */
+#your-vibe .field,
+#your-vibe input[type="date"] {
+  background-color: rgb(247 242 232 / 0.45);
+}

@@ -1132,3 +1132,8 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - 6:15 PM IST: Stay safe (VIII) now has a clip, a hiker on a ridge trail above rolling clouds (`safe-trail.mp4`, 9.5 s, scaled to 1920×1080, 30 fps, no sound); it had only a still before.
 - 6:40 PM IST: Your vibe (I) has a moving background: ARPIT's five mountain clips (misty pines, the tent under storm light, snowy slopes, the sunset over the ridge, the aerial over snowy forest) joined into one 25.8 s loop with 1 s crossfades (`your-vibe.mp4`, 1920×1080, no sound). The three cards sit on it on paper with a light espresso veil; it plays only while on screen and stays a still for reduced motion.
 - 6:50 PM IST (ARPIT): the Your vibe cards are now see-through sheets over the moving background: paper at 65% with a soft blur behind (`backdrop-blur-md`), title strips at 85% (the plain one at 40%), so the clip shows through and the text stays readable.
+
+### 2026-12-09, 7:15 PM IST: Your vibe clear cards, full-screen clip (ARPIT)
+- "i want them transparent": the cards are now see-through. The paper is 35% with a light 3px blur, the title strips are 70%, and the date fields are see-through too.
+- "make the video cover the entire screen": the Your vibe clip runs edge to edge and fills the screen under the tabs, with the cards centred on it (`tabs.module.css`).
+- Tests: home, sweep and home-v2 e2e on phone and desktop gave 70 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend.
