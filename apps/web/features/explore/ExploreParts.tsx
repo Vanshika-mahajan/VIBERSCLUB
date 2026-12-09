@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Explore } from "@/features/club/Explore";
 import { VerifiedPlaces } from "@/features/trust/VerifiedPlaces";
 
@@ -28,9 +28,18 @@ const PARTS: { id: PartId; title: string; line: string }[] = [
  * Explore's three parts, folded shut at first (ARPIT, 2026-12-09). Opening one keeps the other titles
  * beside it (a column on wide screens, a row above on phones), so you can jump between them.
  */
-export function ExploreParts() {
+export function ExploreParts({ inline = false }: { inline?: boolean }) {
   const [open, setOpen] = useState<PartId | null>(null);
   const toggle = (id: PartId) => setOpen((o) => (o === id ? null : id));
+  // on a phone the titles are a row that scrolls sideways: keep the open one in view
+  const row = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = row.current;
+    const on = ul?.querySelector<HTMLElement>('[aria-expanded="true"]');
+    if (!ul || !on || ul.scrollWidth <= ul.clientWidth) return;
+    const li = on.closest("li")!;
+    ul.scrollTo({ left: li.offsetLeft - 8, behavior: "smooth" });
+  }, [open]);
 
   if (open === null)
     return (
@@ -47,7 +56,12 @@ export function ExploreParts() {
   return (
     <div className="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)] md:gap-10">
       <ul
-        className="m-0 flex list-none gap-2 overflow-x-auto p-0 md:sticky md:top-[88px] md:flex-col md:self-start md:overflow-visible"
+        ref={row}
+        className={`sticky z-10 -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
+          // the titles ride along while you scroll: under the top line on its own page, at the top of
+          // the chapter's own scrolling box on Home (ARPIT, 2026-12-09)
+          inline ? "top-0" : "top-[68px] md:top-[88px]"
+        }`}
         aria-label="Parts of Explore"
       >
         {PARTS.map((p) => (
