@@ -5,7 +5,7 @@
  */
 export const homeTabs = [
   { id: "your-vibe", label: "Your vibe", n: "I", poster: "/home/scene.webp" },
-  { id: "plans", label: "Quick plans", n: "II", video: "/home/sections/plans-valley.mp4", poster: "/home/sections/plans-valley.webp" },
+  { id: "plans", label: "Quick plans", n: "II", video: "/home/sections/plans-bonfire.mp4", poster: "/home/sections/plans-bonfire.webp" },
   { id: "vibers-like-you", label: "Vibers like you", n: "III", video: "/home/sections/vibers-like-you.mp4", poster: "/home/sections/vibers-like-you.webp" },
   { id: "this-week", label: "This week", n: "IV", video: "/home/sections/events.mp4", poster: "/home/sections/events.webp" },
   { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans.mp4", poster: "/home/sections/day-plans.webp" },
