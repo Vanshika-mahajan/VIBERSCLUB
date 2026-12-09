@@ -320,9 +320,8 @@
 }
 .voiceTitle {
   margin: 0;
-  font: 800 clamp(2.6rem, 10vw, 8.5rem) / 0.9 var(--font-sans);
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
+  font: 700 clamp(2.8rem, 9vw, 8.5rem) / 0.86 var(--font-display);
+  letter-spacing: -0.045em;
   text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
 }
 .tagline {

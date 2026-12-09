@@ -735,7 +735,7 @@ input[type="date"].field::-webkit-date-and-time-value {
 }
 
 /* /preview only: the Vibers Connect polish (ARPIT, 2026-12-09). Their details: rounded pill buttons in
-   sentence case, tight Inter headings with heavy negative tracking, tracked capital eyebrows, more air
+   sentence case (the club fonts stay: Syne headings, Inter text), tracked capital eyebrows, more air
    between parts, photos that lift slightly on hover, a hairline under the top line. */
 .vc-polish .btn,
 .vc-polish .btn-ghost {
@@ -749,12 +749,6 @@ input[type="date"].field::-webkit-date-and-time-value {
 .vc-polish .btn-sm {
   height: 2.4rem;
   padding: 0 1.1rem;
-}
-.vc-polish h2.font-display,
-.vc-polish h3.font-display {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.045em;
 }
 .vc-polish .kicker {
   font-size: 0.68rem;

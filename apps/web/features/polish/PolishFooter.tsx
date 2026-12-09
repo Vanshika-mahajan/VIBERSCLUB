@@ -29,7 +29,7 @@ export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number
             </span>
           </span>
           <p className="mt-5 max-w-xs text-sm text-ivory/75">A Vibers Connect community, made in Manali.</p>
-          <Vibey pose="tent" says="Goodnight. See you at the next plan." size={130} className={s.footVibey} />
+          <Vibey scene="wave" says="Bye for now. See you at the next plan." size={140} className={s.footVibey} />
         </div>
         <nav aria-label="The club">
           <p className={s.smallHead}>The club</p>

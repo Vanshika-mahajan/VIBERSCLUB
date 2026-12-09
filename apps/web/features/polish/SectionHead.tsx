@@ -1,7 +1,7 @@
 "use client";
 
 import s from "./polish.module.css";
-import { Vibey, type VibeyPose } from "./Vibey";
+import { Vibey, type VibeyScene } from "./Vibey";
 
 /** a centred Vibers Connect style heading: tiny eyebrow, a bold first half, a softer second half, a subline */
 export function SectionHead({
@@ -22,14 +22,14 @@ export function SectionHead({
   id?: string;
   as?: "h2" | "h3";
   align?: "center" | "left";
-  vibey?: VibeyPose;
+  vibey?: VibeyScene;
   says?: string;
 }) {
   return (
     <header className={align === "center" ? s.head : `${s.head} ${s.left}`}>
       {vibey && (
         <div className={s.vibey}>
-          <Vibey pose={vibey} says={says} />
+          <Vibey scene={vibey} says={says} />
         </div>
       )}
       <p className={s.eyebrow}>{eyebrow}</p>

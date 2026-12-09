@@ -1208,3 +1208,19 @@ ARPIT: "this character is called vibey, i also want vibey across my website". Vi
 - The footer has Vibey in his tent saying "Goodnight. See you at the next plan."
 - `features/polish/Vibey.tsx`: the still poses bob gently, and the bob is off under reduced motion.
 - Only /preview changed. Tests: sweep and home-v2 e2e passed.
+
+## 2026-12-09, 11:05 PM IST: Vibey made the club's own; club fonts restored on /preview
+
+- ARPIT asked that Vibey not fully copy Vibers Connect's version, and that Vibey's animation and job change a bit. Vibey now has club-only jobs, drawn in code around the character art (`features/polish/Vibey.tsx`, `vibey.module.css`):
+  - Your vibe: paragliding over Manali under an amber and sage canopy.
+  - Quick plans: hosting a bonfire while "+1 Riya / Kabir / Tashi" pop in.
+  - Vibers like you: hopping hello with "hi!" and "same vibe?".
+  - This week: a desk calendar that flips through Mon to Sun.
+  - Day plans: drawing a dotted trail to a pin.
+  - Events: swaying with music notes.
+  - Explore: leaning in while a hidden gem glints.
+  - Stay safe: under the stars, with a glowing lantern and "z z z".
+  - Footer: waving goodbye.
+- Several poses are mirrored, and Vibers Connect's animated loop is no longer used.
+- ARPIT: "keep the vibers club font as before". All /preview headings are back in Syne and text in Inter, and the Inter heading override is removed.
+- Tests: sweep and home-v2 e2e, 62 passed.
