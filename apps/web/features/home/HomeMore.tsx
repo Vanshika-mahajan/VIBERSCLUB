@@ -85,7 +85,7 @@ export function HomeMore({
       )}
       {show("safe") && (
         <section id="safe" aria-label="Stay safe" className="mt-16 scroll-mt-4 md:mt-24">
-          {open("safe", "VIII", "Stay safe", "/home/sections/this-week.webp", 0.5)}
+          {open("safe", "VIII", "Stay safe", "/home/sections/safe-trail.webp", 0.5)}
           <SafeChapter />
         </section>
       )}

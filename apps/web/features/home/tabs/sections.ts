@@ -11,7 +11,7 @@ export const homeTabs = [
   { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans-clouds.mp4", poster: "/home/sections/day-plans-clouds.webp" },
   { id: "events", label: "Events", n: "VI", video: "/home/sections/events-dj.mp4", poster: "/home/sections/events-dj.webp" },
   { id: "explore", label: "Explore", n: "VII", video: "/home/sections/explore-ridge.mp4", poster: "/home/sections/explore-ridge.webp" },
-  { id: "safe", label: "Stay safe", n: "VIII", poster: "/home/sections/this-week.webp" },
+  { id: "safe", label: "Stay safe", n: "VIII", video: "/home/sections/safe-trail.mp4", poster: "/home/sections/safe-trail.webp" },
 ] as const;
 
 export type HomeTabId = (typeof homeTabs)[number]["id"];
