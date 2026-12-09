@@ -12,9 +12,8 @@ import { hashtag, interpret } from "@/features/discover/interpret";
 import { discover } from "@/features/discover/rank";
 import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
-import { useDemo } from "@/lib/demo/store";
-import { parseDay } from "@/lib/demo/dates";
-import { journeyActions, useJourney } from "@/lib/demo/journey";
+import { actions, useDemo } from "@/lib/demo/store";
+import { WhoJoins } from "@/features/trust/WhoJoins";
 import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
@@ -79,47 +78,51 @@ export function HomeSections({
   return (
     <div>
       {show("your-vibe") && (
-      <section id="your-vibe" aria-label="Your vibe" data-tone="dark" className="vc-panel vc-panel--espresso scroll-mt-6">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr] md:gap-14">
-          <div aria-labelledby="vibe-title">
-            <p className="kicker" id="vibe-title">
-              In your words
-            </p>
-            <p className="mt-3 font-display text-[1.6rem] leading-[1.05] font-semibold tracking-[-0.025em] text-ink md:text-[2.1rem]">
-              &ldquo;{me.vibe}&rdquo;
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {me.interests.map((i) => (
-                <span key={i} className="chip">
-                  {hashtag(interestById[i].label)}
-                </span>
-              ))}
+      <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
+        {/* three separate cards, each with its own job (ARPIT, 2026-12-09: replaced the single green block) */}
+        <div className="grid gap-5 md:grid-cols-3">
+          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink md:col-span-2">
+            <CardHead n="1" title="Your vibe" id="vibe-title" tone="espresso" />
+            <div className="flex flex-1 flex-col p-5 md:p-6">
+              <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {me.interests.map((i) => (
+                  <span key={i} className="chip">
+                    {hashtag(interestById[i].label)}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                <Link href="/profile/settings" className="btn-ghost">
+                  Edit vibe
+                </Link>
+                <Link href="/discover" className="link self-center text-sm">
+                  Find people like this <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/discover" className="btn btn-accent">
-                Find people like this <span className="arrow" aria-hidden="true">→</span>
-              </Link>
-              <Link href="/profile" className="btn-ghost">
-                Edit vibe
-              </Link>
+          </article>
+
+          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink">
+            <CardHead n="2" title="Connections" id="connections-title" tone="ink" />
+            <div className="flex flex-1 flex-col p-5 md:p-6">
+              <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
+              <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
+              <p className="mt-1 text-sm text-ink2">Chats open only when you both say yes.</p>
+              <div className="mt-auto pt-6">
+                <Link href="/chats" className="btn-ghost">
+                  Open chats <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
-          </div>
-          <section className="flex flex-col justify-between border-t border-line2 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+          </article>
+
+          <article aria-labelledby="trip-title" className="border-2 border-ink md:col-span-3">
+            <CardHead n="3" title="Your trip" id="trip-title" tone="sage" />
             <YourTrip />
-            <div className="mt-8 border-t border-line2 pt-4">
-              <p className="kicker">Connections</p>
-              <p className="mt-3 text-lg font-medium text-ink">
-                {requests > 0 ? `${requests} ${requests === 1 ? "person wants" : "people want"} to connect` : "No new requests"}
-              </p>
-              <p className="mt-1 text-sm text-muted">Chats open only when you both say yes.</p>
-            </div>
-            <Link href="/chats" className="link mt-6 self-start text-sm">
-              Open chats <span className="arrow" aria-hidden="true">→</span>
-            </Link>
-          </section>
+          </article>
         </div>
       </section>
-
       )}
 
       {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
@@ -203,27 +206,49 @@ export function HomeSections({
   );
 }
 
-/** your Manali dates and who you are (the plan rule needs it): ARPIT's journey, 2026-12-09 */
+/** a card's title strip: a number and the card's name, in its own colour so each card reads apart */
+function CardHead({ n, title, id, tone }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink" }) {
+  const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink border-b-2 border-ink";
+  return (
+    <header className={`flex items-baseline gap-3 px-5 py-3 md:px-6 ${look}`}>
+      <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
+        {n}
+      </span>
+      <h2 id={id} className="font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">
+        {title}
+      </h2>
+    </header>
+  );
+}
+
+/** your Manali dates, who you are and whether you approve who joins (ARPIT's journey, 2026-12-09) */
 function YourTrip() {
   const me = useDemo((st) => st.me);
-  const { gender } = useJourney();
-  const short = (iso: string) => parseDay(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   return (
-    <div>
-      <p className="kicker">Your trip</p>
-      <p className="mt-3 text-lg font-medium text-ink">{me.dateFrom && me.dateTo ? `In Manali ${short(me.dateFrom)} to ${short(me.dateTo)}` : "Set your Manali dates"}</p>
-      <button type="button" className="link mt-1 text-sm" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "discover" }))}>
-        {me.dateFrom ? "Change dates" : "Set dates"} and see who is here <span className="arrow" aria-hidden="true">→</span>
-      </button>
-      <p className="mt-5 text-sm font-semibold text-ink">You are</p>
-      <div className="mt-2 flex gap-2">
-        {(["woman", "man"] as const).map((g) => (
-          <button key={g} type="button" className="chip" aria-pressed={gender === g} onClick={() => journeyActions.setGender(g)}>
-            A {g}
-          </button>
-        ))}
+    <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
+      <fieldset>
+        <legend className="text-sm font-semibold">When are you in Manali?</legend>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <label className="text-sm">
+            <span className="block text-muted">Arriving</span>
+            <input type="date" className="field mt-1" value={me.dateFrom} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            <span className="block text-muted">Leaving</span>
+            <input type="date" className="field mt-1" value={me.dateTo} min={me.dateFrom || undefined} onChange={(e) => actions.updateMe({ dateTo: e.target.value })} />
+          </label>
+        </div>
+        <p className="mt-2 text-sm text-ink2">We show you the Vibers here on the same days.</p>
+      </fieldset>
+      <WhoJoins />
+      <div className="flex flex-col justify-end gap-2">
+        <button type="button" className="btn w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "discover" }))}>
+          See who&apos;s here on my dates <span className="arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="btn-ghost w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "plans" }))}>
+          Post or join a plan
+        </button>
       </div>
-      <p className="mt-2 text-sm text-muted">{gender === "man" ? "Your plans are open: anyone can join." : gender === "woman" ? "You pick who joins your plans." : "Women pick who joins their plans; men's plans are open."}</p>
     </div>
   );
 }

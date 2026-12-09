@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Viber } from "@/features/discover/types";
 import type { Stay } from "@/lib/demo/dates";
-import type { Gender, Offender } from "@/lib/demo/trust";
+import { joinRule, type Gender, type Offender } from "@/lib/demo/trust";
 import type { AreaId } from "@/lib/taxonomy";
 
 /**
@@ -74,6 +74,8 @@ export type RaisedFlag = { id: string; placeId: string; offender: Offender; vibe
 type Stored = {
   version: 1;
   gender: Gender | null;
+  /** my "I approve who joins" switch; null follows the default for who I am */
+  approveJoins: boolean | null;
   /** plans I asked to join, waiting for the host */
   asked: string[];
   /** people I approved, per plan of mine */
@@ -83,7 +85,7 @@ type Stored = {
   flags: RaisedFlag[];
 };
 const KEY = "vibers.journey.v1";
-const fresh = (): Stored => ({ version: 1, gender: null, asked: [], approved: {}, starters: {}, flags: [] });
+const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [] });
 
 let stored: Stored = fresh();
 let loaded = false;
@@ -125,8 +127,12 @@ export function useJourney(): Stored {
 }
 
 export const journeyActions = {
+  /** picking who you are puts the switch back to that choice's default */
   setGender(g: Gender) {
-    set((s) => ({ ...s, gender: g }));
+    set((s) => ({ ...s, gender: g, approveJoins: null }));
+  },
+  setApproveJoins(on: boolean) {
+    set((s) => ({ ...s, approveJoins: on }));
   },
   ask(planId: string) {
     set((s) => ({ ...s, asked: s.asked.includes(planId) ? s.asked : [...s.asked, planId] }));
@@ -149,3 +155,6 @@ export const journeyActions = {
     set(() => fresh());
   },
 };
+
+/** whether my plans need my approval */
+export const iApprove = (s: { gender: Gender | null; approveJoins: boolean | null }) => joinRule(s.gender ?? "unsaid", s.approveJoins) === "approve";

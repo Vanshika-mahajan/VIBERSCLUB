@@ -43,7 +43,7 @@ test("a demo profile has everything a real one will", async ({ page }) => {
 // The same features inside the real Home (ARPIT, 2026-12-09: keep my Home, add the features)
 test("Home's Quick plans: a woman's plan needs her approval", async ({ page }) => {
   await page.goto("/plans");
-  await expect(page.getByText(/when a woman hosts, she picks who joins/)).toBeVisible();
+  await expect(page.getByRole("switch", { name: /I approve who joins my plans/ }).first()).toBeAttached();
   await page.getByRole("button", { name: /^Ask Lena to join/ }).click();
   await expect(page.getByText("Waiting for Lena")).toBeVisible();
   await expect(page.getByText(/Lena approved you/)).toBeVisible({ timeout: 8000 });

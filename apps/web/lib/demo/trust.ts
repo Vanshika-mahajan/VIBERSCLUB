@@ -2,10 +2,11 @@
  * Safety and plan rules for the simplified Home (/home-v2), as ARPIT set them on 2026-12-09.
  * Pure functions, so the API can copy them one for one and the tests can pin them down.
  *
- * Joining a plan:
- * - A woman's plan: she approves who joins. There is no reject button; anyone she does not approve
- *   simply is not added, and nobody is told no.
- * - A man's plan: open, anyone can join.
+ * Joining a plan (updated 2026-12-09): each host has an "I approve who joins" switch.
+ * - It starts on for a woman and off for a man or someone who prefers not to say; anyone can change it.
+ * - On: people ask, and the host approves. There is no reject button; anyone not approved simply is
+ *   not added, and nobody is told no.
+ * - Off: open, anyone can join.
  *
  * Flags, when someone causes a nuisance at a place or a plan:
  * - Verified place (Vibers Connect) + the person is a Viber: the place has the final say. Staff come
@@ -21,10 +22,15 @@
  * - Flags stay hidden on a profile until one is red.
  */
 
-export type Gender = "woman" | "man";
+export type Gender = "woman" | "man" | "unsaid";
+
+export const genderLabel: Record<Gender, string> = { woman: "Woman", man: "Man", unsaid: "Prefer not to say" };
 export type JoinRule = "approve" | "open";
 
-export const joinRule = (host: Gender): JoinRule => (host === "woman" ? "approve" : "open");
+/** the switch's starting position: on for a woman, off otherwise */
+export const approvesByDefault = (g: Gender) => g === "woman";
+/** a host's rule: their own choice if they made one, else the default for who they are */
+export const joinRule = (host: Gender, approves?: boolean | null): JoinRule => ((approves ?? approvesByDefault(host)) ? "approve" : "open");
 
 export const joinRuleText: Record<JoinRule, { short: string; long: string }> = {
   approve: { short: "She picks who joins", long: "The host approves each person. Ask to join and you are in once she approves." },

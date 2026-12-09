@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Avatar, Empty, PageHeader, SampleBadge, toast } from "@/components/ui";
 import { FlagSheet } from "@/features/trust/FlagSheet";
 import { VerifiedBadge } from "@/features/trust/bits";
-import { genderOf, journeyActions, propertyAt, sampleAskers, useJourney } from "@/lib/demo/journey";
+import { WhoJoins } from "@/features/trust/WhoJoins";
+import { genderOf, iApprove, journeyActions, propertyAt, sampleAskers, useJourney } from "@/lib/demo/journey";
 import { firstName, viberById } from "@/lib/demo/people";
 import { joinRule } from "@/lib/demo/trust";
 import {
@@ -99,9 +100,9 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           + New plan
         </button>
         <p className="text-sm text-ink2">Café, hike, sunset, jam. About 20 seconds to post.</p>
-        <p className="w-full border-t border-line pt-3 text-sm text-ink2">
-          <strong className="text-ink">Who can join:</strong> when a woman hosts, she picks who joins. She only approves, and nobody is ever told no. When a man hosts, the plan is open to anyone.
-        </p>
+        <div className="w-full border-t border-line pt-4">
+          <WhoJoins wide />
+        </div>
       </div>
 
       {mine.length > 0 && (
@@ -125,7 +126,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
               );
             })}
           </ul>
-          {journey.gender === "woman" &&
+          {iApprove(journey) &&
             mine
               .filter((p) => p.hostId === "me" && planStatus(p, now) !== "ended")
               .map((p) => <Approvals key={p.id} plan={p} approved={journey.approved[p.id] ?? []} />)}
@@ -163,23 +164,11 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
 
       {composing && today && (
         <Sheet label="New plan" onClose={() => setComposing(false)}>
-          {!journey.gender ? (
-            <div className="mb-2">
-              <p className="font-semibold">First, you are</p>
-              <div className="mt-2 grid max-w-xs grid-cols-2 gap-2">
-                {(["woman", "man"] as const).map((g) => (
-                  <button key={g} type="button" className="chip justify-center" onClick={() => journeyActions.setGender(g)}>
-                    A {g}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-sm text-ink2">This sets who can join your plans. You can change it in Your vibe.</p>
-            </div>
-          ) : (
+          <div className="mb-4 border-b border-line pb-4">
+            <WhoJoins />
+          </div>
+          {journey.gender && (
             <>
-            <p className="mb-3 text-sm text-ink2">
-              {journey.gender === "woman" ? "You pick who joins: people ask, and you approve the ones you want." : "Your plan is open: anyone can join until it is full."}
-            </p>
           <NewPlanForm
             now={now}
             onPosted={(p) => {

@@ -1068,3 +1068,10 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
   - /vibers/[id] is now the full profile with the trust certificate (`features/trust/ViberProfile.tsx`); the old FullProfile file is kept, unused.
 - Shared pieces moved to `features/trust/` (bits, FlagSheet, Outcome, StaySafe, TrustCertificate, VerifiedPlaces, ViberProfile, useMyRange).
 - Tests: unit 124/124; typecheck and lint clean (4 old warnings). e2e discover, home-v2 (now also Quick plans approval and the Stay safe chapter), home, demo, sweep and club: all pass except the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page" (pre-existing). Tests updated for the new Connect step and chapter IX.
+
+## 2026-12-09, 2:15 PM IST: ARPIT's fixes after previewing Home
+
+- Your vibe: the single green block is now three separate cards, each with its own coloured title strip: 1 Your vibe (Edit vibe now opens the vibe editor at /profile/settings), 2 Connections, 3 Your trip (real Arriving and Leaving date pickers, an amber "See who's here on my dates" button and "Post or join a plan").
+- Who you are: Woman, Man or Prefer not to say, plus an "I approve who joins my plans" switch (`features/trust/WhoJoins.tsx`). It starts on for a woman and off otherwise, and anyone can flip it (`joinRule(gender, approves)`, `iApprove` in lib/demo). It sits in Your trip, in the Quick plans bar (replacing the "Who can join" line) and in the New plan sheet.
+- Ignite the vibe (post sheet): numbered steps that tick off as you write, "Start from an idea" chips that fill the post, a character count, faces that wait to match, and the amber Post button.
+- Tests: unit 124/124, typecheck and lint clean. e2e home-v2, home, discover, demo, club, sweep: 102 passed; failures are only the known API OK (needs the backend) and club "home is one page"; demo's pitch journey timed out once under load and passed on re-run.

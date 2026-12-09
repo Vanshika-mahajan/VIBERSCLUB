@@ -708,3 +708,15 @@ button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
   border-color: var(--color-sage-ink);
   background: var(--color-mist);
 }
+
+/* the post composer: faces waiting to match breathe gently until a keyword finds them (2026-12-09) */
+@keyframes vc-ghost-face {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 0.8; transform: translateY(-3px); }
+}
+.vc-ghost-face {
+  animation: vc-ghost-face 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-ghost-face { animation: none; opacity: 0.6; }
+}

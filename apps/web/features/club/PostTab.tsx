@@ -15,6 +15,17 @@ import { playSound } from "@/lib/sound";
 
 type Kind = "thread" | "photo";
 
+/** tap one to start from it (ARPIT, 2026-12-09: the composer should feel interactive) */
+const STARTERS = [
+  { label: "Sunrise trek", text: "Sunrise trek to Lamadugh on Saturday, then pancakes in Old Manali. Anyone?" },
+  { label: "Split a cab", text: "Reaching the Manali bus stand on Friday morning. Anyone want to split a cab to Old Manali? Up for a café or a short hike after." },
+  { label: "Café to work from", text: "Looking for a quiet café with good wifi in Vashisht to work from this week." },
+  { label: "Bonfire tonight", text: "Bonfire and guitar by the river tonight. Who's in?" },
+  { label: "First time here", text: "First time in Manali, here for a week. Would love a local tip or two." },
+];
+
+const STEPS = ["Write what you're up to", "We read the keywords", "Your people show up"];
+
 /**
  * Post: say what you're up to, as a thread (text) or a photo with a caption. The keywords in a post
  * (read the same way Discover reads a thought) find the Vibers who are into the same things, live
@@ -85,6 +96,19 @@ export function PostTab({
             your people.
           </p>
         </div>
+        <ol className="flex flex-wrap gap-x-5 gap-y-2" aria-label="How posting works">
+          {STEPS.map((t, i) => {
+            const done = i === 0 ? !!text.trim() : i === 1 ? chips.length > 0 : matches.length > 0 && !!text.trim();
+            return (
+              <li key={t} className={`flex items-center gap-2 text-sm ${done ? "font-semibold text-ink" : "text-muted"}`}>
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold transition-colors ${done ? "bg-amber text-on-amber" : "border border-line2"}`}>
+                  {done ? "✓" : i + 1}
+                </span>
+                {t}
+              </li>
+            );
+          })}
+        </ol>
         <form
           className={`${s.card} ${s.composer}`}
           onSubmit={(e) => {
@@ -152,6 +176,18 @@ export function PostTab({
               )}
             </div>
           )}
+          {kind === "thread" && (
+            <div>
+              <p className="mb-2 text-sm font-semibold">Start from an idea</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Start from an idea">
+                {STARTERS.map((x) => (
+                  <button key={x.label} type="button" className="chip transition-transform hover:-translate-y-0.5" aria-pressed={text === x.text} onClick={() => setText(x.text)}>
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <label className="sr-only" htmlFor="post-text">
             {kind === "photo" ? "Caption" : "Your post"}
           </label>
@@ -167,6 +203,9 @@ export function PostTab({
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
+          <p className="-mt-2 text-right text-xs text-muted" aria-live="off">
+            {text.length}/1000
+          </p>
           <div className={s.keywords} aria-live="polite">
             {text.trim() && chips.length === 0 && (
               <p className={`${s.muted} ${s.small}`} style={{ margin: 0 }}>
@@ -210,8 +249,7 @@ export function PostTab({
             </select>
             <button
               type="submit"
-              className={s.btn}
-              data-tone="rose"
+              className="btn"
               disabled={!ready || preparing}
             >
               <Icon name="send" size={16} /> Post
@@ -255,10 +293,18 @@ export function PostTab({
               : "Vibers who'll match"}
         </h3>
         {matches.length === 0 ? (
-          <p className={`${s.empty} ${s.small}`} style={{ padding: 18 }}>
-            Start typing. As soon as we spot a keyword, matching Vibers show up
-            here.
-          </p>
+          <div className={`${s.empty} ${s.small}`} style={{ padding: 18 }}>
+            <div className="mb-3 flex justify-center -space-x-3" aria-hidden="true">
+              {vibers.slice(0, 5).map((v, i) => (
+                <span key={v.id} className="vc-ghost-face block h-12 w-12 overflow-hidden rounded-full border-2 border-ivory" style={{ animationDelay: `${i * 0.25}s` }}>
+                  <Photo src={v.photoUrl} name={v.name} position={v.photoPosition} className="h-full w-full grayscale" />
+                </span>
+              ))}
+            </div>
+            {text.trim()
+              ? "No Vibers match these words yet. Mention an activity, like a trek, a café or a bonfire."
+              : "Start typing, or tap an idea. As soon as we spot a keyword, matching Vibers show up here."}
+          </div>
         ) : (
           <>
             <ul
