@@ -1268,3 +1268,10 @@ Every part moves separately. In every pose he breathes, blinks, bobs his head, a
 - camp: sleeps and breathes deeply
 
 Tests: sweep and home-v2 e2e passed (66).
+
+## 2026-12-10: Vibey in ARPIT's eight new poses (/preview only)
+
+- ARPIT made eight new poses of Vibers Connect's Vibey (coffee, +1 sign, wave, calendar, map and pole, dance, binoculars, lantern) from Vibey's own pictures. Cut out with rembg (isnet-general-use) into `apps/web/public/vibey/pose-*.webp`.
+- `features/polish/Vibey.tsx` shows one pose per chapter. Each moves as a whole character (sip, pump the sign, wave rock, lean, walk bob, dance, scan, lantern swing), with small extras like steam, +1s, greetings, notes, glints and a lantern glow. The head/body puppet and the code-drawn `VibeyArt` are gone. Vibers Connect's original Vibey pictures stay in `public/vibey/`, unused.
+- Tests: typecheck clean, lint 0 errors, and the sweep plus home-v2 e2e passed 66 of 66.
+- Next: ARPIT reviews /preview and says which parts go live.

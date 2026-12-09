@@ -25,7 +25,7 @@ export const chapterVoice: Record<string, Voice> = {
     soft: "you were looking for.",
     sub: "Tell us your vibe and your dates. We bring the people, the plans and the places.",
     vibey: "glide",
-    says: "Paragliding over Manali, looking for your people.",
+    says: "Coffee in hand, looking for your people.",
   },
   plans: {
     eyebrow: "Spontaneous, never sketchy",
@@ -79,7 +79,7 @@ export const chapterVoice: Record<string, Voice> = {
     soft: "the detour.",
     sub: "Locals' spots, posts like yours and verified stays to meet in.",
     vibey: "seek",
-    says: "Spotted a hidden gem. Telling only you.",
+    says: "Binoculars out. Spotted a hidden gem.",
   },
   safe: {
     eyebrow: "We've got your back",
@@ -88,6 +88,6 @@ export const chapterVoice: Record<string, Voice> = {
     soft: "stay looked after.",
     sub: "Verified places answer for their guests. Flags keep the club kind.",
     vibey: "camp",
-    says: "Lantern on, sleeping bag zipped, vibe safe.",
+    says: "Lantern on. Vibe safe.",
   },
 };
