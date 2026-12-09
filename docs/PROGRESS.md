@@ -1122,3 +1122,4 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 
 ## 2026-12-09, 5:15 PM IST: chapter clips swapped
 - This week (IV) now plays the clip Events had (`events.mp4`). Events (VI) plays ARPIT's new clip (`public/home/sections/events-dolomites.mp4`, from a Klickpin download, sound removed, 11.8 s, no end card; poster `.webp`). Rights to check before launch, like the other clips. The old `this-week.mp4` stays in the repo (Stay safe uses its poster).
+- 5:20 PM IST: Quick plans (II) now plays ARPIT's new clip `plans-valley.mp4` (Klickpin download, sound removed, 17.9 s, no end card; rights to check before launch). The trimmed `plans.mp4` stays in the repo, unused.
