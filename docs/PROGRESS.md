@@ -1127,3 +1127,4 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - 5:45 PM IST: Explore (VII) plays ARPIT's new HD clip `explore-ridge.mp4` (1920×1080 source, 5.8 s, sound removed, 30 fps, no end card). The old `explore.mp4` stays, unused.
 - 5:50 PM IST: Quick plans (II) plays ARPIT's new 4K clip, friends round a lakeside fire at dusk (`plans-bonfire.mp4`: the first 15 s of the 60 s source, scaled to 1920×1080, sound removed). `plans-valley.mp4` stays, unused.
 - 5:55 PM IST: This week (IV) plays ARPIT's new 4K clip, hikers on a sunlit ridge by the sea (`this-week-ridge.mp4`, 15 s, scaled to 1920×1080, no sound). `events.mp4` stays in the repo, unused.
+- 6:05 PM IST: Events (VI) plays ARPIT's new clip, a DJ set under stage lights (`events-dj.mp4`; the file is 1280×720 although named 1080p, 18.7 s, 30 fps, no sound). `events-dolomites.mp4` stays, unused.
