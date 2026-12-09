@@ -5,7 +5,7 @@ import { ChatsScreen } from "@/features/chats/ChatsScreen";
 import { EventScreen } from "@/features/events/EventScreen";
 import { Events } from "@/features/club/Events";
 import { Explore } from "@/features/club/Explore";
-import { HostForm, validate } from "@/features/events/HostForm";
+import { eventTags, HostForm, validate } from "@/features/events/HostForm";
 import { ProfileSettings } from "@/features/profile/ProfileSettings";
 import { Toaster } from "@/components/ui";
 import { getState } from "@/lib/demo/store";
@@ -51,14 +51,19 @@ describe("Events", () => {
   });
 
   it("validates the host form, then publishes", async () => {
-    expect(validate({ title: "ab", meetingPoint: "", time: "", capacity: 1, priceInr: -1, interests: [] })).toEqual({
+    expect(validate({ title: "ab", meetingPoint: "", date: "", time: "", capacity: 1, priceInr: -1, description: "short" }, new Date())).toEqual({
       title: expect.any(String),
       meetingPoint: expect.any(String),
+      date: expect.any(String),
       time: expect.any(String),
       capacity: expect.any(String),
       price: expect.any(String),
-      interests: expect.any(String),
+      description: expect.any(String),
     });
+    // hashtags come from the description, plus any the host typed
+    const tags = eventTags("A sunrise day hike up to Lamadugh, then chai. #slowmornings");
+    expect(tags.interests).toContain("day_hikes");
+    expect(tags.tags).toEqual(["#slowmornings"]);
     const user = userEvent.setup();
     render(<HostForm />);
     await user.click(screen.getByRole("button", { name: "Publish event" }));
@@ -67,10 +72,11 @@ describe("Events", () => {
 
     await user.type(screen.getByLabelText(/^Title/), "Sunset at Lamadugh");
     await user.selectOptions(screen.getByLabelText(/^Venue/), "The Slow Pine");
-    await user.click(screen.getByRole("button", { name: "Day hikes" }));
+    await user.type(screen.getByLabelText(/^Description/), "An easy day hike to Lamadugh for the sunset. #goldenhour");
     await user.click(screen.getByRole("button", { name: "Publish event" }));
     const hosted = getState().hosted[0];
-    expect(hosted).toMatchObject({ title: "Sunset at Lamadugh", hostId: "me", priceInr: 0, interests: ["day_hikes"] });
+    expect(hosted).toMatchObject({ title: "Sunset at Lamadugh", hostId: "me", priceInr: 0, dayOffset: 1, tags: ["#goldenhour"] });
+    expect(hosted.interests).toContain("day_hikes");
     expect(getState().rsvps[hosted.id]).toBe("going");
     expect(push).toHaveBeenCalledWith(`/events/${hosted.id}`);
   });

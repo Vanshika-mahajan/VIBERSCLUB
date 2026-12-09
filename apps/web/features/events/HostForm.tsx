@@ -6,20 +6,45 @@ import { PageHeader, toast } from "@/components/ui";
 import type { DemoEvent } from "@/lib/demo/data";
 import { actions } from "@/lib/demo/store";
 import { eventVenues } from "@/lib/demo/journey";
-import { areas, interests } from "@/lib/taxonomy";
+import { areas, interestById } from "@/lib/taxonomy";
+import { hashtag, interpret } from "@/features/discover/interpret";
+import { isoDay, parseDay } from "@/lib/demo/dates";
+import { useToday } from "@/lib/demo/useToday";
+import { PHOTO_TYPES, shrinkPhotos } from "@/lib/demo/photos";
 import { VibersConnectLink } from "./VibersConnect";
 
-type Errors = Partial<Record<"title" | "meetingPoint" | "time" | "capacity" | "price" | "interests", string>>;
+type Errors = Partial<Record<"title" | "meetingPoint" | "date" | "time" | "capacity" | "price" | "description", string>>;
+
+/**
+ * Hashtags for an event, made from its description (ARPIT, 2026-12-09): interests the description
+ * mentions (the same reader as Discover), plus any #tags the host typed. At most 5 interests.
+ */
+export function eventTags(description: string): { interests: string[]; tags: string[] } {
+  const interests = interpret(description).interests.slice(0, 5);
+  const known = new Set(interests.map((i) => hashtag(interestById[i]?.label ?? i).toLowerCase()));
+  const tags = [...new Set((description.match(/#[\p{L}\p{N}_]{2,30}/gu) ?? []).map((t) => t))].filter((t) => !known.has(t.toLowerCase())).slice(0, 5);
+  return { interests, tags };
+}
 
 /** the same rules the API will apply in M7 (title, a public meeting point, 2–50 people, price 0–50,000) */
-export function validate(f: { title: string; meetingPoint: string; time: string; capacity: number; priceInr: number; interests: string[] }): Errors {
+/** days from `today` to an ISO date (yyyy-mm-dd), counted in calendar days */
+export const daysUntil = (date: string, today: Date) => {
+  const t = new Date(today);
+  t.setHours(0, 0, 0, 0);
+  return Math.round((parseDay(date).getTime() - t.getTime()) / 86_400_000);
+};
+
+export function validate(f: { title: string; meetingPoint: string; date: string; time: string; capacity: number; priceInr: number; description: string }, today: Date): Errors {
   const e: Errors = {};
   if (f.title.trim().length < 4) e.title = "Give it a title of at least 4 characters.";
   if (!eventVenues().some((v) => v.name === f.meetingPoint)) e.meetingPoint = "Pick a Vibers Connect verified property. Events happen only there.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) e.date = "Pick a date.";
+  else if (daysUntil(f.date, today) < 0) e.date = "That date has passed. Pick today or later.";
+  else if (daysUntil(f.date, today) > 180) e.date = "Pick a date within the next 6 months.";
   if (!/^\d{2}:\d{2}$/.test(f.time)) e.time = "Pick a start time.";
   if (!Number.isInteger(f.capacity) || f.capacity < 2 || f.capacity > 50) e.capacity = "Between 2 and 50 people.";
   if (!Number.isInteger(f.priceInr) || f.priceInr < 0 || f.priceInr > 50000) e.price = "From ₹0 (free) to ₹50,000.";
-  if (f.interests.length === 0) e.interests = "Pick at least one interest so the right people find it.";
+  if (f.description.trim().length < 20) e.description = "Describe the event in a sentence or two (at least 20 characters). We make its hashtags from this.";
   return e;
 }
 
@@ -27,32 +52,50 @@ export function HostForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [meetingPoint, setMeetingPoint] = useState("");
-  const [dayOffset, setDayOffset] = useState(1);
+  const today = useToday();
+  const [date, setDate] = useState("");
   const [time, setTime] = useState("17:00");
   const [capacity, setCapacity] = useState(8);
   const [paid, setPaid] = useState(false);
   const [priceInr, setPrice] = useState(0);
-  const [picked, setPicked] = useState<string[]>([]);
   const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const addPhotos = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    const { urls, errors: bad } = await shrinkPhotos([...files].slice(0, 4 - photos.length), 1280);
+    setBusy(false);
+    setPhotos((p) => [...p, ...urls].slice(0, 4));
+    if (bad.length) toast(bad[0]);
+  };
   const [errors, setErrors] = useState<Errors>({});
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
-    const f = { title, meetingPoint, time, capacity, priceInr: paid ? priceInr : 0, interests: picked };
-    const e = validate(f);
+    const now = new Date();
+    const day = date || isoDay(new Date(now.getTime() + 86_400_000));
+    const f = { title, meetingPoint, date: day, time, capacity, priceInr: paid ? priceInr : 0, description };
+    const e = validate(f, now);
     setErrors(e);
     if (Object.keys(e).length) return;
+    const { interests: found, tags } = eventTags(description);
     const event: DemoEvent = {
-      ...f,
+      time,
+      capacity,
+      priceInr: f.priceInr,
+      interests: found,
+      ...(tags.length ? { tags } : {}),
+      ...(photos.length ? { photoUrl: photos[0], photos } : {}),
       id: `my-${Date.now().toString(36)}`,
       title: title.trim(),
       meetingPoint: meetingPoint.trim(),
       hostId: "me",
       area: eventVenues().find((v) => v.name === meetingPoint)!.area,
-      dayOffset,
+      dayOffset: daysUntil(day, now),
       durationHours: 2,
       goingIds: [],
-      description: description.trim() || "Hosted by you.",
+      description: description.trim(),
       sample: false,
     };
     actions.host(event);
@@ -66,7 +109,9 @@ export function HostForm() {
         {errors[k]}
       </p>
     ) : null;
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 5 ? [...p, id] : p));
+  const preview = eventTags(description);
+  const minDay = today ? isoDay(today) : undefined;
+  const shownDate = date || (today ? isoDay(new Date(today.getTime() + 86_400_000)) : "");
 
   return (
     <div className="max-w-2xl">
@@ -96,16 +141,9 @@ export function HostForm() {
             </span>
           </label>
           <label className="block">
-            <span className="font-bold">Day</span>
-            <select className="field mt-1" value={dayOffset} onChange={(e) => setDayOffset(Number(e.target.value))}>
-              <option value={0}>Today</option>
-              <option value={1}>Tomorrow</option>
-              {[2, 3, 4, 5, 6].map((d) => (
-                <option key={d} value={d}>
-                  In {d} days
-                </option>
-              ))}
-            </select>
+            <span className="font-bold">Date</span>
+            <input type="date" className="field mt-1" value={shownDate} min={minDay} onChange={(e) => setDate(e.target.value)} aria-invalid={!!errors.date} aria-describedby="date-error" />
+            {err("date")}
           </label>
           <label className="block">
             <span className="font-bold">Start time</span>
@@ -136,21 +174,65 @@ export function HostForm() {
             {err("price")}
           </fieldset>
         </div>
-        <fieldset>
-          <legend className="font-bold">Interests (up to 5)</legend>
-          <div className="mt-2 flex max-h-44 flex-wrap gap-2 overflow-y-auto">
-            {interests.map((i) => (
-              <button key={i.id} type="button" className="chip" aria-pressed={picked.includes(i.id)} onClick={() => toggle(i.id)}>
-                {i.label}
-              </button>
-            ))}
-          </div>
-          {err("interests")}
-        </fieldset>
         <label className="block">
-          <span className="font-bold">What to expect (optional)</span>
-          <textarea className="field mt-1 min-h-24" maxLength={600} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <span className="font-bold">
+            Description <span aria-hidden="true" className="text-danger">*</span>
+            <span className="sr-only">(required)</span>
+          </span>
+          <textarea
+            className="field mt-1 min-h-28"
+            maxLength={600}
+            required
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            aria-invalid={!!errors.description}
+            aria-describedby="description-error description-help"
+            placeholder="A slow sunrise walk to Jogini falls with chai at the top. Easy pace, good shoes. #sunrisecrew"
+          />
+          {err("description")}
+          <span id="description-help" className="mt-1 block text-xs text-muted">
+            We make the event&apos;s hashtags from what you write. You can add your own with #, if you like.
+          </span>
         </label>
+        {(preview.interests.length > 0 || preview.tags.length > 0) && (
+          <div aria-live="polite">
+            <p className="text-sm font-semibold">Hashtags for this event</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {preview.interests.map((i) => (
+                <span key={i} className="inline-flex h-7 items-center rounded-full bg-accent-wash px-2.5 text-sm text-sage-deep">
+                  {hashtag(interestById[i]?.label ?? i)}
+                </span>
+              ))}
+              {preview.tags.map((t) => (
+                <span key={t} className="inline-flex h-7 items-center rounded-full border border-line2 px-2.5 text-sm">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        <fieldset>
+          <legend className="font-bold">Photos (optional, up to 4)</legend>
+          <p className="mt-1 text-xs text-muted">The first one is the cover on the Events tab.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {photos.map((src, i) => (
+              <div key={i} className="relative h-24 w-24 overflow-hidden border border-line2 bg-sand">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a photo picked on this device */}
+                <img src={src} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} className="h-full w-full object-cover" />
+                {i === 0 && <span className="absolute bottom-0 left-0 bg-espresso px-1.5 text-[0.7rem] text-ivory">Cover</span>}
+                <button type="button" className="absolute top-1 right-1 grid h-6 w-6 place-items-center bg-ivory text-sm leading-none" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>
+                  ×
+                </button>
+              </div>
+            ))}
+            {photos.length < 4 && (
+              <label className="grid h-24 w-24 cursor-pointer place-items-center border border-dashed border-ink text-center text-sm">
+                <span>{busy ? "Adding…" : "+ Add photos"}</span>
+                <input type="file" accept={PHOTO_TYPES} multiple className="sr-only" onChange={(e) => (addPhotos(e.target.files), (e.target.value = ""))} />
+              </label>
+            )}
+          </div>
+        </fieldset>
         <button type="submit" className="btn w-full sm:w-auto">
           Publish event
         </button>

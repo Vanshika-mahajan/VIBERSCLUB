@@ -1113,3 +1113,9 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Who is causing trouble: a third choice, **I don't know**. At a verified place, staff find out who it is (a Viber can then be banned on confirmation; anyone else becomes a ticket on the place's record). Elsewhere, Vibers Club keeps the flag on record and you can add the person later (`whatHappens` in `lib/demo/trust.ts`, offender `"unknown"`).
 - Which Viber: a search box ("Search by name") replaces the long dropdown. Matches show with photo and role; picking one shows them with a Change button.
 - Tests: unit 131 passed (new case in trust.test.ts); typecheck and lint clean; e2e home-v2 (new flag test), sweep and discover all passed.
+
+## 2026-12-09, 5:10 PM IST: certificate on your profile; event date, description, photos; host reviews
+- Your profile (/profile) shows your trust certificate (phone checked, Check my ID, Vibers met = connections, red flags none).
+- Host an event: a real Date picker (today up to 6 months) replaces Today/Tomorrow/In N days. Interests are gone: **Description \*** is required (20+ characters) and the event's hashtags are made from it with the Discover text reader (`eventTags`), plus any #tags the host types, previewed live. Photos (optional, up to 4, shrunk on the device); the first is the cover on the Events tab, the rest show on the event page.
+- Review your Vibers: on an event you host, once it ends, you give each Viber who came stars and one line. Reviews show on their profile under "What Vibers say". Before the end, a "Demo: see it as after the event" link opens it for the demo.
+- Tests: unit 131 passed; typecheck and lint clean; e2e home-v2 (new host + photo + review test), demo, discover, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".

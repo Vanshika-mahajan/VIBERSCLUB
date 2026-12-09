@@ -93,6 +93,8 @@ export function chatIdeas(v: Viber, stay: Stay, mine: { from: Date; to: Date }, 
 /** people asking to join my plan, in the demo */
 export const sampleAskers = ["lena-fischer", "tenzin", "freya-lindqvist", "arjun-desai"];
 
+export type HostReview = { stars: 1 | 2 | 3 | 4 | 5; text: string; at: number; eventTitle: string };
+
 export type RaisedFlag = { id: string; placeId: string; offender: Offender; viberId?: string; note: string; at: number };
 
 type Stored = {
@@ -107,11 +109,13 @@ type Stored = {
   /** first steps I sent, per Viber */
   starters: Record<string, string>;
   flags: RaisedFlag[];
+  /** reviews I left as a host after my events, per event, per Viber (ARPIT, 2026-12-09) */
+  reviews: Record<string, Record<string, HostReview>>;
   /** plans near me (rings may be "any", anywhere): alerts on, how many rings of hexagons, and a hexagon from my phone if I shared one */
   nearby: { on: boolean; rings: Reach; cell: string | null };
 };
 const KEY = "vibers.journey.v1";
-const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], nearby: { on: true, rings: 2, cell: null } });
+const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], reviews: {}, nearby: { on: true, rings: 2, cell: null } });
 
 let stored: Stored = fresh();
 let loaded = false;
@@ -168,6 +172,9 @@ export const journeyActions = {
   },
   approve(planId: string, viberId: string) {
     set((s) => ({ ...s, approved: { ...s.approved, [planId]: [...new Set([...(s.approved[planId] ?? []), viberId])] } }));
+  },
+  review(eventId: string, viberId: string, r: HostReview) {
+    set((s) => ({ ...s, reviews: { ...s.reviews, [eventId]: { ...(s.reviews[eventId] ?? {}), [viberId]: r } } }));
   },
   sendStarter(viberId: string, message: string) {
     set((s) => ({ ...s, starters: { ...s.starters, [viberId]: message } }));

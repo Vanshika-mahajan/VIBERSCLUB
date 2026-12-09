@@ -31,7 +31,8 @@ export function ViberProfile({ id }: { id: string }) {
   const me = useDemo((s) => s.me);
   const blocked = useDemo((s) => s.blocked);
   const connection = useDemo((s) => s.connections[id]);
-  const sent = useJourney().starters[id];
+  const journey = useJourney();
+  const sent = journey.starters[id];
   const plansState = usePlansState();
   const [photo, setPhoto] = useState(0);
   const [flagging, setFlagging] = useState(false);
@@ -209,6 +210,17 @@ export function ViberProfile({ id }: { id: string }) {
 
           <H>What Vibers say</H>
           <ul className="mb-8 grid gap-4">
+            {Object.values(journey.reviews).flatMap((byViber) => (byViber[id] ? [byViber[id]] : [])).map((r) => (
+              <li key={r.at} className="flex gap-3">
+                <Avatar name="You" size={36} />
+                <span>
+                  <span className="block">
+                    <span className="text-amber" aria-label={`${r.stars} of 5 stars`}>{"★".repeat(r.stars)}</span> “{r.text}”
+                  </span>
+                  <span className="block text-sm text-muted">You, as host of {r.eventTitle}</span>
+                </span>
+              </li>
+            ))}
             {x.vouches.map((q) => {
               const from = viberById[q.fromId];
               return (

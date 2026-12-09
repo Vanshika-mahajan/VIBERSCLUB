@@ -101,3 +101,27 @@ test("raise a flag: search for the Viber, or say I don't know", async ({ page })
   await sheet.getByRole("button", { name: "Send flag" }).click();
   await expect(sheet.getByText("Your flag is in.")).toBeVisible();
 });
+
+test("host an event with a date, description and photo, then review a Viber", async ({ page }) => {
+  // a 2x2 red PNG
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGP4z8DAwMDAxMDAAAAyEwIBN2cTkQAAAABJRU5ErkJggg==", "base64");
+  await page.goto("/events/new");
+  await page.getByLabel(/^Title/).fill("Coffee morning");
+  await page.getByLabel(/^Venue/).selectOption("The Slow Pine");
+  const d = new Date(Date.now() + 3 * 86_400_000);
+  await page.getByLabel(/^Date/).fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+  await page.getByLabel(/^Description/).fill("Slow coffee and cardamom buns at a quiet café. #slowmornings");
+  await page.locator('input[type="file"]').setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("img", { name: "Cover photo" })).toBeVisible();
+  await page.getByRole("button", { name: "Publish event" }).click();
+  await expect(page.getByRole("heading", { name: "Coffee morning", level: 1 })).toBeVisible();
+  await expect(page.locator("article").getByText("#slowmornings", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Demo: see it as after the event" }).click();
+  const meera = page.getByRole("listitem").filter({ hasText: "Meera Kapoor" });
+  await meera.getByRole("radio", { name: "4 stars" }).click();
+  await meera.getByRole("textbox").fill("On time and great company.");
+  await meera.getByRole("button", { name: "Save review" }).click();
+  await page.goto("/vibers/meera-kapoor");
+  await expect(page.getByText("“On time and great company.”")).toBeVisible();
+});

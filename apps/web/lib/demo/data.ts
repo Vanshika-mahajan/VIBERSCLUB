@@ -19,6 +19,8 @@ export type DemoEvent = {
   time: string;
   durationHours: number;
   interests: string[];
+  /** hashtags the host typed in the description, besides the ones made from it (ARPIT, 2026-12-09) */
+  tags?: string[];
   capacity: number;
   /** sample Vibers already going */
   goingIds: string[];
@@ -26,6 +28,8 @@ export type DemoEvent = {
   priceInr: number;
   description: string;
   photoUrl?: string;
+  /** more photos the host added when publishing (the first one is also photoUrl, the cover) */
+  photos?: string[];
   sample: boolean;
 };
 

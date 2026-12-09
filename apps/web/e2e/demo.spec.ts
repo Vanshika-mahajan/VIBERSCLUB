@@ -54,7 +54,8 @@ test("host an event, then find it on Events", async ({ page }) => {
   await expect(page.getByText(/at least 4 characters/)).toBeVisible();
   await page.getByLabel(/^Title/).fill("Sunset at Lamadugh");
   await page.getByLabel(/^Venue/).selectOption("The Slow Pine");
-  await page.getByRole("button", { name: "Day hikes" }).click();
+  await page.getByLabel(/^Description/).fill("An easy day hike to Lamadugh for the sunset. #goldenhour");
+  await expect(page.getByText("#goldenhour", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Publish event" }).click();
   await expect(page.getByRole("heading", { name: "Sunset at Lamadugh", level: 1 })).toBeVisible();
   await expect(page.getByText("You're hosting this.")).toBeVisible();

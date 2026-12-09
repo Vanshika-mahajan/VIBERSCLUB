@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { GridIcon, LockIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
@@ -9,6 +9,7 @@ import { places } from "@/lib/demo/data";
 import { useDemo } from "@/lib/demo/store";
 import { areas, intents, interestById } from "@/lib/taxonomy";
 import { Albums } from "./Albums";
+import { TrustCertificate } from "@/features/trust/TrustCertificate";
 import { ProfileLists } from "./ProfileLists";
 import s from "./profile.module.css";
 
@@ -23,6 +24,7 @@ export function ProfileHome() {
   const albums = useDemo((st) => st.albums);
   const connections = useDemo((st) => st.connections);
   const posts = useMemo(() => allPosts.filter((p) => p.authorId === "me"), [allPosts]);
+  const [idChecked, setIdChecked] = useState(false);
   const connected = useMemo(() => Object.values(connections).filter((c) => c === "connected").length, [connections]);
 
   return (
@@ -66,6 +68,10 @@ export function ProfileHome() {
           ))}
         </p>
       )}
+
+      <div className="my-8 max-w-xl">
+        <TrustCertificate c={{ name: me.name || "You", phone: true, id: idChecked, plansDone: 0, vibersMet: connected, since: "Dec 2026", level: "none" }} mine onVerify={() => setIdChecked(true)} />
+      </div>
 
       <Albums />
 
