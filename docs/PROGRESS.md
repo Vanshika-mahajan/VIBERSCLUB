@@ -1152,3 +1152,8 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
   - It pauses while the tab is hidden, and on the painted intro pages, which have their own sound.
 - A speaker button in the top line turns it off and on, and the choice is remembered in this browser. It is on by default.
 - Tests: home, sweep, home-v2 and discover e2e gave 84 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend. A new test covers the speaker. The file loads only after the first click, which I checked.
+
+### 2026-12-09, 8:10 PM IST: phone check (ARPIT, "not working properly on phone")
+- Cause: ARPIT opened the dev server on a phone through a Cloudflare quick tunnel. Next 16's dev server blocks its own scripts for any host other than localhost (`allowedDevOrigins`). The page arrives without JavaScript, so the opening, the contents and the tabs pile up. I reproduced it: a chunk returns 403 with a tunnel Referer. Production (`pnpm build && pnpm start`) has no such block.
+- Fix on our side: the "Scroll to meet your vibe" line covered the contents' last chapter (Stay safe) on phones. It now sits at the bottom left, beside the place name.
+- Tests: sweep and home-v2 e2e (phone), 29 passed.

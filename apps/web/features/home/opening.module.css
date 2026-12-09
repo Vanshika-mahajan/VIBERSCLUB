@@ -165,11 +165,15 @@
   color: var(--color-amber);
   animation: lineBob 1.8s ease-in-out infinite;
 }
-/* on a phone it sits above the place name in the corner */
+/* on a phone it sits at the bottom left, beside the place name and below the contents (it used to
+   cover the contents' last chapter once Stay safe made the list longer) */
 @media (max-width: 760px) {
   .line {
-    bottom: 64px;
-    font-size: 13px;
+    left: 16px;
+    bottom: 22px;
+    transform: none;
+    padding: 9px 12px;
+    font-size: 12px;
   }
 }
 @keyframes lineBob {
