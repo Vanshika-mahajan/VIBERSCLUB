@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import CircularCarousel from "@/components/reactbits/CircularCarousel";
 import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
@@ -78,10 +78,12 @@ export function HomeSections({
   return (
     <div>
       {show("your-vibe") && (
-      <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
+      <section id="your-vibe" aria-label="Your vibe" className="relative scroll-mt-6 overflow-hidden p-3 sm:p-5 md:p-8" data-tone="dark">
+        {/* behind the cards: ARPIT's mountain clips joined into one loop (2026-12-09) */}
+        <VibeBackdrop />
         {/* three separate cards, each with its own job (ARPIT, 2026-12-09: replaced the single green block) */}
-        <div className="grid gap-5 md:grid-cols-3">
-          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink md:col-span-2">
+        <div className="relative grid gap-5 md:grid-cols-3">
+          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink bg-canvas md:col-span-2">
             <CardHead n="1" title="Your vibe" id="vibe-title" tone="espresso" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
@@ -103,7 +105,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink">
+          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink bg-canvas">
             <CardHead n="2" title="Connections" id="connections-title" tone="ink" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
@@ -117,7 +119,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="trip-title" className="border-2 border-ink md:col-span-3">
+          <article aria-labelledby="trip-title" className="border-2 border-ink bg-canvas md:col-span-3">
             <CardHead n="3" title="Your trip" id="trip-title" tone="sage" />
             <YourTrip />
           </article>
@@ -207,6 +209,24 @@ export function HomeSections({
 }
 
 /** a card's title strip: a number and the card's name, in its own colour so each card reads apart */
+/** the moving mountains behind Your vibe; plays only while on screen, a still for reduced motion */
+function VibeBackdrop() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.1 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <>
+      <video ref={ref} className="absolute inset-0 h-full w-full object-cover" src="/home/sections/your-vibe.mp4" poster="/home/sections/your-vibe.webp" muted loop playsInline preload="metadata" aria-hidden="true" />
+      <div className="absolute inset-0 bg-espresso/25" aria-hidden="true" />
+    </>
+  );
+}
+
 function CardHead({ n, title, id, tone }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink" }) {
   const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink border-b-2 border-ink";
   return (
