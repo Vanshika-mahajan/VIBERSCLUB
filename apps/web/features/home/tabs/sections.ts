@@ -8,7 +8,7 @@ export const homeTabs = [
   { id: "plans", label: "Quick plans", n: "II", video: "/home/sections/plans-bonfire.mp4", poster: "/home/sections/plans-bonfire.webp" },
   { id: "vibers-like-you", label: "Vibers like you", n: "III", video: "/home/sections/vibers-like-you.mp4", poster: "/home/sections/vibers-like-you.webp" },
   { id: "this-week", label: "This week", n: "IV", video: "/home/sections/this-week-ridge.mp4", poster: "/home/sections/this-week-ridge.webp" },
-  { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans.mp4", poster: "/home/sections/day-plans.webp" },
+  { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans-clouds.mp4", poster: "/home/sections/day-plans-clouds.webp" },
   { id: "events", label: "Events", n: "VI", video: "/home/sections/events-dj.mp4", poster: "/home/sections/events-dj.webp" },
   { id: "explore", label: "Explore", n: "VII", video: "/home/sections/explore-ridge.mp4", poster: "/home/sections/explore-ridge.webp" },
   { id: "safe", label: "Stay safe", n: "VIII", poster: "/home/sections/this-week.webp" },
