@@ -7,6 +7,7 @@ import { hashtag, interpret } from "@/features/discover/interpret";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useSound } from "@/lib/sound";
 import { areas, categories, intents, interests, type AreaId, type IntentId } from "@/lib/taxonomy";
+import { usePolish } from "@/features/polish/polish";
 
 const MAX_INTERESTS = 12;
 
@@ -17,6 +18,7 @@ export function ProfileSettings() {
   const me = useDemo((s) => s.me);
   // null = not edited yet, so the box shows the saved vibe
   const [draft, setDraft] = useState<string | null>(null);
+  const polish = usePolish();
   const vibe = draft ?? me.vibe;
   const thought = useMemo(() => interpret(vibe), [vibe]);
   const fresh = thought.interests.filter((i) => !me.interests.includes(i));
@@ -40,14 +42,14 @@ export function ProfileSettings() {
 
   return (
     <div className="max-w-5xl">
-      <Link href="/profile" className="link mb-4 inline-flex text-sm">
+      <Link href={polish ? "/preview/profile" : "/profile"} className="link mb-4 inline-flex text-sm">
         ← Back to your profile
       </Link>
       <PageHeader kicker="Settings" title="Your profile">
         What others see is your first name, general area, vibe and interests. Never your exact location.
       </PageHeader>
 
-      <section className="card flex flex-col items-start gap-4 p-5 sm:flex-row">
+      <section className="card flex flex-col items-start gap-4 p-5 sm:flex-row" data-skin="pass">
         <Avatar name={me.name} size={64} />
         <div className="grid flex-1 gap-3 sm:grid-cols-3">
           <label className="block">
@@ -87,7 +89,7 @@ export function ProfileSettings() {
       </section>
 
       <Section quiet title="YOUR VIBE LINE">
-        <div className="card p-5">
+        <div className="card p-5" data-skin="notebook">
           <label htmlFor="vibe" className="font-bold">
             In a line or two, what are you here for?
           </label>
@@ -115,7 +117,7 @@ export function ProfileSettings() {
       </Section>
 
       <Section quiet title={`WHAT'S YOUR VIBE? (${me.interests.length}/${MAX_INTERESTS})`}>
-        <div className="card space-y-4 p-5">
+        <div className="card space-y-4 p-5" data-skin="stickers">
           {categories.map((c) => (
             <fieldset key={c.id}>
               <legend className="mb-2 text-sm font-bold text-ink2">{c.label}</legend>
@@ -134,7 +136,7 @@ export function ProfileSettings() {
       </Section>
 
       <Section quiet title="LOOKING FOR">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-skin="luggage">
           {(Object.keys(intents) as IntentId[]).map((id) => (
             <button key={id} type="button" className="chip" aria-pressed={me.intents.includes(id)} onClick={() => toggleIntent(id)}>
               {intents[id].label}
@@ -144,7 +146,7 @@ export function ProfileSettings() {
       </Section>
 
       <Section quiet title="PRIVACY AND SAFETY">
-        <div className="card divide-y divide-line px-5">
+        <div className="card divide-y divide-line px-5" data-skin="shield">
           <Toggle label="Show me in Discover" hint="Turn off to browse without being found." checked={me.privacy.discoverable} onChange={(v) => actions.updateMe({ privacy: { ...me.privacy, discoverable: v } })} />
           <Toggle label="Women-only discovery" hint="Only women can find you, and you see only women." checked={me.privacy.womenOnly} onChange={(v) => actions.updateMe({ privacy: { ...me.privacy, womenOnly: v } })} />
           <Toggle label="Show my travel dates" hint="Helps people plan with you; hidden when off." checked={me.privacy.showDates} onChange={(v) => actions.updateMe({ privacy: { ...me.privacy, showDates: v } })} />
@@ -152,7 +154,7 @@ export function ProfileSettings() {
       </Section>
 
       <Section quiet title="Sounds">
-        <div className="card divide-y divide-line px-5">
+        <div className="card divide-y divide-line px-5" data-skin="tape">
           <Toggle label="Sounds" hint="Small, soft sounds when you tap, post or connect." checked={sound.enabled} onChange={(v) => (sound.setEnabled(v), v && sound.play("select"))} />
           {sound.enabled && (
             <label className="flex items-center gap-4 py-4">

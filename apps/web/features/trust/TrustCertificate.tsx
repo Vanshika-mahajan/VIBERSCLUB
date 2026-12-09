@@ -2,6 +2,8 @@
 
 import { shownOnProfile, type Level } from "@/lib/demo/trust";
 import { FlagIcon } from "./bits";
+import { usePolish } from "@/features/polish/polish";
+import { TrustPassport } from "@/features/polish/TrustPassport";
 
 export type Certificate = {
   name: string;
@@ -42,6 +44,12 @@ const Row = ({ label, value, ok }: { label: string; value: string; ok?: boolean 
  * Flags stay private until one is red; then the certificate says Banned (with Appeal for the person).
  */
 export function TrustCertificate({ c, mine = false, onVerify }: { c: Certificate; mine?: boolean; onVerify?: () => void }) {
+  // on /preview it is a passport (ARPIT, 2026-12-09)
+  if (usePolish()) return <TrustPassport c={c} mine={mine} onVerify={onVerify} />;
+  return <Plain c={c} mine={mine} onVerify={onVerify} />;
+}
+
+function Plain({ c, mine = false, onVerify }: { c: Certificate; mine?: boolean; onVerify?: () => void }) {
   const shown = shownOnProfile(c.level);
   const banned = shown === "red";
   return (

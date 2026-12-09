@@ -1,0 +1,211 @@
+/* the trust passport: a leather cover and a data page */
+.book {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 44rem;
+  box-shadow: 0 1px 0 var(--color-line2);
+}
+@media (min-width: 640px) {
+  .book {
+    grid-template-columns: 180px 1fr;
+  }
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 6px),
+    #3a442b;
+  color: #e9c98a;
+  text-align: center;
+  border-radius: 6px 0 0 6px;
+}
+@media (max-width: 639px) {
+  .cover {
+    flex-direction: row;
+    border-radius: 6px 6px 0 0;
+    padding: 14px 16px;
+  }
+}
+.crest {
+  width: 56px;
+  height: 56px;
+}
+.coverTitle {
+  margin: 0;
+  font: 700 1.05rem/1.1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.coverSub {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.page {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--color-line2);
+  border-left: 0;
+  background-color: #f8f1e2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cg fill='none' stroke='%23879A6B' stroke-opacity='.22' stroke-width='.8'%3E%3Cpath d='M0 30 Q30 5 60 30 T120 30 T180 30 T240 30'/%3E%3Cpath d='M0 38 Q30 13 60 38 T120 38 T180 38 T240 38'/%3E%3Cpath d='M0 22 Q30 -3 60 22 T120 22 T180 22 T240 22'/%3E%3C/g%3E%3C/svg%3E");
+  border-radius: 0 6px 6px 0;
+}
+@media (max-width: 639px) {
+  .page {
+    border-left: 1px solid var(--color-line2);
+    border-top: 0;
+    border-radius: 0 0 6px 6px;
+  }
+}
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line2);
+}
+.issuer {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink2);
+}
+.no {
+  margin: 0;
+  font: 600 0.8rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #8a3d12;
+}
+.label {
+  display: block;
+  font: 600 0.62rem/1.2 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.no .label {
+  display: inline;
+}
+.data {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 18px;
+  margin-top: 14px;
+}
+.photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--color-line2);
+  background: linear-gradient(#e7dcc6, #d9cbb0);
+  font: 700 2.2rem/1 var(--font-display);
+  color: var(--color-espresso);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.fields dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.name {
+  font: 700 1.25rem/1.1 var(--font-display) !important;
+}
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 18px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.stamp {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 108px;
+  height: 108px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  outline: 1px dashed currentColor;
+  outline-offset: -8px;
+  text-align: center;
+  text-transform: uppercase;
+  mix-blend-mode: multiply;
+}
+.stamp b {
+  font: 700 0.92rem/1.1 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.stampTop {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 2px;
+}
+.ok {
+  color: #2a1b13;
+}
+.okSage {
+  color: #3a442b;
+}
+.okAmber {
+  color: #8a4a0c;
+}
+.todo {
+  color: #6b5a4d;
+  border-style: dashed;
+}
+.check {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 0.78rem/1.1 var(--font-sans);
+  text-decoration: underline;
+  text-transform: none;
+  cursor: pointer;
+}
+.banned {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  margin: 0;
+  padding: 6px 18px;
+  border: 4px double #b3261e;
+  color: #b3261e;
+  font: 700 2.4rem/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  background: rgb(248 241 226 / 0.6);
+}
+.note {
+  margin: 8px 0 10px;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.mrz {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line2);
+  font: 600 0.72rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  color: var(--color-ink2);
+  white-space: nowrap;
+  overflow: hidden;
+}

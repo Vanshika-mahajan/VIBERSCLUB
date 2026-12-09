@@ -800,3 +800,197 @@ html[data-polish] .vc-band {
 .vc-polish [data-card="trip"] {
   background: #eef0e4 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233a442b%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M-10%20170%20C40%20120%2080%20150%20120%20100%20S200%2040%20250%2080%20330%2060%20340%2040%22/%3E%3Cpath%20d%3D%22M-10%20190%20C40%20140%2090%20170%20130%20120%20S210%2060%20260%20100%20330%2080%20340%2060%22/%3E%3Cpath%20d%3D%22M-10%20150%20C40%20100%2070%20130%20110%2080%20S190%2020%20240%2060%20330%2040%20340%2020%22/%3E%3Cpath%20d%3D%22M60%20200%20C90%20180%20120%20190%20150%20160%20S220%20130%20260%20150%20320%20140%20340%20130%22/%3E%3Cpath%20d%3D%22M200%2020%20c10-12%2030-12%2040%200%20s-10%2022-20%2020%20-30-8-20-20z%22/%3E%3Cpath%20d%3D%22M190%2022%20c14-20%2046-20%2060%200%20s-14%2032-30%2030%20-44-10-30-30z%22/%3E%3C/g%3E%3Cpath%20d%3D%22M222%2026%20l5-9%205%209z%22%20fill%3D%22%23D5851F%22%20fill-opacity%3D%22.35%22/%3E%3C/svg%3E");
 }
+
+/* /preview profile and settings with personality (ARPIT, 2026-12-09: "every component should have its
+   own personality"). Only under .vc-polish; the live pages are unchanged. */
+.vc-polish [data-skin="cover"] {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 28px 24px;
+  background: #3a442b
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200' viewBox='0 0 320 200'%3E%3Cg fill='none' stroke='%23F7F2E8' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M-10 170 C40 120 80 150 120 100 S200 40 250 80 330 60 340 40'/%3E%3Cpath d='M-10 190 C40 140 90 170 130 120 S210 60 260 100 330 80 340 60'/%3E%3Cpath d='M-10 150 C40 100 70 130 110 80 S190 20 240 60 330 40 340 20'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--color-ivory);
+  --color-ink: #f7f2e8;
+  --color-ink2: rgb(247 242 232 / 0.85);
+  --color-muted: rgb(247 242 232 / 0.8);
+}
+.vc-polish [data-skin="cover"] h1 {
+  color: var(--color-ivory);
+}
+.vc-polish [data-skin="cover"] a[aria-label="Settings"] {
+  background: rgb(247 242 232 / 0.12);
+  color: var(--color-ivory);
+}
+/* numbers as ticket stubs */
+.vc-polish [data-skin="stats"] li {
+  padding: 6px 12px;
+  border: 1px dashed rgb(247 242 232 / 0.55);
+  border-radius: 4px;
+}
+/* the vibe line as a note pinned on with tape */
+.vc-polish [data-skin="note"] {
+  position: relative;
+  margin: 8px 0 18px;
+  padding: 22px 24px 18px;
+  background: #fbf3df;
+  box-shadow: 0 1px 0 var(--color-line2), 0 10px 18px -14px rgb(42 27 19 / 0.5);
+  rotate: -0.6deg;
+}
+.vc-polish [data-skin="note"]::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 42%;
+  width: 90px;
+  height: 22px;
+  background: rgb(213 133 31 / 0.35);
+  rotate: 3deg;
+}
+/* interests as luggage tags */
+.vc-polish [data-skin="tags"] span,
+.vc-polish [data-skin="luggage"] .chip {
+  position: relative;
+  padding: 5px 12px 5px 22px;
+  border: 1px solid var(--color-line2);
+  border-radius: 3px 999px 999px 3px;
+  background: #f4e4c8;
+}
+.vc-polish [data-skin="tags"] span::before,
+.vc-polish [data-skin="luggage"] .chip::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: 1px solid var(--color-line2);
+  border-radius: 50%;
+  background: var(--color-canvas);
+}
+.vc-polish [data-skin="luggage"] .chip {
+  height: auto;
+  border-radius: 3px 999px 999px 3px;
+}
+.vc-polish [data-skin="luggage"] .chip[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+
+/* settings: your basics as a boarding pass */
+.vc-polish [data-skin="pass"] {
+  position: relative;
+  padding-left: 76px !important;
+  border: 1px solid var(--color-line2);
+  border-radius: 10px;
+  background: #fbf6ea;
+  overflow: hidden;
+}
+.vc-polish [data-skin="pass"]::before {
+  content: "BOARDING PASS";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 52px;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  background: var(--color-espresso);
+  color: #e9c98a;
+  font: 700 0.7rem/1 var(--font-sans);
+  letter-spacing: 0.3em;
+}
+.vc-polish [data-skin="pass"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 58px;
+  border-left: 2px dashed var(--color-line2);
+}
+/* the vibe line on notebook paper */
+.vc-polish [data-skin="notebook"] {
+  background:
+    linear-gradient(90deg, transparent 38px, rgb(213 133 31 / 0.45) 38px 40px, transparent 40px),
+    repeating-linear-gradient(#fbf6ea 0 27px, rgb(135 154 107 / 0.35) 27px 28px);
+  padding-left: 56px !important;
+}
+.vc-polish [data-skin="notebook"] textarea {
+  background: transparent;
+  line-height: 28px;
+}
+/* interests as a sheet of stickers */
+.vc-polish [data-skin="stickers"] {
+  background: #f1ead8;
+  border-style: dashed;
+}
+.vc-polish [data-skin="stickers"] .chip {
+  height: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #e9dcc0;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(42 27 19 / 0.25);
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n + 1) {
+  rotate: -2deg;
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n + 2) {
+  rotate: 1.5deg;
+  background: #dfe6d2;
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n) {
+  background: #f3dcb6;
+}
+.vc-polish [data-skin="stickers"] .chip[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+/* privacy and safety as a safety kit */
+.vc-polish [data-skin="shield"] {
+  position: relative;
+  padding-left: 72px !important;
+  background: #e9ecdf;
+  border-color: #3a442b;
+}
+.vc-polish [data-skin="shield"]::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 22px;
+  width: 34px;
+  height: 40px;
+  background: #3a442b;
+  clip-path: path("M17 0 L34 6 V20 C34 31 26 37 17 40 C8 37 0 31 0 20 V6 Z");
+}
+/* sounds as a cassette deck */
+.vc-polish [data-skin="tape"] {
+  position: relative;
+  padding-right: 120px !important;
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+  color: var(--color-ivory);
+  --color-ink: #f7f2e8;
+  --color-ink2: rgb(247 242 232 / 0.85);
+  --color-muted: rgb(247 242 232 / 0.8);
+}
+.vc-polish [data-skin="tape"]::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  width: 80px;
+  height: 30px;
+  margin-top: -15px;
+  background:
+    radial-gradient(circle at 15px 15px, #e9c98a 0 5px, transparent 6px 11px, #e9c98a 12px 13px, transparent 14px),
+    radial-gradient(circle at 65px 15px, #e9c98a 0 5px, transparent 6px 11px, #e9c98a 12px 13px, transparent 14px);
+  animation: reels 2s linear infinite;
+}
+@keyframes reels {
+  to {
+    rotate: 0deg;
+    filter: hue-rotate(0deg);
+  }
+}
