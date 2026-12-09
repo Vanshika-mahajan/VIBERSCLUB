@@ -1143,3 +1143,4 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - "Transparency needs to be more": the cards are now a 20% espresso tint with a 2px blur over a 35% veil. Their type turns ivory, with a soft shadow so it stays readable.
 - In a chat, tapping the person's picture or name opens their profile at `/vibers/[id]`.
 - Tests: home, sweep, home-v2 and discover e2e all passed, apart from the known "API OK" test that needs the backend.
+- 7:40 PM IST: "zero opaqueness". The Your vibe cards, title strips and date fields now have no fill and no blur. The box lines are ivory at 40%, and the type stays ivory with a soft shadow over the clip's 35% veil. Tests: sweep and home-v2 e2e, 56 passed.

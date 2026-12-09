@@ -728,15 +728,15 @@ button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
   --color-ink: #f7f2e8;
   --color-ink2: #f7f2e8;
   --color-muted: rgb(247 242 232 / 0.86);
-  --color-line: rgb(247 242 232 / 0.35);
-  --color-line2: rgb(247 242 232 / 0.6);
+  --color-line: rgb(247 242 232 / 0.25);
+  --color-line2: rgb(247 242 232 / 0.4);
   --color-brand-ink: #f7f2e8;
   color: #f7f2e8;
   text-shadow: 0 1px 3px rgb(42 27 19 / 0.55);
 }
 #your-vibe .field,
 #your-vibe input[type="date"] {
-  background-color: rgb(42 27 19 / 0.3);
+  background-color: transparent;
   color-scheme: dark;
 }
 #your-vibe .btn,
@@ -747,4 +747,7 @@ button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
   background: var(--color-ivory);
   color: var(--color-espresso);
   text-shadow: none;
+}
+#your-vibe article .border-ink {
+  border-color: rgb(247 242 232 / 0.4);
 }

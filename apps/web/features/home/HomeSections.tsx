@@ -83,7 +83,7 @@ export function HomeSections({
         <VibeBackdrop />
         {/* three separate cards, each with its own job (ARPIT, 2026-12-09: replaced the single green block) */}
         <div className="relative grid gap-5 md:grid-cols-3">
-          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink bg-espresso/20 backdrop-blur-[2px] md:col-span-2">
+          <article aria-labelledby="vibe-title" className="flex flex-col border border-ink/40 bg-transparent md:col-span-2">
             <CardHead n="1" title="Your vibe" id="vibe-title" tone="espresso" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
@@ -105,7 +105,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink bg-espresso/20 backdrop-blur-[2px]">
+          <article aria-labelledby="connections-title" className="flex flex-col border border-ink/40 bg-transparent">
             <CardHead n="2" title="Connections" id="connections-title" tone="ink" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
@@ -119,7 +119,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="trip-title" className="border-2 border-ink bg-espresso/20 backdrop-blur-[2px] md:col-span-3">
+          <article aria-labelledby="trip-title" className="border border-ink/40 bg-transparent md:col-span-3">
             <CardHead n="3" title="Your trip" id="trip-title" tone="sage" />
             <YourTrip />
           </article>
@@ -241,7 +241,8 @@ function VibeBackdrop() {
 }
 
 function CardHead({ n, title, id, tone }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink" }) {
-  const look = tone === "espresso" ? "bg-espresso/50 text-ivory" : tone === "sage" ? "bg-sage/50 text-ivory" : "bg-transparent text-ink border-b-2 border-ink";
+  // all clear over the clip (ARPIT, 2026-12-09: "zero opaqueness"); a faint line under each title
+  const look = tone === "ink" ? "bg-transparent text-ink border-b border-ink/40" : "bg-transparent text-ivory border-b border-ink/40";
   return (
     <header className={`flex items-baseline gap-3 px-5 py-3 md:px-6 ${look}`}>
       <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
