@@ -242,7 +242,7 @@ function YourTrip() {
       </fieldset>
       <WhoJoins />
       <div className="flex flex-col justify-end gap-2">
-        <button type="button" className="btn w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "discover" }))}>
+        <button type="button" className="btn w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "vibers-like-you" }))}>
           See who&apos;s here on my dates <span className="arrow" aria-hidden="true">→</span>
         </button>
         <button type="button" className="btn-ghost w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "plans" }))}>

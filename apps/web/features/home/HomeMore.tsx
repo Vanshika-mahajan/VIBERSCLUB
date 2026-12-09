@@ -16,7 +16,7 @@ import { Chapter } from "./Chapter";
  * and Explore, so the club reads as one issue you can scroll through. Each still has its own page
  * (/discover, /events, /explore) for links from elsewhere.
  */
-export type MorePart = "plans" | "discover" | "events" | "explore" | "safe";
+export type MorePart = "plans" | "vibers-like-you" | "events" | "explore" | "safe";
 
 export function HomeMore({
   only,
@@ -39,13 +39,13 @@ export function HomeMore({
         </section>
       )}
 
-      {show("discover") && (
+      {show("vibers-like-you") && (
       <section
-        id="discover"
-        aria-label="Discover"
+        id="vibers-like-you"
+        aria-label="Vibers like you"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("discover", "VI", "Discover", "/home/chapter-discover.webp", 0.55)}
+        {open("vibers-like-you", "III", "Vibers like you", "/home/chapter-discover.webp", 0.55)}
         <OnYourDates inline />
         <section
           id="community"
@@ -66,7 +66,7 @@ export function HomeMore({
         aria-label="Events"
         className={`${s.club} mt-16 scroll-mt-4 md:mt-24`}
       >
-        {open("events", "VII", "Events", "/home/chapter-events.webp", 0.55)}
+        {open("events", "VI", "Events", "/home/chapter-events.webp", 0.55)}
         <Events />
       </section>
       )}
@@ -77,7 +77,7 @@ export function HomeMore({
         aria-label="Explore"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("explore", "VIII", "Explore", "/home/chapter-explore.webp", 0.4)}
+        {open("explore", "VII", "Explore", "/home/chapter-explore.webp", 0.4)}
         <Suspense>
           <ExploreHub inline />
         </Suspense>
@@ -85,7 +85,7 @@ export function HomeMore({
       )}
       {show("safe") && (
         <section id="safe" aria-label="Stay safe" className="mt-16 scroll-mt-4 md:mt-24">
-          {open("safe", "IX", "Stay safe", "/home/sections/this-week.webp", 0.5)}
+          {open("safe", "VIII", "Stay safe", "/home/sections/this-week.webp", 0.5)}
           <SafeChapter />
         </section>
       )}

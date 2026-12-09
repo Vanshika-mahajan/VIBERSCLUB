@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { HealthStatus } from "@/components/HealthStatus";
 import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
-import { homeTabs, isHomeTab, OPEN_TAB, type HomeTabId } from "./sections";
+import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
@@ -50,7 +50,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   // a link with a chapter in the address (/home#events), and the contents asking for a chapter
   useEffect(() => {
     const fromHash = () => {
-      const id = location.hash.slice(1);
+      const id = tabFor(location.hash.slice(1));
       if (isHomeTab(id)) {
         setActive(id);
         if (id !== "your-vibe") requestAnimationFrame(() => toTabs(false));
@@ -58,7 +58,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
     };
     fromHash();
     const onOpen = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
+      const id = tabFor((e as CustomEvent<string>).detail);
       if (isHomeTab(id)) open(id);
     };
     addEventListener("hashchange", fromHash);
@@ -178,7 +178,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
 
       <div ref={scroller} className={t.scroller}>
         <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
-          {active === "plans" || active === "discover" || active === "events" || active === "explore" || active === "safe" ? (
+          {active === "plans" || active === "vibers-like-you" || active === "events" || active === "explore" || active === "safe" ? (
             <HomeMore only={active} opener={opener} />
           ) : (
             <HomeSections only={active} post={post} opener={opener} />

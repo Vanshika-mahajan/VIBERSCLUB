@@ -42,7 +42,7 @@ export function ViberProfile({ id }: { id: string }) {
       <div>
         <h1 className="display text-3xl">Profile not found</h1>
         <p className="mt-2 text-muted">
-          They may have left the club. <Link href="/home#discover" className="link">Back to Vibers on your dates</Link>
+          They may have left the club. <Link href="/home#vibers-like-you" className="link">Back to Vibers like you</Link>
         </p>
       </div>
     );
@@ -59,8 +59,8 @@ export function ViberProfile({ id }: { id: string }) {
 
   return (
     <div>
-      <Link href="/home#discover" className="link mb-6 inline-flex text-sm">
-        ← Back to Vibers on your dates
+      <Link href="/home#vibers-like-you" className="link mb-6 inline-flex text-sm">
+        ← Back to Vibers like you
       </Link>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12">

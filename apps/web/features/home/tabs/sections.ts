@@ -9,15 +9,17 @@ export const homeTabs = [
   { id: "vibers-like-you", label: "Vibers like you", n: "III", video: "/home/sections/vibers-like-you.mp4", poster: "/home/sections/vibers-like-you.webp" },
   { id: "this-week", label: "This week", n: "IV", video: "/home/sections/this-week.mp4", poster: "/home/sections/this-week.webp" },
   { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans.mp4", poster: "/home/sections/day-plans.webp" },
-  { id: "discover", label: "Discover", n: "VI", video: "/home/sections/discover.mp4", poster: "/home/sections/discover.webp" },
-  { id: "events", label: "Events", n: "VII", video: "/home/sections/events.mp4", poster: "/home/sections/events.webp" },
-  { id: "explore", label: "Explore", n: "VIII", video: "/home/sections/explore.mp4", poster: "/home/sections/explore.webp" },
-  { id: "safe", label: "Stay safe", n: "IX", poster: "/home/sections/this-week.webp" },
+  { id: "events", label: "Events", n: "VI", video: "/home/sections/events.mp4", poster: "/home/sections/events.webp" },
+  { id: "explore", label: "Explore", n: "VII", video: "/home/sections/explore.mp4", poster: "/home/sections/explore.webp" },
+  { id: "safe", label: "Stay safe", n: "VIII", poster: "/home/sections/this-week.webp" },
 ] as const;
 
 export type HomeTabId = (typeof homeTabs)[number]["id"];
 
 export const isHomeTab = (id: string): id is HomeTabId => homeTabs.some((t) => t.id === id);
+
+/** Discover is part of Vibers like you since 2026-12-09 (ARPIT); old #discover links open it */
+export const tabFor = (id: string): string => (id === "discover" || id === "community" ? "vibers-like-you" : id);
 
 /** asks Home's tabs to open a chapter (the contents send it) */
 export const OPEN_TAB = "vc:open-tab";

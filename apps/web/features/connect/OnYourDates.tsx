@@ -28,6 +28,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
   const plansState = usePlansState();
   const [who, setWho] = useState<Who>("all");
   const [all, setAll] = useState(false);
+  const [allLike, setAllLike] = useState(false);
 
   const mine = useMemo(() => {
     if (!today) return null;
@@ -64,6 +65,17 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
       .sort((a, b) => cab(b) - cab(a) || b.shared.length - a.shared.length || b.overlap - a.overlap);
   }, [today, mine, blocked, me.interests, who, inPlans]);
 
+  /** Discover (ARPIT, 2026-12-09): anyone who shares your interests, whatever their place or dates */
+  const likeYou = useMemo(
+    () =>
+      vibers
+        .filter((v) => !blocked.includes(v.id))
+        .map((v) => ({ v, shared: v.interests.filter((i) => me.interests.includes(i)) }))
+        .filter((x) => x.shared.length > 0)
+        .sort((a, b) => b.shared.length - a.shared.length),
+    [blocked, me.interests],
+  );
+
   return (
     <div>
       {inline ? (
@@ -96,22 +108,6 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           Split the cab from the bus stand. Share a café table. Ask a local for one tip. Tap the small step under anyone and we send it with your connect request. You can talk once they say yes.
         </p>
       </aside>
-
-      <section aria-labelledby="in-plans" className="mb-14">
-        <h2 id="in-plans" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">In your plans</h2>
-        <p className="mb-5 text-sm text-ink2">The people you are already doing something with.</p>
-        {inPlans.length === 0 ? (
-          <Empty>
-            Join a plan and the people in it show up here. <Link href="/plans" className="link">See quick plans</Link>
-          </Empty>
-        ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-            {inPlans.map(({ v, plan }) => (
-              <PersonCard key={v.id} v={v} line={`In ${plan}`} />
-            ))}
-          </ul>
-        )}
-      </section>
 
       <section aria-labelledby="on-dates">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -150,6 +146,44 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           </div>
         )}
       </section>
+      <section aria-labelledby="in-plans" className="mt-14">
+        <h2 id="in-plans" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">In your plans</h2>
+        <p className="mb-5 text-sm text-ink2">The people you are already doing something with.</p>
+        {inPlans.length === 0 ? (
+          <Empty>
+            Join a plan and the people in it show up here. <Link href="/plans" className="link">See quick plans</Link>
+          </Empty>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+            {inPlans.map(({ v, plan }) => (
+              <PersonCard key={v.id} v={v} line={`In ${plan}`} />
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="like-you" className="mt-16 border-t-2 border-ink pt-8">
+        <div className="mb-5">
+          <p className="kicker">Discover</p>
+          <h2 id="like-you" className="font-display mt-2 mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Vibers like you, anywhere</h2>
+          <p className="max-w-2xl text-sm text-ink2">People who share your interests and hashtags, whatever their place or dates. The more you share, the higher they come.</p>
+        </div>
+        {!today ? null : likeYou.length === 0 ? (
+          <Empty>Add a few interests to your vibe and the people who share them show up here.</Empty>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+            {(allLike ? likeYou : likeYou.slice(0, 8)).map(({ v, shared }) => (
+              <PersonCard key={v.id} v={v} line={`${v.status === "local" ? "Local" : "Traveller"} · ${areas[v.area].label} · ${shared.length} in common`} shared={shared} />
+            ))}
+          </ul>
+        )}
+        {!allLike && likeYou.length > 8 && (
+          <div className="mt-10 flex justify-center">
+            <button type="button" className="btn-ghost" onClick={() => setAllLike(true)}>
+              Show all {likeYou.length}
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -173,9 +207,9 @@ function PersonCard({ v, line, shared = [], starter }: { v: Viber; line: string;
       <span className="mt-0.5 text-xs text-muted">{line}</span>
       {shared.length > 0 && (
         <span className="mt-2 flex flex-wrap gap-1">
-          {shared.slice(0, 2).map((i) => (
+          {shared.slice(0, 3).map((i) => (
             <span key={i} className="inline-flex h-6 items-center rounded-full bg-accent-wash px-2 text-xs text-sage-deep">
-              {interestById[i]?.label ?? i}
+              #{(interestById[i]?.label ?? i).replace(/\s+/g, "")}
             </span>
           ))}
         </span>

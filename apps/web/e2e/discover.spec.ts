@@ -17,8 +17,8 @@ test("shows Vibers on your dates, with no Like, Pass or Save", async ({ page }) 
 
 test("a small first step connects, then Message once they accept", async ({ page }) => {
   // Meera is a sample Viber who accepts straight away in the demo
-  await page.getByRole("button", { name: / with Meera$/ }).click();
-  await page.getByRole("link", { name: "Message Meera" }).click();
+  await page.getByRole("button", { name: / with Meera$/ }).first().click();
+  await page.getByRole("link", { name: "Message Meera" }).first().click();
   await expect(page).toHaveURL(/\/chats\?with=/);
 });
 

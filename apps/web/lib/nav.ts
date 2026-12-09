@@ -7,17 +7,16 @@ export const navItems = [
 ] as const;
 
 /**
- * The contents, set like a magazine's: one flat list numbered I to IX, every item a chapter of Home
+ * The contents, set like a magazine's: one flat list numbered I to VIII, every item a chapter of Home
  * you can scroll or glide to. Quick plans, Discover, Events and Explore also keep their own pages (`page`), where
  * the contents mark them as the page you are on.
  */
 export const contents = [
   { label: "Your vibe", href: "/home#your-vibe" },
   { label: "Quick plans", href: "/home#plans", page: "/plans" },
-  { label: "Vibers like you", href: "/home#vibers-like-you" },
+  { label: "Vibers like you", href: "/home#vibers-like-you", page: "/discover" },
   { label: "This week", href: "/home#this-week" },
   { label: "Day plans", href: "/home#day-plans" },
-  { label: "Discover", href: "/home#discover", page: "/discover" },
   { label: "Events", href: "/home#events", page: "/events" },
   { label: "Explore", href: "/home#explore", page: "/explore" },
   { label: "Stay safe", href: "/home#safe" },

@@ -6,7 +6,7 @@ test("home shows API OK from the real API", async ({ page }) => {
   await expect(page.getByText("API OK")).toBeVisible();
 });
 
-const CONTENTS = ["Your vibe", "Quick plans", "Vibers like you", "This week", "Day plans", "Discover", "Events", "Explore", "Stay safe"];
+const CONTENTS = ["Your vibe", "Quick plans", "Vibers like you", "This week", "Day plans", "Events", "Explore", "Stay safe"];
 
 test("the contents list the chapters of Home, I to VII, open them as tabs, and follow every page", async ({ page }) => {
   // opens five chapters (the sphere, the clips) and two pages: slow when the suite runs side by side
@@ -16,11 +16,13 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
   for (const name of CONTENTS) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(nav.getByRole("link")).toHaveCount(CONTENTS.length);
   // a chapter in the contents opens its tab on Home (the contents then step aside for the tabs)
-  await nav.getByRole("link", { name: "Discover", exact: true }).click();
-  await expect(page).toHaveURL(/\/home#discover$/);
-  await expect(page.locator("#discover")).toBeInViewport({ timeout: 8000 });
+  await nav.getByRole("link", { name: "Vibers like you", exact: true }).click();
+  await expect(page).toHaveURL(/\/home#vibers-like-you$/);
+  await expect(page.locator("#vibers-like-you")).toBeInViewport({ timeout: 8000 });
   const tabs = page.getByRole("tablist", { name: "Chapters of Home" });
-  await expect(tabs.getByRole("tab", { name: /Discover/ })).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.getByRole("tab", { name: /Vibers like you/ })).toHaveAttribute("aria-selected", "true");
+  // Discover lives inside it now (ARPIT, 2026-12-09)
+  await expect(page.getByRole("heading", { name: "Vibers like you, anywhere" })).toBeVisible();
   // the tabs open the others, one chapter at a time
   for (const [label, id] of [
     ["Events", "events"],
@@ -29,7 +31,7 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
     await tabs.getByRole("tab", { name: new RegExp(label) }).click();
     await expect(page).toHaveURL(new RegExp(`/home#${id}$`));
     await expect(page.locator(`#${id}`)).toBeInViewport({ timeout: 8000 });
-    await expect(page.locator("#discover")).toHaveCount(0);
+    await expect(page.locator("#vibers-like-you")).toHaveCount(0);
   }
   // each chapter ends with the way on to the others (from Your vibe, the shortest chapter, whose
   // tiles are not pushed about by pictures still loading above them)
