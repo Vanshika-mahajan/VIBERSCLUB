@@ -1163,3 +1163,4 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Your vibe, Connections and Your trip each fold open and shut from their title, using a button with `aria-expanded`. Each title has a one-line explanation under it.
 - Every tab opener now has `autoPlay`, which helps Safari. The full-screen and ivory-over-clip CSS was removed.
 - Tests: 6 e2e specs gave 117 passed and 4 failed. All 4 failures are known: "API OK" needs the backend, and club.spec "home is one page" was already failing. Unit tests: 131 passed.
+- 8:25 PM IST: the one-liners are now short and playful: "Your mood, minus the small talk.", "Two yeses, then the chatter begins." and "Tell us when. We'll find who."
