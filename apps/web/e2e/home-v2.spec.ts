@@ -53,3 +53,22 @@ test("Home has a Stay safe chapter", async ({ page }) => {
   await page.goto("/home#safe");
   await expect(page.getByRole("heading", { name: "What happens after a flag?" })).toBeVisible({ timeout: 15000 });
 });
+
+test("an event can be shared with a connected Viber", async ({ page }) => {
+  await page.goto("/events/cafe-crawl");
+  await page.getByRole("button", { name: "Share with a Viber" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("heading", { name: "Share this event" })).toBeVisible();
+  await sheet.getByRole("button", { name: /^Send to / }).first().click();
+  await expect(sheet.getByText("Sent", { exact: true })).toBeVisible();
+});
+
+test("plans near you shows the hexagons around you", async ({ page }) => {
+  await page.goto("/plans");
+  await expect(page.getByRole("heading", { name: "Plans near you" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Map of 19 hexagons around you/ })).toBeVisible();
+  await page.getByRole("button", { name: /3 rings/ }).click();
+  await expect(page.getByRole("img", { name: /Map of 37 hexagons around you/ })).toBeVisible();
+  await page.getByRole("switch", { name: /Tell me about new plans nearby/ }).uncheck({ force: true });
+  await expect(page.getByText("Alerts are off.")).toBeVisible();
+});

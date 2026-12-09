@@ -83,9 +83,11 @@ type Stored = {
   /** first steps I sent, per Viber */
   starters: Record<string, string>;
   flags: RaisedFlag[];
+  /** plans near me: alerts on, how many rings of hexagons, and a hexagon from my phone if I shared one */
+  nearby: { on: boolean; rings: 1 | 2 | 3; cell: string | null };
 };
 const KEY = "vibers.journey.v1";
-const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [] });
+const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], nearby: { on: true, rings: 2, cell: null } });
 
 let stored: Stored = fresh();
 let loaded = false;
@@ -150,6 +152,9 @@ export const journeyActions = {
     const flag = { ...f, id: `f-${Date.now().toString(36)}`, at: Date.now() };
     set((s) => ({ ...s, flags: [flag, ...s.flags] }));
     return flag;
+  },
+  setNearby(patch: Partial<Stored["nearby"]>) {
+    set((s) => ({ ...s, nearby: { ...s.nearby, ...patch } }));
   },
   reset() {
     set(() => fresh());

@@ -6,6 +6,7 @@ import { formatWhen, findEvent, price, viberById } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
+import { ShareEvent } from "./ShareEvent";
 
 export function EventScreen({ id }: { id: string }) {
   const hosted = useDemo((s) => s.hosted);
@@ -104,6 +105,7 @@ export function EventScreen({ id }: { id: string }) {
               {full ? "Join waitlist" : "Join"}
             </button>
           )}
+          <ShareEvent e={e} />
           <div className="flex items-center gap-3 border-t border-line pt-4">
             <Avatar name={mine ? "You" : (host?.name ?? "Host")} src={host?.photoUrl} size={42} />
             <span className="text-sm">

@@ -18,7 +18,11 @@ export function Sheet({ label, onClose, children, width = 560 }: { label: string
       className="vc-sheet"
       style={{ width: `min(${width}px, calc(100vw - 24px))` }}
       aria-label={label}
-      onClose={onClose}
+      // in development React runs effects twice, so a close from the first run can arrive after the
+      // sheet has opened again: only a sheet that is really closed tells its parent
+      onClose={(e) => {
+        if (!e.currentTarget.open) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current?.close();
       }}

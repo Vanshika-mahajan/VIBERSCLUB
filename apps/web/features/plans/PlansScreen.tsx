@@ -6,6 +6,7 @@ import { Avatar, Empty, PageHeader, SampleBadge, toast } from "@/components/ui";
 import { FlagSheet } from "@/features/trust/FlagSheet";
 import { VerifiedBadge } from "@/features/trust/bits";
 import { WhoJoins } from "@/features/trust/WhoJoins";
+import { NearbyPlans } from "@/features/trust/NearbyPlans";
 import { genderOf, iApprove, journeyActions, propertyAt, sampleAskers, useJourney } from "@/lib/demo/journey";
 import { firstName, viberById } from "@/lib/demo/people";
 import { joinRule } from "@/lib/demo/trust";
@@ -132,6 +133,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
               .map((p) => <Approvals key={p.id} plan={p} approved={journey.approved[p.id] ?? []} />)}
         </section>
       )}
+
+      <NearbyPlans />
 
       <section aria-labelledby="open">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

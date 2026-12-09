@@ -2,6 +2,8 @@ import type { DemoState } from "./store";
 import { likedMe } from "./data";
 import { allEvents, firstName, viberById } from "./people";
 import { groupStatus, eventWindow } from "./groups";
+import { distanceLabel } from "./nearby";
+import type { Plan } from "./plans";
 
 /**
  * What the bell on Home holds, worked out from what already happened: matches (you both liked each
@@ -10,7 +12,7 @@ import { groupStatus, eventWindow } from "./groups";
  */
 export type Note = {
   id: string;
-  kind: "match" | "request" | "event" | "group" | "suggest";
+  kind: "match" | "request" | "event" | "group" | "suggest" | "nearby";
   text: string;
   href: string;
   /** a person or an event, for the picture */
@@ -68,3 +70,16 @@ export function notesFor(s: DemoState, now = Date.now()): Note[] {
 }
 
 export const unseen = (notes: Note[], seen: string[]) => notes.filter((n) => !seen.includes(n.id));
+
+/** a new plan near you, from the hexagon grid (lib/demo/nearby): ones you are not already in, not yet over */
+export function nearbyNotes(near: { plan: Plan; rings: number }[], isIn: (p: Plan) => boolean, now = Date.now()): Note[] {
+  return near
+    .filter(({ plan }) => plan.hostId !== "me" && !isIn(plan) && plan.startsAt + plan.durationHours * 3_600_000 > now)
+    .map(({ plan, rings }) => ({
+      id: `nearby:${plan.id}`,
+      kind: "nearby" as const,
+      viberId: plan.hostId,
+      text: `Plan near you: ${plan.title}, ${distanceLabel(rings)}.`,
+      href: "/home#plans",
+    }));
+}

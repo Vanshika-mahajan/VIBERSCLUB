@@ -12,7 +12,7 @@ const ELSEWHERE = "elsewhere";
 
 /** Raise a flag: where, who, what happened. Then it says exactly what happens next. */
 export function FlagSheet({ spot, viberId, onClose }: { spot?: string; viberId?: string; onClose: () => void }) {
-  const [placeId, setPlaceId] = useState(() => (spot && propertyAt(spot)?.id) || properties[0].id);
+  const [placeId, setPlaceId] = useState(() => (spot === undefined ? properties[0].id : (propertyAt(spot)?.id ?? ELSEWHERE)));
   const [offender, setOffender] = useState<Offender>("viber");
   const [who, setWho] = useState(viberId ?? "");
   const [note, setNote] = useState("");
