@@ -210,7 +210,8 @@ export function HomeSections({
 /** a card's title strip: a number and the card's name, in its own colour so each card reads apart */
 /** one of Your vibe's cards: its number, title and a line saying what it is for; the title folds it open and shut */
 function Card({ n, title, id, tone, line, className = "", children }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink"; line: string; className?: string; children: ReactNode }) {
-  const [open, setOpen] = useState(true);
+  // shut when the tab opens, so the three titles read at a glance (ARPIT, 2026-12-09)
+  const [open, setOpen] = useState(false);
   const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink";
   const sub = tone === "ink" ? "text-ink2" : "text-ivory/85";
   return (

@@ -165,6 +165,8 @@ test("itinerary: drag places onto days, reorder, move to another day, remove", a
 
 test("explore: add a place to a plan from its card", async ({ page }) => {
   await page.goto("/explore");
+  // Explore's parts start folded (ARPIT, 2026-12-09)
+  await page.getByRole("button", { name: /Places to visit/ }).click();
   await page.getByRole("combobox", { name: "Add Jogini falls to a plan" }).selectOption("new");
   await expect(page.getByText(/Jogini falls is day 1 of a new plan/)).toBeVisible();
   await page.getByRole("button", { name: "Itinerary" }).click();

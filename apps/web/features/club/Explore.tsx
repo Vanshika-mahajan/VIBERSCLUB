@@ -42,7 +42,7 @@ const kindLabel = (k: string) =>
       : k[0].toUpperCase() + k.slice(1) + "s";
 
 /** Explore: places worth the walk, and posts from Vibers who are into the same things as you. */
-export function Explore() {
+export function Explore({ only }: { only?: "places" | "posts" } = {}) {
   const savedPlaces = useDemo((st) => st.savedPlaces);
   const thought = useMyThought();
   const allPosts = useAllPosts();
@@ -84,7 +84,10 @@ export function Explore() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
-      <section id="places" className={s.anchor} aria-labelledby="places-title">
+      {only !== "posts" && (
+      <section id={only ? undefined : "places"} className={s.anchor} aria-labelledby={only ? undefined : "places-title"} aria-label={only ? "Places to visit" : undefined}>
+        {/* in Explore's folding list the title is already above, so it is not repeated */}
+        {!only && (
         <div className={s.sectionHead}>
           <div>
             <h2 id="places-title" className={s.h2}>
@@ -98,6 +101,7 @@ export function Explore() {
             </p>
           </div>
         </div>
+        )}
         <div
           className={s.chips}
           role="group"
@@ -208,8 +212,11 @@ export function Explore() {
           </ScrollStack>
         )}
       </section>
+      )}
 
-      <section id="posts-like-yours" className={s.anchor} aria-labelledby="similar-title">
+      {only !== "places" && (
+      <section id={only ? undefined : "posts-like-yours"} className={s.anchor} aria-labelledby={only ? undefined : "similar-title"} aria-label={only ? "Posts like yours" : undefined}>
+        {!only && (
         <div className={s.sectionHead}>
           <div>
             <h2 id="similar-title" className={s.h2}>
@@ -224,6 +231,7 @@ export function Explore() {
             </p>
           </div>
         </div>
+        )}
         <ul
           className={s.posts}
           style={{ listStyle: "none", margin: 0, padding: 0 }}
@@ -235,6 +243,7 @@ export function Explore() {
           ))}
         </ul>
       </section>
+      )}
     </div>
   );
 }

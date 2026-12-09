@@ -25,6 +25,8 @@ export type Property = {
   kind: string;
   area: AreaId;
   verified: boolean;
+  /** the property's page on Vibers Connect, once it has one; until then the link opens the Vibers Connect site */
+  vcUrl?: string;
   /** how the place has handled flags, shown on verified places */
   record?: string;
 };

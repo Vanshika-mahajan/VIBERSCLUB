@@ -141,3 +141,18 @@ test("the site's music has an on/off speaker in the top line", async ({ page }) 
   await page.reload();
   await expect(page.getByRole("button", { name: "Background music" })).toHaveAttribute("aria-pressed", "false");
 });
+
+test("Explore's parts fold, and places to stay are all verified with a Vibers Connect profile", async ({ page }) => {
+  await page.goto("/explore");
+  const stay = page.getByRole("button", { name: /Places to stay and meet/ });
+  await expect(stay).toHaveAttribute("aria-expanded", "false");
+  await stay.click();
+  const list = page.getByRole("region", { name: "Places to stay and meet" });
+  await expect(list.getByText("Not verified")).toHaveCount(0);
+  const visit = list.getByRole("link", { name: /Visit The Slow Pine's profile on Vibers Connect/ });
+  await expect(visit).toHaveAttribute("href", /vibersconnect\.com/);
+  await expect(visit).toHaveAttribute("target", "_blank");
+  // the other parts stay reachable beside the open one
+  await page.getByRole("button", { name: /Posts like yours/ }).click();
+  await expect(page.getByRole("region", { name: "Posts like yours" })).toBeVisible();
+});

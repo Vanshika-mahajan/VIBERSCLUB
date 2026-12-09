@@ -1167,3 +1167,9 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - 8:27 PM IST: ARPIT liked only the trip line, so the other two are now "Say what you're into. We'll find your people." and "They said hi. Say yes back."
 - 8:28 PM IST: the Your vibe line is now "You bring the vibe. We bring the tribe."
 - 8:28 PM IST: ARPIT picked "No bios. Just vibes." for the Your vibe card.
+
+### 2026-12-09, 8:55 PM IST: folded cards, Explore parts, verified stays only (ARPIT)
+- The Your vibe cards now start folded shut.
+- Explore's Places to visit, Posts like yours and Places to stay and meet fold too (`features/explore/ExploreParts.tsx`). They start shut, each with a one-liner. Opening one keeps the other titles beside it: a sticky column on wide screens, a row above on phones.
+- Places to stay and meet lists only Vibers Connect verified properties. Each has the badge with "Visit profile ↗" under it, which opens the property on Vibers Connect in a new tab. `Property.vcUrl` is optional, and the link falls back to https://www.vibersconnect.com until each property has its own page. Unverified properties stay in the data for quick plans, which can be at any spot anywhere.
+- Tests: home-v2, club, sweep and home e2e gave 102 passed and 5 failed; after the fix below, the explore subset gave 8 passed. Of the 5 failures, 4 are known ("API OK" needs the backend, and club.spec "home is one page" was already failing). The 5th was the side wheel's 4th item failing contrast, so "Places to stay" was not added to the wheel. There is a new test for folding and verified-only stays. Unit tests: 131 passed.

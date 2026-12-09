@@ -4,11 +4,10 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/ui";
 import { SectionWheel, type WheelSection } from "@/components/SectionWheel";
-import { Explore } from "@/features/club/Explore";
 import { Itinerary } from "@/features/club/Itinerary";
 import s from "@/features/club/club.module.css";
 import { DayPlans } from "./DayPlans";
-import { VerifiedPlaces } from "@/features/trust/VerifiedPlaces";
+import { ExploreParts } from "./ExploreParts";
 
 const SECTIONS = [
   { id: "explore", label: "Explore" },
@@ -60,8 +59,7 @@ export function ExploreHub({ inline = false }: { inline?: boolean }) {
             {/* on Home the contents name the parts, and day plans are chapter IV */}
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" layout="inline" className="vc-explore-wheel--inline" />}
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" className="vc-explore-wheel--side" />}
-            <Explore />
-            <VerifiedPlaces />
+            <ExploreParts />
             {!inline && (
               <DayPlans
                 onCustomize={(id) => {
