@@ -10,14 +10,66 @@ import { createContext, useContext } from "react";
 export const PolishContext = createContext(false);
 export const usePolish = () => useContext(PolishContext);
 
-/** a Vibers Connect style eyebrow line and a short, punchy tagline for each chapter's clip */
-export const chapterVoice: Record<string, { eyebrow: string; tagline: string }> = {
-  "your-vibe": { eyebrow: "Arrive in your own rhythm", tagline: "Your vibe, unfiltered." },
-  plans: { eyebrow: "Spontaneous, never sketchy", tagline: "Say when. Find who." },
-  "vibers-like-you": { eyebrow: "Strangers, for now", tagline: "Same wavelength, different hometowns." },
-  "this-week": { eyebrow: "What's on in Manali", tagline: "Seven days. Zero FOMO." },
-  "day-plans": { eyebrow: "Mapped by locals", tagline: "Wander, with a plan." },
-  events: { eyebrow: "Only at Vibers Connect verified venues", tagline: "Show up. Vibe out." },
-  explore: { eyebrow: "Find your trails", tagline: "Hidden gems, now slightly less hidden." },
-  safe: { eyebrow: "We've got your back", tagline: "Roam free. Stay looked after." },
+/**
+ * Each chapter's voice, after vibersconnect.com: a tiny eyebrow and a punchy tagline over the clip,
+ * then a centred two-tone heading (a bold first half, a softer second half) and a quiet subline.
+ */
+export type Voice = { eyebrow: string; tagline: string; lead: string; soft: string; sub: string };
+export const chapterVoice: Record<string, Voice> = {
+  "your-vibe": {
+    eyebrow: "Arrive in your own rhythm",
+    tagline: "Your vibe, unfiltered.",
+    lead: "Yes, this is the club",
+    soft: "you were looking for.",
+    sub: "Tell us your vibe and your dates. We bring the people, the plans and the places.",
+  },
+  plans: {
+    eyebrow: "Spontaneous, never sketchy",
+    tagline: "Say when. Find who.",
+    lead: "Small plans,",
+    soft: "big evenings.",
+    sub: "A café at four, a sunset at six. Post it, and Vibers nearby say yes.",
+  },
+  "vibers-like-you": {
+    eyebrow: "Strangers, for now",
+    tagline: "Same wavelength, different hometowns.",
+    lead: "Your people are",
+    soft: "already here.",
+    sub: "Vibers on your dates first, then everyone who shares your interests.",
+  },
+  "this-week": {
+    eyebrow: "What's on in Manali",
+    tagline: "Seven days. Zero FOMO.",
+    lead: "Open now,",
+    soft: "and opening soon.",
+    sub: "Everything happening this week, one tap from your plan.",
+  },
+  "day-plans": {
+    eyebrow: "Mapped by locals",
+    tagline: "Wander, with a plan.",
+    lead: "A day that",
+    soft: "plans itself.",
+    sub: "Mornings, trails and cafés, put in order by people who live here.",
+  },
+  events: {
+    eyebrow: "Only at Vibers Connect verified venues",
+    tagline: "Show up. Vibe out.",
+    lead: "Venues with soul,",
+    soft: "staff who show up.",
+    sub: "Every event happens at a Vibers Connect verified property.",
+  },
+  explore: {
+    eyebrow: "Find your trails",
+    tagline: "Hidden gems, now slightly less hidden.",
+    lead: "Places worth",
+    soft: "the detour.",
+    sub: "Locals' spots, posts like yours and verified stays to meet in.",
+  },
+  safe: {
+    eyebrow: "We've got your back",
+    tagline: "Roam free. Stay looked after.",
+    lead: "Roam free,",
+    soft: "stay looked after.",
+    sub: "Verified places answer for their guests. Flags keep the club kind.",
+  },
 };

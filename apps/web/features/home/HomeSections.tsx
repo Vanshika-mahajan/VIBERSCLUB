@@ -9,6 +9,7 @@ import { Section } from "@/components/ui";
 import { Chapter } from "./Chapter";
 import { usePolish } from "@/features/polish/polish";
 import { Promise as ClubPromise } from "@/features/polish/Promise";
+import { VerifiedBand } from "@/features/polish/VerifiedBand";
 import { EventCard } from "@/features/events/EventCard";
 import { hashtag, interpret } from "@/features/discover/interpret";
 import { discover } from "@/features/discover/rank";
@@ -131,7 +132,12 @@ export function HomeSections({
 
       {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
       {/* /preview only: the club's promise, after Vibers Connect's numbered points */}
-      {show("your-vibe") && polish && <ClubPromise />}
+      {show("your-vibe") && polish && (
+        <>
+          <ClubPromise />
+          <VerifiedBand onSafe={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "safe" }))} />
+        </>
+      )}
 
       {show("vibers-like-you") && (
       <Section id="vibers-like-you" title="Vibers like you" opener={open("vibers-like-you", "II", "Vibers like you", "/home/chapter-vibers.webp", 0.5)} action={<Link href="/discover" className="link text-sm">Discover <span className="arrow" aria-hidden="true">→</span></Link>}>

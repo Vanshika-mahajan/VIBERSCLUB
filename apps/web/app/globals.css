@@ -734,14 +734,35 @@ input[type="date"].field::-webkit-date-and-time-value {
   text-align: left;
 }
 
-/* /preview only: the Vibers Connect polish (ARPIT, 2026-12-09). Calmer, more hotel-grade details:
-   tracked capital labels on buttons, more air between parts, photos that lift slightly on hover. */
+/* /preview only: the Vibers Connect polish (ARPIT, 2026-12-09). Their details: rounded pill buttons in
+   sentence case, tight Inter headings with heavy negative tracking, tracked capital eyebrows, more air
+   between parts, photos that lift slightly on hover, a hairline under the top line. */
 .vc-polish .btn,
 .vc-polish .btn-ghost {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.74rem;
+  height: 3rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
   font-weight: 600;
+  letter-spacing: 0;
+}
+.vc-polish .btn-sm {
+  height: 2.4rem;
+  padding: 0 1.1rem;
+}
+.vc-polish h2.font-display,
+.vc-polish h3.font-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.vc-polish .kicker {
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+html[data-polish] .vc-band {
+  box-shadow: 0 1px 0 var(--color-line);
 }
 .vc-polish .kicker {
   letter-spacing: 0.24em;

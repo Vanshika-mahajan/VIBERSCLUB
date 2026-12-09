@@ -8,6 +8,7 @@ import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./section
 import t from "./tabs.module.css";
 import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
+import { SectionHead } from "@/features/polish/SectionHead";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -256,7 +257,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  return (
+  const opener = (
     <div className={t.opener} data-tone="dark">
       <video ref={video} className={t.video} src={tab.video} poster={tab.poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
       <span className={t.shade} aria-hidden="true" />
@@ -264,15 +265,25 @@ function TabOpener({ id }: { id: HomeTabId }) {
         {tab.n}
       </span>
       {voice ? (
-        // the /preview polish: a Vibers Connect style eyebrow over the title, a tagline under it
+        // the /preview polish: Vibers Connect's hero, a tiny eyebrow over a huge title and a tagline
         <div className={t.voice}>
           <p className={t.eyebrow}>{voice.eyebrow}</p>
           <h2 className={t.voiceTitle}>{tab.label}</h2>
           <p className={t.tagline}>{voice.tagline}</p>
+          <span className={t.scrollCue} aria-hidden="true">
+            Scroll
+          </span>
         </div>
       ) : (
         <h2 className={t.title}>{tab.label}</h2>
       )}
     </div>
+  );
+  if (!voice) return opener;
+  return (
+    <>
+      {opener}
+      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+    </>
   );
 }

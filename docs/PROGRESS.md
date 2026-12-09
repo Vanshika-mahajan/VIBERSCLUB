@@ -1186,3 +1186,17 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
   - tracked capital button labels, more air between sections, and a slight photo lift on hover
 - Palette, logo and features are untouched. Contents and the bell treat /preview like /home.
 - Tests: sweep (now with /preview), home-v2 and home e2e. After fixing the contrast of the footer's status text, everything passes except the known "API OK" test.
+
+## 2026-12-09, late: /preview rebuilt in the Vibers Connect look
+
+ARPIT said the first preview showed "no vibey added and nothing that reflects professionalism and vibers connect". With vibersconnect.com now reachable, the preview was rebuilt from screenshots and computed styles of their site. Only /preview changes; /home and every other page are unchanged.
+
+- Chapter openers are a centred hero, like theirs: a tiny tracked eyebrow, a huge uppercase Inter title, an italic tagline and a "Scroll" cue over a taller clip.
+- Each chapter then opens with a centred two-tone heading (a bold first half, a softer second half) and a quiet subline (`features/polish/SectionHead.tsx`, copy in `polish.ts`).
+- "Our promise" has three columns parted by hairlines.
+- New dark "Vibers Connect verified" band after Your vibe, modelled on their Elite section: a lined eyebrow, a two-tone title, a numbered list on hairlines, an ivory pill "Find your stay ↗" and an underlined link to Stay safe, with a photo.
+- The footer is a photo band ("Find your stay. Find your trails. Find your people.") over a dark footer with big "+" links and a hairline bottom bar.
+- Pill buttons, tight Inter headings and a hairline under the top line, all scoped to `.vc-polish` and `html[data-polish]`.
+
+Tests: sweep, home-v2 and club e2e gave 89 passed and 2 failed. Both failures are the known "home is one page" test. Unit tests: 131 passed. Typecheck and lint are clean.
+Next: ARPIT picks which parts go live on /home.
