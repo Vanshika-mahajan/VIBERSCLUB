@@ -60,21 +60,37 @@ export function NewPlanForm({ now, onPosted }: { now: number; onPosted: (p: Plan
         <span className={num} aria-hidden="true">2</span>
         <div>
           <legend className="mb-2 font-semibold">Where</legend>
+          <div className="mb-2 flex flex-wrap gap-2">
+            <button type="button" className="chip" aria-pressed={f.place === undefined} onClick={() => up({ place: undefined })}>
+              In Manali
+            </button>
+            <button type="button" className="chip" aria-pressed={f.place !== undefined} onClick={() => up({ place: f.place ?? "" })}>
+              Somewhere else
+            </button>
+          </div>
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-            <label>
-              <span className="sr-only">Area</span>
-              <select className="field" value={f.area} onChange={(e) => up({ area: e.target.value as AreaId })}>
-                {Object.entries(areas).map(([id, a]) => (
-                  <option key={id} value={id}>{a.label}</option>
-                ))}
-              </select>
-            </label>
+            {f.place === undefined ? (
+              <label>
+                <span className="sr-only">Area</span>
+                <select className="field" value={f.area} onChange={(e) => up({ area: e.target.value as AreaId })}>
+                  {Object.entries(areas).map(([id, a]) => (
+                    <option key={id} value={id}>{a.label}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label>
+                <span className="sr-only">Town or city</span>
+                <input className="field" value={f.place} maxLength={40} placeholder="Town or city" aria-invalid={!!errors.place} onChange={(e) => up({ place: e.target.value })} />
+              </label>
+            )}
             <label>
               <span className="sr-only">Spot</span>
-              <input className="field" value={f.spot} maxLength={50} placeholder="Hampta viewpoint" aria-invalid={!!errors.spot} onChange={(e) => up({ spot: e.target.value })} />
+              <input className="field" value={f.spot} maxLength={50} placeholder={f.place === undefined ? "Hampta viewpoint" : "A café or a landmark"} aria-invalid={!!errors.spot} onChange={(e) => up({ spot: e.target.value })} />
             </label>
           </div>
-          <p className="mt-1 text-xs text-muted">A named public spot. Never your live location.</p>
+          <p className="mt-1 text-xs text-muted">Plans can be anywhere you travel. Name a public spot, never your live location.</p>
+          {errors.place && <p className="mt-1 text-sm text-danger">{errors.place}</p>}
           {errors.spot && <p className="mt-1 text-sm text-danger">{errors.spot}</p>}
         </div>
       </fieldset>

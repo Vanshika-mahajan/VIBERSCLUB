@@ -66,7 +66,7 @@ describe("Events", () => {
     expect(push).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/^Title/), "Sunset at Lamadugh");
-    await user.type(screen.getByLabelText(/^Meeting point/), "Slow Pine café");
+    await user.selectOptions(screen.getByLabelText(/^Venue/), "The Slow Pine");
     await user.click(screen.getByRole("button", { name: "Day hikes" }));
     await user.click(screen.getByRole("button", { name: "Publish event" }));
     const hosted = getState().hosted[0];

@@ -34,10 +34,19 @@ export const properties: Property[] = [
   { id: "pine-bunk", name: "Pine Bunk hostel", kind: "Hostel", area: "old_manali", verified: true, record: "1 flag this year, handled the same evening. The person was asked to leave." },
   { id: "harish-rooftop", name: "Harish's rooftop guesthouse", kind: "Guesthouse", area: "old_manali", verified: true, record: "No flags yet." },
   { id: "saanvi-orchard", name: "Saanvi's orchard homestay", kind: "Homestay", area: "naggar", verified: true, record: "No flags yet." },
+  { id: "apple-barn", name: "The Apple Barn", kind: "Café", area: "vashisht", verified: true, record: "No flags yet." },
+  { id: "pinewood-stage", name: "Pinewood stage", kind: "Venue", area: "old_manali", verified: true, record: "1 flag this year; the venue confirmed it and it was settled with an apology." },
+  { id: "library-garden", name: "Library garden café", kind: "Café", area: "mall_road", verified: true, record: "No flags yet." },
+  { id: "spring-house", name: "Vashisht Spring House", kind: "Homestay", area: "vashisht", verified: true, record: "No flags yet." },
+  { id: "beas-camp", name: "Beas river camp", kind: "Camp", area: "aleo_prini", verified: true, record: "No flags yet." },
+  { id: "snowline-camp", name: "Snowline camp, Solang", kind: "Camp", area: "solang", verified: true, record: "No flags yet." },
   { id: "cafe-1947", name: "Café 1947", kind: "Café", area: "old_manali", verified: false },
   { id: "german-bakery", name: "Vashisht German bakery", kind: "Café", area: "vashisht", verified: false },
   { id: "riverside-camp", name: "Riverside camp, Kasol road", kind: "Camp", area: "kullu_valley", verified: false },
 ];
+
+/** where events can happen: Vibers Connect verified properties, all in Manali for now (ARPIT, 2026-12-09) */
+export const eventVenues = () => properties.filter((p) => p.verified);
 
 /** the place a plan's spot belongs to, when it is one of the listed properties */
 export const propertyAt = (spot: string): Property | undefined => {

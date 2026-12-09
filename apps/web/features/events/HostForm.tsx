@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import { PageHeader, toast } from "@/components/ui";
 import type { DemoEvent } from "@/lib/demo/data";
 import { actions } from "@/lib/demo/store";
-import { areas, interests, type AreaId } from "@/lib/taxonomy";
+import { eventVenues } from "@/lib/demo/journey";
+import { areas, interests } from "@/lib/taxonomy";
+import { VibersConnectLink } from "./VibersConnect";
 
 type Errors = Partial<Record<"title" | "meetingPoint" | "time" | "capacity" | "price" | "interests", string>>;
 
@@ -13,7 +15,7 @@ type Errors = Partial<Record<"title" | "meetingPoint" | "time" | "capacity" | "p
 export function validate(f: { title: string; meetingPoint: string; time: string; capacity: number; priceInr: number; interests: string[] }): Errors {
   const e: Errors = {};
   if (f.title.trim().length < 4) e.title = "Give it a title of at least 4 characters.";
-  if (f.meetingPoint.trim().length < 3) e.meetingPoint = "Add a public meeting point, like a café or a temple square.";
+  if (!eventVenues().some((v) => v.name === f.meetingPoint)) e.meetingPoint = "Pick a Vibers Connect verified property. Events happen only there.";
   if (!/^\d{2}:\d{2}$/.test(f.time)) e.time = "Pick a start time.";
   if (!Number.isInteger(f.capacity) || f.capacity < 2 || f.capacity > 50) e.capacity = "Between 2 and 50 people.";
   if (!Number.isInteger(f.priceInr) || f.priceInr < 0 || f.priceInr > 50000) e.price = "From ₹0 (free) to ₹50,000.";
@@ -24,7 +26,6 @@ export function validate(f: { title: string; meetingPoint: string; time: string;
 export function HostForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
-  const [area, setArea] = useState<AreaId>("old_manali");
   const [meetingPoint, setMeetingPoint] = useState("");
   const [dayOffset, setDayOffset] = useState(1);
   const [time, setTime] = useState("17:00");
@@ -47,7 +48,7 @@ export function HostForm() {
       title: title.trim(),
       meetingPoint: meetingPoint.trim(),
       hostId: "me",
-      area,
+      area: eventVenues().find((v) => v.name === meetingPoint)!.area,
       dayOffset,
       durationHours: 2,
       goingIds: [],
@@ -70,7 +71,7 @@ export function HostForm() {
   return (
     <div className="max-w-2xl">
       <PageHeader kicker="Host" title="Host an event">
-        Any Viber can host. Keep it public: meet at a café, a trailhead or a temple square, never a private room.
+        Any Viber can host. Events happen only at Vibers Connect verified properties, all in Manali for now, so staff are there if anything goes wrong.
       </PageHeader>
       <form className="card space-y-5 p-5" onSubmit={submit} noValidate>
         <label className="block">
@@ -79,20 +80,20 @@ export function HostForm() {
           {err("title")}
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="font-bold">Area</span>
-            <select className="field mt-1" value={area} onChange={(e) => setArea(e.target.value as AreaId)}>
-              {Object.entries(areas).map(([id, a]) => (
-                <option key={id} value={id}>
-                  {a.label}
+          <label className="block sm:col-span-2">
+            <span className="font-bold">Venue</span>
+            <select className="field mt-1" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} aria-invalid={!!errors.meetingPoint} aria-describedby="meetingPoint-error">
+              <option value="">Pick a verified property</option>
+              {eventVenues().map((v) => (
+                <option key={v.id} value={v.name}>
+                  {v.name} · {v.kind}, {areas[v.area].label}
                 </option>
               ))}
             </select>
-          </label>
-          <label className="block">
-            <span className="font-bold">Meeting point</span>
-            <input className="field mt-1" value={meetingPoint} onChange={(e) => setMeetingPoint(e.target.value)} aria-invalid={!!errors.meetingPoint} aria-describedby="meetingPoint-error" placeholder="The Slow Pine café" />
             {err("meetingPoint")}
+            <span className="mt-1 block text-xs text-muted">
+              Your place isn&apos;t listed? <VibersConnectLink>List it on Vibers Connect</VibersConnectLink>
+            </span>
           </label>
           <label className="block">
             <span className="font-bold">Day</span>

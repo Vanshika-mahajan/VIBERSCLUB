@@ -72,3 +72,17 @@ test("plans near you shows the hexagons around you", async ({ page }) => {
   await page.getByRole("switch", { name: /Tell me about new plans nearby/ }).uncheck({ force: true });
   await expect(page.getByText("Alerts are off.")).toBeVisible();
 });
+
+test("events point to Vibers Connect, and a quick plan can be outside Manali", async ({ page }) => {
+  await page.goto("/events");
+  await expect(page.getByRole("link", { name: /List your property/ })).toHaveAttribute("href", "https://www.vibersconnect.com");
+  await page.goto("/plans");
+  await page.getByRole("button", { name: /New plan/ }).first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Man", exact: true }).click();
+  await sheet.getByRole("button", { name: "Somewhere else" }).click();
+  await sheet.getByPlaceholder("Town or city").fill("Kasol");
+  await sheet.getByPlaceholder("A café or a landmark").fill("Evergreen café");
+  await sheet.getByRole("button", { name: "Post plan" }).click();
+  await expect(page.getByText("Kasol").first()).toBeVisible();
+});

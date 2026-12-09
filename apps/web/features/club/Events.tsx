@@ -1,5 +1,6 @@
 "use client";
 
+import { VibersConnectBand } from "@/features/events/VibersConnect";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { areas, interestById } from "@/lib/taxonomy";
@@ -64,13 +65,14 @@ export function Events() {
             What&apos;s on in the valley
           </h2>
           <p className={`${s.muted} ${s.small}`} style={{ margin: "4px 0 0" }}>
-            Treks, café crawls, bonfires and workshops, hosted by Vibers.
+            Treks, café crawls, bonfires and workshops, hosted by Vibers at verified properties in Manali.
           </p>
         </div>
         <Link href="/events/new" className={s.btn}>
           Host an event
         </Link>
       </div>
+      <VibersConnectBand />
       <div
         className={s.chips}
         role="group"

@@ -49,6 +49,7 @@ export type NearbyPlan = { plan: Plan; cell: string; rings: number; km: number }
 export function plansNear(plans: Plan[], center: string, rings: number): NearbyPlan[] {
   const disk = new Set(gridDisk(center, rings));
   return plans
+    .filter((plan) => !plan.place)
     .map((plan) => {
       const cell = cellOf(spotPoint(plan));
       return { plan, cell, rings: disk.has(cell) ? gridDistance(center, cell) : Infinity };

@@ -23,9 +23,9 @@ import {
   whenLabel,
   type Plan,
   type PlanKind,
+  placeLabel,
 } from "@/lib/demo/plans";
 import { useToday } from "@/lib/demo/useToday";
-import { areas } from "@/lib/taxonomy";
 import { NewPlanForm } from "./NewPlanForm";
 import { nameOf, PlanChat } from "./PlanChat";
 import { Sheet } from "./Sheet";
@@ -214,7 +214,7 @@ function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; no
       <div className="min-w-0">
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span className="inline-flex h-6 items-center rounded-full bg-accent-wash px-2.5 text-xs font-medium text-sage-deep">
-            {kindLabel(p.kind)} · {areas[p.area].label}
+            {kindLabel(p.kind)} · {placeLabel(p)}
           </span>
           {planStatus(p, now) === "now" && <span className="text-xs font-semibold text-accent">Happening now</span>}
           {p.sample && <SampleBadge />}
