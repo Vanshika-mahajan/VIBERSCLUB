@@ -88,3 +88,16 @@ test("events point to Vibers Connect, and a quick plan can be outside Manali", a
   await sheet.getByRole("button", { name: "Post plan" }).click();
   await expect(page.getByText("Kasol").first()).toBeVisible();
 });
+
+test("raise a flag: search for the Viber, or say I don't know", async ({ page }) => {
+  await page.goto("/plans");
+  await page.getByRole("button", { name: /Raise a flag/ }).first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("searchbox", { name: "Which Viber?" }).fill("meer");
+  await sheet.getByRole("list", { name: "Matching Vibers" }).getByRole("button", { name: /Meera Kapoor/ }).click();
+  await expect(sheet.getByRole("button", { name: "Change" })).toBeVisible();
+  await sheet.getByRole("button", { name: "I don't know" }).click();
+  await sheet.getByRole("textbox").fill("Someone kept following us around.");
+  await sheet.getByRole("button", { name: "Send flag" }).click();
+  await expect(sheet.getByText("Your flag is in.")).toBeVisible();
+});

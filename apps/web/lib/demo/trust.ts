@@ -79,13 +79,37 @@ export const isBanned = (l: Level) => l === "red";
 export const shownOnProfile = (l: Level): Level => (l === "red" ? "red" : "none");
 
 export type Place = { verified: boolean };
-export type Offender = "viber" | "not-viber";
+/** who is causing trouble; "unknown" when you can't tell (ARPIT, 2026-12-09) */
+export type Offender = "viber" | "not-viber" | "unknown";
 
 export type Step = { who: string; text: string };
 export type Outcome = { title: string; tone: "safe" | "ladder" | "ticket" | "gap"; steps: Step[]; ifSettled?: string };
 
-/** what happens after a Viber raises a flag, in plain words, for the four cases */
+/** what happens after a Viber raises a flag, in plain words, for the four cases (plus "I don't know") */
 export function whatHappens(place: Place, offender: Offender): Outcome {
+  if (offender === "unknown")
+    return place.verified
+      ? {
+          title: "The place finds out who it is",
+          tone: "safe",
+          steps: [
+            { who: "You", text: "Raise a flag from the app. You don't need to know who it is." },
+            { who: "Place staff", text: "Come to you, make sure you are okay, and find out who the person is." },
+            { who: "If it's a Viber", text: "The place checks what happened. If confirmed and not settled, the Viber is banned straight away." },
+            { who: "If not", text: "Vibers Club opens a ticket, and how the place handled it goes on the place's record." },
+          ],
+          ifSettled: "If it is settled, for example they apologise and you accept, the flag is withdrawn.",
+        }
+      : {
+          title: "We keep it on record for now",
+          tone: "ticket",
+          steps: [
+            { who: "You", text: "Raise a flag from the app. You don't need to know who it is." },
+            { who: "Vibers Club", text: "Keeps your flag privately, with the place and the time." },
+            { who: "If you find out", text: "Add the person later. If it's a Viber, the flag joins their ladder: yellow, orange, then red." },
+            { who: "Right now", text: "Move somewhere safe and call the local police on 112 if you are in danger." },
+          ],
+        };
   if (place.verified && offender === "viber")
     return {
       title: "The place handles it, and can ban",

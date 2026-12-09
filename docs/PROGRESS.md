@@ -1108,3 +1108,8 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Person cards and profiles show only Connect (no idea line). After a request: "You can talk once X says yes. We'll suggest a first message in the chat."
 - The 1:1 chat shows "Not sure what to say? Start with one:" with up to 3 idea chips (`chatIdeas` in `lib/demo/journey.ts`: the best small step for you two first, like splitting the cab, then a café table, a sunset, one tip). Tapping one fills the message box; nothing sends by itself. The ideas go away once you've sent a message.
 - Tests: unit 130 passed; typecheck and lint clean; e2e discover (now taps an idea), demo, club, home-v2 and sweep: all passed apart from the known `club.spec` "home is one page".
+
+## 2026-12-09, 5:05 PM IST: Raise a flag gets "I don't know" and a profile search
+- Who is causing trouble: a third choice, **I don't know**. At a verified place, staff find out who it is (a Viber can then be banned on confirmation; anyone else becomes a ticket on the place's record). Elsewhere, Vibers Club keeps the flag on record and you can add the person later (`whatHappens` in `lib/demo/trust.ts`, offender `"unknown"`).
+- Which Viber: a search box ("Search by name") replaces the long dropdown. Matches show with photo and role; picking one shows them with a Change button.
+- Tests: unit 131 passed (new case in trust.test.ts); typecheck and lint clean; e2e home-v2 (new flag test), sweep and discover all passed.

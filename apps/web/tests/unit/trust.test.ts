@@ -106,3 +106,10 @@ describe("demo profiles", () => {
     expect(propertyAt("Café 1947")?.verified).toBe(false);
   });
 });
+
+describe("when you don't know who it is", () => {
+  it("a verified place finds out; elsewhere it is kept on record", () => {
+    expect(whatHappens({ verified: true }, "unknown").tone).toBe("safe");
+    expect(whatHappens({ verified: false }, "unknown").title).toBe("We keep it on record for now");
+  });
+});
