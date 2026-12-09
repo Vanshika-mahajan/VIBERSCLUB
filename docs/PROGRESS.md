@@ -1224,3 +1224,27 @@ ARPIT: "this character is called vibey, i also want vibey across my website". Vi
 - Several poses are mirrored, and Vibers Connect's animated loop is no longer used.
 - ARPIT: "keep the vibers club font as before". All /preview headings are back in Syne and text in Inter, and the Inter heading override is removed.
 - Tests: sweep and home-v2 e2e, 62 passed.
+
+## 2026-12-09, 11:20 PM to 11:45 PM IST: our own Vibey, folding parts, personality (all on /preview)
+
+- **Our own Vibey** (`features/polish/VibeyArt.tsx`): an original character drawn in code. He wears a sage bucket hat with an amber band, an espresso puffer, an amber scarf and a "V" club pin. Arms, head and eyes are separate parts, so he moves into a pose per chapter:
+  - glide: arms up on the canopy lines, legs swinging
+  - host: strumming a guitar
+  - wave: waving and tilting his head
+  - week: tapping through the week on a phone
+  - trail: holding a map up and looking around
+  - gig: dancing and bouncing
+  - seek: peering through a magnifier
+  - camp: asleep in a sleeping bag and breathing slowly
+  - He blinks in every pose. The Vibers Connect pictures are removed from `public/vibey/`.
+- **Folding parts like Explore** (`components/FoldParts.tsx`, preview only): Quick plans, Vibers like you, Events and Stay safe start folded. Open one, and the other titles stay beside it and ride along while scrolling.
+- **Your vibe boxes:** patterned grounds. Vibe has warm paper with stray hashtags, Connections has linked circles, and Your trip has a valley contour map.
+- **/preview/profile:** a sage cover band with contour lines, numbers as ticket stubs, the vibe line as a taped note and interests as luggage tags. The trust certificate is now a **trust passport**, with a leather cover and gold crest, a guilloche data page, a photo box and passport fields. Ink stamps cover Phone, Government ID and Manali plans, a machine-readable line sits at the foot, and a red BANNED stamp crosses the page if banned.
+- **/preview/profile/settings:**
+  - basics as a boarding pass
+  - the vibe line on notebook paper
+  - interests as a sticker sheet
+  - Looking for as luggage tags
+  - privacy as a safety kit with a shield
+  - sounds as a cassette deck
+- Tests: unit tests 131 passed. Sweep, home-v2 and club e2e gave 93 passed and 2 failed. Both failures are the known "home is one page" test. The sweep now covers /preview/profile and its settings.

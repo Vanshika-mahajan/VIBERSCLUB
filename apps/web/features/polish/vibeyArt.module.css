@@ -1,0 +1,195 @@
+/* our own Vibey's parts and moves; every move stops under reduced motion */
+.vibey {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.arm,
+.head,
+.eyes,
+.body,
+.prop,
+.legs {
+  transform-box: view-box;
+}
+.arm {
+  transform-origin: 0 0;
+}
+.head {
+  transform-origin: 100px 118px;
+}
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+/* wave: the right arm waves hello, the head tilts */
+.wave .r {
+  animation: waveR 1s ease-in-out infinite;
+}
+@keyframes waveR {
+  0%, 100% { transform: rotate(-150deg); }
+  50% { transform: rotate(-115deg); }
+}
+.wave .head {
+  animation: tilt 2s ease-in-out infinite;
+}
+@keyframes tilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* glide: arms up on the lines, legs swing */
+.glide .legs {
+  transform-origin: 100px 168px;
+  animation: swing 2.2s ease-in-out infinite;
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.glide .l {
+  animation: holdL 2.2s ease-in-out infinite;
+}
+.glide .r {
+  animation: holdR 2.2s ease-in-out infinite;
+}
+@keyframes holdL {
+  0%, 100% { transform: rotate(160deg); }
+  50% { transform: rotate(152deg); }
+}
+@keyframes holdR {
+  0%, 100% { transform: rotate(-152deg); }
+  50% { transform: rotate(-160deg); }
+}
+
+/* host: strums the guitar, head nods to the beat */
+.host .r {
+  animation: strum 0.5s ease-in-out infinite alternate;
+}
+@keyframes strum {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(-42deg); }
+}
+.host .head {
+  animation: nod 1s ease-in-out infinite;
+}
+@keyframes nod {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(5deg) translateY(1px); }
+}
+
+/* week: thumbs tap the phone, a little look up now and then */
+.week .l {
+  animation: tapL 0.4s ease-in-out infinite alternate;
+}
+.week .r {
+  animation: tapR 0.4s 0.2s ease-in-out infinite alternate;
+}
+@keyframes tapL {
+  from { transform: rotate(-38deg); }
+  to { transform: rotate(-32deg); }
+}
+@keyframes tapR {
+  from { transform: rotate(38deg); }
+  to { transform: rotate(32deg); }
+}
+.week .head {
+  animation: lookUp 4s ease-in-out infinite;
+}
+@keyframes lookUp {
+  0%, 70%, 100% { transform: rotate(0) translateY(2px); }
+  80%, 90% { transform: rotate(-6deg) translateY(-2px); }
+}
+
+/* trail: holds the map up, turns it, looks left and right */
+.trail .prop,
+.trail .l,
+.trail .r {
+  animation: mapTurn 3.2s ease-in-out infinite;
+}
+.trail .prop {
+  transform-origin: 100px 162px;
+}
+@keyframes mapTurn {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+.trail .head {
+  animation: scan 3.2s ease-in-out infinite;
+}
+@keyframes scan {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+/* gig: arms up, alternating, the whole Vibey bounces */
+.gig {
+  animation: bounce 0.6s ease-in-out infinite alternate;
+}
+@keyframes bounce {
+  from { translate: 0 0; }
+  to { translate: 0 -6px; }
+}
+.gig .l {
+  animation: danceL 0.6s ease-in-out infinite alternate;
+}
+.gig .r {
+  animation: danceR 0.6s ease-in-out infinite alternate;
+}
+@keyframes danceL {
+  from { transform: rotate(150deg); }
+  to { transform: rotate(118deg); }
+}
+@keyframes danceR {
+  from { transform: rotate(-118deg); }
+  to { transform: rotate(-150deg); }
+}
+
+/* seek: the magnifier hovers, the head leans in */
+.seek .r,
+.seek .prop {
+  animation: peer 2.4s ease-in-out infinite;
+}
+@keyframes peer {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 4px -4px; }
+}
+.seek .head {
+  animation: leanIn 2.4s ease-in-out infinite;
+}
+@keyframes leanIn {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(8deg); }
+}
+
+/* camp: tucked in a sleeping bag, breathing slowly */
+.camp .bag,
+.camp .body {
+  transform-origin: 100px 208px;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.03, 0.98); }
+}
+.camp .head {
+  animation: doze 3.2s ease-in-out infinite;
+}
+@keyframes doze {
+  0%, 100% { transform: rotate(-8deg) translateY(10px); }
+  50% { transform: rotate(-11deg) translateY(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibey,
+  .vibey * {
+    animation: none !important;
+  }
+}

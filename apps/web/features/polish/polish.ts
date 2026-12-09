@@ -88,6 +88,6 @@ export const chapterVoice: Record<string, Voice> = {
     soft: "stay looked after.",
     sub: "Verified places answer for their guests. Flags keep the club kind.",
     vibey: "camp",
-    says: "Lantern on, tent zipped, vibe safe.",
+    says: "Lantern on, sleeping bag zipped, vibe safe.",
   },
 };

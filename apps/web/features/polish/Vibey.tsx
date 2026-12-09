@@ -1,31 +1,30 @@
 "use client";
 
 import s from "./vibey.module.css";
+import { VibeyArt } from "./VibeyArt";
 
 /**
- * Vibey on Vibers Club (ARPIT, 2026-12-09: "I also want Vibey across my website", then "it shouldn't
- * fully copy Vibers Connect's Vibey, change Vibey's animation and task a bit"). The character art is
- * Vibers Connect's own (vibersconnect.com/media/vibers/vibey/); the club gives Vibey its own jobs and
- * moves, drawn in code around him: paragliding over the valley, hosting a plan, waving at new Vibers,
+ * Vibey on Vibers Club (ARPIT, 2026-12-09: "I also want Vibey across my website", then "make your own
+ * Vibey and animate it to different poses"). Our own character, drawn in code (VibeyArt), with a job and
+ * a pose per chapter and the scenery drawn around him: paragliding over the valley, hosting a plan, waving at new Vibers,
  * flipping through the week, drawing a trail, dancing at a gig, spotting a hidden gem, camping safe.
  */
 export type VibeyScene = "glide" | "host" | "wave" | "week" | "trail" | "gig" | "seek" | "camp";
 
-const ART: Record<VibeyScene, { src: string; alt: string; flip?: boolean }> = {
-  glide: { src: "loop-still", alt: "Vibey paragliding over the valley under a striped canopy" },
-  host: { src: "campfire", alt: "Vibey hosting a campfire plan while Vibers join", flip: true },
-  wave: { src: "loop-still", alt: "Vibey hopping and saying hi to new Vibers", flip: true },
-  week: { src: "laptop", alt: "Vibey flipping through the week's days on a laptop" },
-  trail: { src: "map", alt: "Vibey drawing a trail on his map to a pin", flip: true },
-  gig: { src: "loop-still", alt: "Vibey dancing at a gig with music notes around him" },
-  seek: { src: "gem", alt: "Vibey spotting a sparkling hidden gem through a magnifying glass" },
-  camp: { src: "tent", alt: "Vibey tucked in a tent under the stars, lantern glowing", flip: true },
+const ALT: Record<VibeyScene, string> = {
+  glide: "Vibey paragliding over the valley under a striped canopy",
+  host: "Vibey strumming a guitar at a bonfire plan while Vibers join",
+  wave: "Vibey waving hello to new Vibers",
+  week: "Vibey tapping through the week on a phone",
+  trail: "Vibey reading a trail map as the route draws itself",
+  gig: "Vibey dancing at a gig with music notes around him",
+  seek: "Vibey peering through a magnifying glass at a glinting hidden gem",
+  camp: "Vibey asleep in a sleeping bag under the stars, lantern glowing",
 };
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function Vibey({ scene, says, size = 170, className }: { scene: VibeyScene; says?: string; size?: number; className?: string }) {
-  const art = ART[scene];
+export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScene; says?: string; size?: number; className?: string }) {
   return (
     <figure className={`${s.vibey} ${className ?? ""}`} style={{ width: size }}>
       <div className={`${s.stage} ${s[scene]}`}>
@@ -46,8 +45,9 @@ export function Vibey({ scene, says, size = 170, className }: { scene: VibeyScen
             <span className={`${s.star} ${s.s3}`} aria-hidden="true" />
           </>
         )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/vibey/${art.src}.webp`} alt={art.alt} className={`${s.art} ${art.flip ? s.flip : ""}`} loading="lazy" draggable={false} />
+        <div className={s.art} role="img" aria-label={ALT[scene]}>
+          <VibeyArt pose={scene} />
+        </div>
         {scene === "host" && (
           <>
             <span className={`${s.join} ${s.j1}`} aria-hidden="true">+1 Riya</span>
