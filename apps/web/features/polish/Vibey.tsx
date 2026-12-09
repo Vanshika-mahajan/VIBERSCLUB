@@ -66,3 +66,15 @@ export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScen
     </figure>
   );
 }
+
+/** Vibey small, with no extras or line: the one who lives on Home's row of tabs */
+export function VibeyMini({ scene }: { scene: VibeyScene }) {
+  return (
+    <span className={`${s.mini} ${s[scene]}`}>
+      <span className={s.art}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={scene === "glide" ? "/vibey/loop.webp" : `/vibey/pose-${ART[scene].src}.webp`} alt="" draggable={false} />
+      </span>
+    </span>
+  );
+}

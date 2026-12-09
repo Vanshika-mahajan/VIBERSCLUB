@@ -1276,3 +1276,4 @@ Tests: sweep and home-v2 e2e passed (66).
 - Tests: typecheck clean, lint 0 errors, and the sweep plus home-v2 e2e passed 66 of 66.
 - Next: ARPIT reviews /preview and says which parts go live.
 - 2026-12-10: at ARPIT's request, Your vibe now shows Vibers Connect's own animated Vibey (`loop.webp`, sipping on a rock) instead of the coffee pose; his line is "Chai on a rock, waiting for your people." The /preview sweep passed.
+- 2026-12-10: ARPIT asked that Vibey be part of the tabs, not the chapter headings. On /preview he now stands in the open tab on the row of tabs (the open tab widens for him), hops to the next tab with that chapter's pose, and says his line in a bubble under the row for about 5 seconds. The chapter heads no longer carry him. The footer Vibey stays. Tests: unit tests pass, and the sweep plus home-v2 e2e passed 66 of 66.

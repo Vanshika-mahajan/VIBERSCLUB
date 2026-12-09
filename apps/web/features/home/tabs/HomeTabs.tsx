@@ -9,6 +9,7 @@ import t from "./tabs.module.css";
 import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
 import { SectionHead } from "@/features/polish/SectionHead";
+import { VibeyMini } from "@/features/polish/Vibey";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,6 +138,28 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
     row.scrollTo({ left, behavior: reduced() ? "auto" : "smooth" });
   }, [active]);
 
+  // /preview: Vibey lives on the row of tabs, standing in the open tab; he hops along when it changes
+  // and says his line for that chapter just under the row (ARPIT, 2026-12-10)
+  const polishOn = usePolish();
+  const [perch, setPerch] = useState<{ x: number; h: number; w: number } | null>(null);
+  useEffect(() => {
+    if (!polishOn) return;
+    const row = bar.current;
+    const place = () => {
+      const tab = row?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+      if (tab && row) setPerch({ x: tab.offsetLeft + 6, h: row.offsetHeight, w: row.clientWidth });
+    };
+    // the open tab widens to make room for him, so measure once that has settled
+    const id = setTimeout(place, 360);
+    place();
+    addEventListener("resize", place);
+    return () => {
+      clearTimeout(id);
+      removeEventListener("resize", place);
+    };
+  }, [active, polishOn]);
+  const [rowScroll, setRowScroll] = useState(0);
+
   // arrow keys move along the row, as in any set of tabs
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = homeTabs.findIndex((x) => x.id === active);
@@ -158,7 +181,22 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
 
   return (
     <div ref={area} className={`vc-bleed ${t.area}`} data-tabs-area="" data-locked={locked ? "" : undefined}>
-      <div ref={bar} className={t.bar} role="tablist" aria-label="Chapters of Home" onKeyDown={onKey}>
+      <div
+        ref={bar}
+        className={t.bar}
+        role="tablist"
+        aria-label="Chapters of Home"
+        onKeyDown={onKey}
+        onScroll={polishOn ? (e) => setRowScroll(e.currentTarget.scrollLeft) : undefined}
+        data-vibey={polishOn ? "" : undefined}
+      >
+        {polishOn && perch && (
+          <span className={t.perch} style={{ translate: `${perch.x}px 0` }} aria-hidden="true">
+            <span key={active} className={t.hop}>
+              <VibeyMini scene={chapterVoice[active].vibey} />
+            </span>
+          </span>
+        )}
         {homeTabs.map((x) => (
           <button
             key={x.id}
@@ -179,6 +217,22 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
           </button>
         ))}
       </div>
+
+      {polishOn && perch && (
+        <p
+          key={active}
+          className={t.vibeySays}
+          style={(() => {
+            // keep the line on screen: past the middle it hangs to his left, its tail still under him
+            const at = perch.x - rowScroll;
+            const left = Math.max(8, Math.min(at, perch.w - 8 - Math.min(320, perch.w - 24)));
+            return { top: perch.h, left, ["--tail" as string]: `${Math.max(12, at - left + 16)}px` };
+          })()}
+          aria-live="polite"
+        >
+          <b>Vibey</b> {chapterVoice[active].says}
+        </p>
+      )}
 
       <div ref={scroller} className={t.scroller}>
         <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
@@ -283,7 +337,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   return (
     <>
       {opener}
-      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} vibey={voice.vibey} says={voice.says} as="h3" />
+      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
     </>
   );
 }
