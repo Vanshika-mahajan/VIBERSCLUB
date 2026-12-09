@@ -1,190 +1,303 @@
-/* our own Vibey's parts and moves; every move stops under reduced motion */
+/* Vibey's parts and moves. Every pose moves the whole character: he breathes, blinks, bobs his head, his
+   pom-pom and scarf tail swing, and each pose adds its own action. All of it stops under reduced motion. */
 .vibey {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
-.arm,
-.head,
-.eyes,
-.body,
-.prop,
-.legs {
+.vibey g,
+.vibey ellipse {
   transform-box: view-box;
 }
-.arm {
+.arm,
+.leg {
   transform-origin: 0 0;
 }
 .head {
-  transform-origin: 100px 118px;
+  transform-origin: 100px 136px;
+  animation: headBob 3s ease-in-out infinite;
+}
+.body {
+  transform-origin: 100px 190px;
+  animation: breathe 3s ease-in-out infinite;
 }
 .eyes {
-  transform-box: fill-box;
+  transform-box: fill-box !important;
   transform-origin: center;
-  animation: blink 4.6s infinite;
+  animation: blink 4.4s infinite;
+}
+.pom {
+  transform-origin: 124px 38px;
+  animation: pom 1.6s ease-in-out infinite;
+}
+.tail {
+  transform-origin: 115px 134px;
+  animation: tail 2.2s ease-in-out infinite;
+}
+.whole {
+  transform-origin: 100px 210px;
+}
+@keyframes headBob {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(1.5px); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.03); }
 }
 @keyframes blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes pom {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
 }
 
-/* wave: the right arm waves hello, the head tilts */
+/* wave: the right arm waves, the body sways, the head tilts into it, a little hop */
 .wave .r {
-  animation: waveR 1s ease-in-out infinite;
+  animation: waveR 0.9s ease-in-out infinite;
 }
 @keyframes waveR {
-  0%, 100% { transform: rotate(-150deg); }
-  50% { transform: rotate(-115deg); }
+  0%, 100% { transform: rotate(-155deg); }
+  50% { transform: rotate(-112deg); }
+}
+.wave .l {
+  animation: swayArm 1.8s ease-in-out infinite;
+}
+@keyframes swayArm {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(28deg); }
+}
+.wave .whole {
+  animation: sway 1.8s ease-in-out infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg) translateY(-3px); }
 }
 .wave .head {
-  animation: tilt 2s ease-in-out infinite;
+  animation: tiltIn 1.8s ease-in-out infinite;
 }
-@keyframes tilt {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
-}
-
-/* glide: arms up on the lines, legs swing */
-.glide .legs {
-  transform-origin: 100px 168px;
-  animation: swing 2.2s ease-in-out infinite;
-}
-@keyframes swing {
+@keyframes tiltIn {
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(6deg); }
 }
+
+/* glide: arms up on the lines, legs kick and swing, looking around at the view */
 .glide .l {
-  animation: holdL 2.2s ease-in-out infinite;
+  animation: holdL 2.4s ease-in-out infinite;
 }
 .glide .r {
-  animation: holdR 2.2s ease-in-out infinite;
+  animation: holdR 2.4s ease-in-out infinite;
 }
 @keyframes holdL {
-  0%, 100% { transform: rotate(160deg); }
-  50% { transform: rotate(152deg); }
+  0%, 100% { transform: rotate(165deg); }
+  50% { transform: rotate(156deg); }
 }
 @keyframes holdR {
-  0%, 100% { transform: rotate(-152deg); }
-  50% { transform: rotate(-160deg); }
+  0%, 100% { transform: rotate(-156deg); }
+  50% { transform: rotate(-165deg); }
+}
+.glide .ll {
+  animation: kickL 1.2s ease-in-out infinite;
+}
+.glide .lr {
+  animation: kickR 1.2s ease-in-out infinite;
+}
+@keyframes kickL {
+  0%, 100% { transform: rotate(14deg); }
+  50% { transform: rotate(-10deg); }
+}
+@keyframes kickR {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(14deg); }
+}
+.glide .head {
+  animation: lookAround 4s ease-in-out infinite;
+}
+@keyframes lookAround {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
 }
 
-/* host: strums the guitar, head nods to the beat */
+/* host: strums, nods to the beat, taps a foot */
 .host .r {
-  animation: strum 0.5s ease-in-out infinite alternate;
+  animation: strum 0.45s ease-in-out infinite alternate;
 }
 @keyframes strum {
-  from { transform: rotate(-18deg); }
-  to { transform: rotate(-42deg); }
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(-44deg); }
 }
 .host .head {
-  animation: nod 1s ease-in-out infinite;
+  animation: nod 0.9s ease-in-out infinite;
 }
 @keyframes nod {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(5deg) translateY(2px); }
+}
+.host .lr {
+  animation: tap 0.9s ease-in-out infinite;
+}
+@keyframes tap {
   0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(5deg) translateY(1px); }
+  50% { transform: rotate(-12deg) translateY(-2px); }
 }
 
-/* week: thumbs tap the phone, a little look up now and then */
+/* week: thumbs tap the phone, looks up now and then with a little surprise hop */
 .week .l {
-  animation: tapL 0.4s ease-in-out infinite alternate;
+  animation: tapL 0.35s ease-in-out infinite alternate;
 }
 .week .r {
-  animation: tapR 0.4s 0.2s ease-in-out infinite alternate;
+  animation: tapR 0.35s 0.17s ease-in-out infinite alternate;
 }
 @keyframes tapL {
-  from { transform: rotate(-38deg); }
-  to { transform: rotate(-32deg); }
+  from { transform: rotate(-40deg); }
+  to { transform: rotate(-33deg); }
 }
 @keyframes tapR {
-  from { transform: rotate(38deg); }
-  to { transform: rotate(32deg); }
+  from { transform: rotate(40deg); }
+  to { transform: rotate(33deg); }
 }
 .week .head {
   animation: lookUp 4s ease-in-out infinite;
 }
 @keyframes lookUp {
-  0%, 70%, 100% { transform: rotate(0) translateY(2px); }
-  80%, 90% { transform: rotate(-6deg) translateY(-2px); }
+  0%, 68%, 100% { transform: rotate(0) translateY(3px); }
+  76%, 90% { transform: rotate(-7deg) translateY(-3px); }
+}
+.week .whole {
+  animation: hopUp 4s ease-in-out infinite;
+}
+@keyframes hopUp {
+  0%, 72%, 100% { transform: translateY(0); }
+  78% { transform: translateY(-8px); }
+  84% { transform: translateY(0); }
 }
 
-/* trail: holds the map up, turns it, looks left and right */
+/* trail: walks along with the map, legs stepping, body bobbing, map turning, looking left and right */
+.trail .ll {
+  animation: stepL 0.8s ease-in-out infinite;
+}
+.trail .lr {
+  animation: stepR 0.8s ease-in-out infinite;
+}
+@keyframes stepL {
+  0%, 100% { transform: rotate(16deg) translateY(-2px); }
+  50% { transform: rotate(-12deg); }
+}
+@keyframes stepR {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(16deg) translateY(-2px); }
+}
+.trail .whole {
+  animation: walkBob 0.4s ease-in-out infinite alternate;
+}
+@keyframes walkBob {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-4px) rotate(1.5deg); }
+}
 .trail .prop,
 .trail .l,
 .trail .r {
-  animation: mapTurn 3.2s ease-in-out infinite;
+  animation: mapUp 1.6s ease-in-out infinite;
 }
-.trail .prop {
-  transform-origin: 100px 162px;
-}
-@keyframes mapTurn {
+@keyframes mapUp {
   0%, 100% { translate: 0 0; }
-  50% { translate: 0 -5px; }
+  50% { translate: 0 -3px; }
 }
 .trail .head {
   animation: scan 3.2s ease-in-out infinite;
 }
 @keyframes scan {
-  0%, 100% { transform: rotate(-7deg); }
-  50% { transform: rotate(7deg); }
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
 }
 
-/* gig: arms up, alternating, the whole Vibey bounces */
-.gig {
-  animation: bounce 0.6s ease-in-out infinite alternate;
+/* gig: dances, arms pumping, bouncing, head bopping */
+.gig .whole {
+  animation: bounce 0.5s ease-in-out infinite alternate;
 }
 @keyframes bounce {
-  from { translate: 0 0; }
-  to { translate: 0 -6px; }
+  from { transform: translateY(0) scale(1.02, 0.98); }
+  to { transform: translateY(-9px) scale(0.98, 1.02); }
 }
 .gig .l {
-  animation: danceL 0.6s ease-in-out infinite alternate;
+  animation: danceL 0.5s ease-in-out infinite alternate;
 }
 .gig .r {
-  animation: danceR 0.6s ease-in-out infinite alternate;
+  animation: danceR 0.5s ease-in-out infinite alternate;
 }
 @keyframes danceL {
   from { transform: rotate(150deg); }
-  to { transform: rotate(118deg); }
+  to { transform: rotate(112deg); }
 }
 @keyframes danceR {
-  from { transform: rotate(-118deg); }
+  from { transform: rotate(-112deg); }
   to { transform: rotate(-150deg); }
 }
+.gig .head {
+  animation: bop 1s ease-in-out infinite;
+}
+@keyframes bop {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+.gig .ll {
+  animation: kickL 1s ease-in-out infinite;
+}
+.gig .lr {
+  animation: kickR 1s ease-in-out infinite;
+}
 
-/* seek: the magnifier hovers, the head leans in */
+/* seek: sweeps the magnifier, leans in, rocks on his feet */
 .seek .r,
 .seek .prop {
   animation: peer 2.4s ease-in-out infinite;
 }
 @keyframes peer {
   0%, 100% { translate: 0 0; }
-  50% { translate: 4px -4px; }
+  50% { translate: 5px -5px; }
 }
 .seek .head {
   animation: leanIn 2.4s ease-in-out infinite;
 }
 @keyframes leanIn {
   0%, 100% { transform: rotate(0); }
-  50% { transform: rotate(8deg); }
+  50% { transform: rotate(9deg); }
+}
+.seek .whole {
+  animation: rock 2.4s ease-in-out infinite;
+}
+@keyframes rock {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(3deg); }
 }
 
-/* camp: tucked in a sleeping bag, breathing slowly */
+/* camp: asleep in the bag, breathing slowly, head drooping */
 .camp .bag,
 .camp .body {
-  transform-origin: 100px 208px;
-  animation: breathe 3.2s ease-in-out infinite;
+  transform-origin: 100px 210px;
+  animation: breatheDeep 3.4s ease-in-out infinite;
 }
-@keyframes breathe {
+@keyframes breatheDeep {
   0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.03, 0.98); }
+  50% { transform: scale(1.03, 0.97); }
 }
 .camp .head {
-  animation: doze 3.2s ease-in-out infinite;
+  animation: doze 3.4s ease-in-out infinite;
 }
 @keyframes doze {
-  0%, 100% { transform: rotate(-8deg) translateY(10px); }
-  50% { transform: rotate(-11deg) translateY(12px); }
+  0%, 100% { transform: rotate(-9deg) translateY(10px); }
+  50% { transform: rotate(-13deg) translateY(12px); }
+}
+.camp .scarf {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1248,3 +1248,23 @@ ARPIT: "this character is called vibey, i also want vibey across my website". Vi
   - privacy as a safety kit with a shield
   - sounds as a cassette deck
 - Tests: unit tests 131 passed. Sweep, home-v2 and club e2e gave 93 passed and 2 failed. Both failures are the known "home is one page" test. The sweep now covers /preview/profile and its settings.
+
+## 2026-12-10, 12:15 AM IST: the same Vibey, fully animated (on /preview)
+
+ARPIT asked for "the same Vibey, just different poses, fully animated movement as a character". `VibeyArt.tsx` is redrawn to match Vibers Connect's Vibey:
+- a cream knit beanie with a pom-pom and goggles
+- tan headphones
+- a chunky cream sweater, a brown knit scarf, and a backpack with a bedroll
+- kawaii eyes and cheeks
+
+Every part moves separately. In every pose he breathes, blinks, bobs his head, and his pom-pom and scarf tail swing. Each pose adds its own action:
+- glide: legs kick, looking around
+- host: strums, nods, taps a foot
+- wave: waves, sways and hops
+- week: thumbs tap, looks up with a hop
+- trail: a walk cycle with the map
+- gig: dances and bounces
+- seek: sweeps the magnifier and rocks on his feet
+- camp: sleeps and breathes deeply
+
+Tests: sweep and home-v2 e2e passed (66).
