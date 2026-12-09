@@ -69,6 +69,8 @@ test("plans near you shows the hexagons around you", async ({ page }) => {
   await expect(page.getByRole("img", { name: /Map of 19 hexagons around you/ })).toBeVisible();
   await page.getByRole("button", { name: /3 rings/ }).click();
   await expect(page.getByRole("img", { name: /Map of 37 hexagons around you/ })).toBeVisible();
+  await page.getByRole("button", { name: "Anywhere" }).click();
+  await expect(page.getByText("Every new plan, wherever it is, shows up under the bell.")).toBeVisible();
   await page.getByRole("switch", { name: /Tell me about new plans nearby/ }).uncheck({ force: true });
   await expect(page.getByText("Alerts are off.")).toBeVisible();
 });

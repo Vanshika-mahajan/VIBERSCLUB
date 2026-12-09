@@ -75,7 +75,7 @@ test("community: a Viber's overview opens in place, then their full profile", as
   await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await first.click();
   // sent: either waiting for them, or (when they accept straight away) a Message link
-  await expect(page.getByText("Sent.").or(page.getByRole("link", { name: /^Message / }))).toBeVisible();
+  await expect(page.getByText("Requested.").or(page.getByRole("link", { name: /^Message / }))).toBeVisible();
 });
 
 test("Discover sits on the butter page like the rest of the club", async ({ page }) => {

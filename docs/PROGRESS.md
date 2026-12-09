@@ -1096,3 +1096,9 @@ ARPIT: events only at Vibers Connect verified properties (Manali for now); quick
 - Events tab (Home chapter and /events): a dark Vibers Connect band explains the rule, with "Explore properties" and "List your property", both opening https://www.vibersconnect.com in a new tab.
 - Quick plans: Where has "In Manali" or "Somewhere else" (town or city plus a spot). Plans outside Manali show the town and are left out of Plans near you.
 - Tests: unit 129 passed; typecheck clean; e2e home-v2, home, discover, demo, club and sweep: all passed apart from the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page". New e2e: Vibers Connect link and a plan in Kasol.
+
+## 2026-12-09, 3:30 PM IST: Anywhere in How far, Quick plans clip trimmed, Connect with a first chat idea
+- Plans near you: "How far" gains **Anywhere**. It lists every open plan: Manali ones by distance, then plans in other towns ("in Kasol"). The map grows to show the valley's plans (up to 8 rings), and alerts cover every new plan. `nearby.rings` is now `1 | 2 | 3 | "any"`.
+- Quick plans background clip (`public/home/sections/plans.mp4`): the last 1.9 s were a black end card with a brand logo. Trimmed to 5.97 s, so it loops on the meadow only.
+- Vibers like you and profiles: the button is just **Connect**. Above it, a "First chat idea" suggests what to talk about first (split the cab, one local tip and so on). Nothing is sent with the request. Once requested, the card says "When X says yes, you could start with: …".
+- Tests: unit 130 passed; typecheck clean; e2e home-v2, discover, demo, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".

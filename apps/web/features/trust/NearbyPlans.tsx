@@ -26,7 +26,10 @@ export function NearbyPlans() {
   const [locating, setLocating] = useState(false);
 
   // project the hexagons around mine onto the little map
-  const hexes = hexMap(center, nearby.rings);
+  const anywhere = nearby.rings === "any";
+  // anywhere: draw enough rings to reach the valley's plans (at most 8)
+  const drawn: number = nearby.rings === "any" ? Math.min(8, Math.max(3, ...near.filter((n) => Number.isFinite(n.rings)).map((n) => n.rings))) : nearby.rings;
+  const hexes = hexMap(center, drawn);
   const pts = hexes.flatMap((h) => h.outline);
   const lat0 = Math.min(...pts.map((p) => p[0]));
   const lat1 = Math.max(...pts.map((p) => p[0]));
@@ -82,7 +85,7 @@ export function NearbyPlans() {
                 strokeWidth={planCells.has(h.cell) ? 2 : 1}
               />
             ))}
-            {near.map((n) => {
+            {near.filter((n) => n.rings <= drawn).map((n) => {
               const [x, y] = xy(spotPoint(n.plan));
               return <circle key={n.plan.id} cx={x} cy={y} r={5} fill="#D5851F" stroke="#2A1B13" strokeWidth={1.5} />;
             })}
@@ -130,24 +133,27 @@ export function NearbyPlans() {
                   {r} {r === 1 ? "ring" : "rings"} · ~{Math.round(r * 0.9)} km
                 </button>
               ))}
+              <button type="button" className="chip" aria-pressed={anywhere} onClick={() => journeyActions.setNearby({ rings: "any" })}>
+                Anywhere
+              </button>
             </div>
           </fieldset>
           <ul className="mt-5 border-b border-line">
             {near.length === 0 ? (
-              <li className="border-t border-line py-3 text-sm text-muted">No plans in these hexagons right now. Try more rings, or post one.</li>
+              <li className="border-t border-line py-3 text-sm text-muted">{anywhere ? "No open plans anywhere right now. Post one." : "No plans in these hexagons right now. Try more rings, Anywhere, or post one."}</li>
             ) : (
-              near.slice(0, 5).map((n) => (
+              near.slice(0, anywhere ? 8 : 5).map((n) => (
                 <li key={n.plan.id} className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line py-2.5">
                   <span className="font-semibold">{n.plan.title}</span>
                   <span className="text-sm text-muted">
-                    {distanceLabel(n.rings)}
+                    {distanceLabel(n.rings, n.plan.place)}
                     {today ? ` · ${whenLabel(n.plan.startsAt, today.getTime())}` : ""}
                   </span>
                 </li>
               ))
             )}
           </ul>
-          <p className="mt-3 text-xs text-muted">{nearby.on ? "New plans in these hexagons show up under the bell." : "Alerts are off. Turn them on to hear about new plans nearby."}</p>
+          <p className="mt-3 text-xs text-muted">{nearby.on ? (anywhere ? "Every new plan, wherever it is, shows up under the bell." : "New plans in these hexagons show up under the bell.") : "Alerts are off. Turn them on to hear about new plans nearby."}</p>
         </div>
       </div>
     </section>

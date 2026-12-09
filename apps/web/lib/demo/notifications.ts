@@ -79,7 +79,7 @@ export function nearbyNotes(near: { plan: Plan; rings: number }[], isIn: (p: Pla
       id: `nearby:${plan.id}`,
       kind: "nearby" as const,
       viberId: plan.hostId,
-      text: `Plan near you: ${plan.title}, ${distanceLabel(rings)}.`,
+      text: `${plan.place ? "New plan" : "Plan near you"}: ${plan.title}, ${distanceLabel(rings, plan.place)}.`,
       href: "/home#plans",
     }));
 }

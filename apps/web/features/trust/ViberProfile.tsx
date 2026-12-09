@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Avatar, Cover, SampleBadge, toast } from "@/components/ui";
 import { overlapDays, rangeLabel, stayOf } from "@/lib/demo/dates";
-import { genderOf, journeyActions, starterFor, useJourney } from "@/lib/demo/journey";
+import { genderOf, starterFor, useJourney } from "@/lib/demo/journey";
 import { firstName, viberById } from "@/lib/demo/people";
 import { allPlans, planStatus, usePlansState, whenLabel } from "@/lib/demo/plans";
 import { extrasOf } from "@/lib/demo/profiles";
@@ -107,7 +107,7 @@ export function ViberProfile({ id }: { id: string }) {
               </Link>
             ) : sent || connection === "requested" ? (
               <p role="status" className="border border-line2 p-3 text-sm text-ink2">
-                <span className="font-semibold text-ink">Sent.</span> {sent ? `“${sent}”` : ""} You can talk once {name} says yes.
+                <span className="font-semibold text-ink">Requested.</span> {sent || starter ? `When ${name} says yes, you could start with: “${sent ?? starter!.message}”` : `You can talk once ${name} says yes.`}
               </p>
             ) : connection === "incoming" ? (
               <button type="button" className="btn" onClick={() => actions.acceptConnection(id)}>
@@ -115,18 +115,12 @@ export function ViberProfile({ id }: { id: string }) {
               </button>
             ) : starter ? (
               <>
-                <button
-                  type="button"
-                  className="btn"
-                  aria-label={`${starter.label} with ${name}`}
-                  onClick={() => {
-                    journeyActions.sendStarter(id, starter.message);
-                    actions.requestConnection(id);
-                  }}
-                >
-                  {starter.label} <span className="arrow" aria-hidden="true">→</span>
+                <button type="button" className="btn" aria-label={`Connect with ${name}`} onClick={() => actions.requestConnection(id)}>
+                  Connect
                 </button>
-                <p className="mt-2 text-sm text-muted">We send: “{starter.message}”</p>
+                <p className="mt-2 text-sm text-muted">
+                  <span className="font-semibold text-ink">First chat idea:</span> {starter.label}. You could say: “{starter.message}”
+                </p>
               </>
             ) : null}
           </div>

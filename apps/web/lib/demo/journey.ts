@@ -1,5 +1,6 @@
 "use client";
 
+import type { Reach } from "@/lib/demo/nearby";
 import { useSyncExternalStore } from "react";
 import type { Viber } from "@/features/discover/types";
 import type { Stay } from "@/lib/demo/dates";
@@ -92,8 +93,8 @@ type Stored = {
   /** first steps I sent, per Viber */
   starters: Record<string, string>;
   flags: RaisedFlag[];
-  /** plans near me: alerts on, how many rings of hexagons, and a hexagon from my phone if I shared one */
-  nearby: { on: boolean; rings: 1 | 2 | 3; cell: string | null };
+  /** plans near me (rings may be "any", anywhere): alerts on, how many rings of hexagons, and a hexagon from my phone if I shared one */
+  nearby: { on: boolean; rings: Reach; cell: string | null };
 };
 const KEY = "vibers.journey.v1";
 const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], nearby: { on: true, rings: 2, cell: null } });

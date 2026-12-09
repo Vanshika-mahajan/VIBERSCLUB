@@ -44,22 +44,34 @@ export const cellOf = ([lat, lng]: LatLng) => latLngToCell(lat, lng, RES);
 export const areaCell = (a: AreaId) => cellOf(areaCenter[a]);
 
 export type NearbyPlan = { plan: Plan; cell: string; rings: number; km: number };
+/** how far to look: a number of rings of hexagons, or anywhere (ARPIT, 2026-12-09) */
+export type Reach = 1 | 2 | 3 | "any";
 
-/** plans whose hexagon is within `rings` of mine, closest first */
-export function plansNear(plans: Plan[], center: string, rings: number): NearbyPlan[] {
-  const disk = new Set(gridDisk(center, rings));
+const ringsBetween = (a: string, b: string) => {
+  try {
+    return gridDistance(a, b);
+  } catch {
+    return Infinity; // too far apart for the grid to count (another region)
+  }
+};
+
+/** plans whose hexagon is within `rings` of mine (or every plan, for anywhere), closest first */
+export function plansNear(plans: Plan[], center: string, rings: Reach): NearbyPlan[] {
+  const disk = rings === "any" ? null : new Set(gridDisk(center, rings));
   return plans
-    .filter((plan) => !plan.place)
+    .filter((plan) => rings === "any" || !plan.place)
     .map((plan) => {
       const cell = cellOf(spotPoint(plan));
-      return { plan, cell, rings: disk.has(cell) ? gridDistance(center, cell) : Infinity };
+      const n = plan.place ? Infinity : !disk || disk.has(cell) ? ringsBetween(center, cell) : NaN;
+      return { plan, cell, rings: n };
     })
-    .filter((x) => Number.isFinite(x.rings))
-    .map((x) => ({ ...x, km: Math.round(x.rings * KM_PER_RING * 10) / 10 }))
+    .filter((x) => !Number.isNaN(x.rings))
+    .map((x) => ({ ...x, km: Number.isFinite(x.rings) ? Math.round(x.rings * KM_PER_RING * 10) / 10 : Infinity }))
     .sort((a, b) => a.rings - b.rings || a.plan.startsAt - b.plan.startsAt);
 }
 
-export const distanceLabel = (rings: number) => (rings === 0 ? "in your hexagon" : `about ${Math.max(1, Math.round(rings * KM_PER_RING))} km away`);
+export const distanceLabel = (rings: number, place?: string) =>
+  place ? `in ${place}` : !Number.isFinite(rings) ? "far away" : rings === 0 ? "in your hexagon" : `about ${Math.max(1, Math.round(rings * KM_PER_RING))} km away`;
 
 /** the hexagons to draw: each with its outline as [lat, lng] points and its ring */
 export function hexMap(center: string, rings: number) {

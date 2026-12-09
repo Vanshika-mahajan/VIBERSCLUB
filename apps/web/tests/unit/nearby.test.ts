@@ -38,3 +38,14 @@ describe("nearby plans on the hexagon grid", () => {
     expect(nearbyNotes(near, () => true, now)).toEqual([]);
   });
 });
+
+describe("anywhere", () => {
+  it("lists every plan, Manali first by distance, then other towns", () => {
+    const away = { ...plans[0], id: "p-kasol", place: "Kasol" };
+    const all = plansNear([...plans, away], areaCell("old_manali"), "any");
+    expect(all).toHaveLength(plans.length + 1);
+    expect(all.at(-1)?.plan.id).toBe("p-kasol");
+    expect(distanceLabel(all.at(-1)!.rings, "Kasol")).toBe("in Kasol");
+    expect(plansNear([away], areaCell("old_manali"), 3)).toEqual([]);
+  });
+});
