@@ -15,7 +15,8 @@ export function AppNav() {
   return (
     <>
       <TopBar />
-      <Contents />
+      {/* the simplified Home demo has its own five steps instead of the contents */}
+      {!pathname.startsWith("/home-v2") && <Contents />}
     </>
   );
 }

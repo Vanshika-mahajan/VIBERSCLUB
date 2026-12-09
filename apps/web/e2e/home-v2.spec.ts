@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+// The simplified Home demo (ARPIT, 2026-12-09): dates, who's here, plans, places, stay safe.
+test("the Viber journey works end to end", async ({ page }) => {
+  await page.goto("/home-v2");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Start small.");
+
+  // 1. dates and who you are
+  await page.getByRole("button", { name: "A woman" }).click();
+  await page.getByRole("button", { name: /See who is here on my dates/ }).click();
+
+  // 2. who's here: send a small first step
+  await expect(page.getByRole("heading", { name: "Who's here", exact: true })).toBeVisible();
+  await expect(page.getByText("Every friendship here starts with something this small.")).toBeVisible();
+  const step = page.locator("ul li").getByRole("button", { name: /with / }).first();
+  await step.click();
+  await expect(page.getByRole("status").filter({ hasText: "Sent." }).first()).toBeVisible();
+
+  // 3. plans: a woman's plan needs her approval
+  await page.getByRole("navigation", { name: "Your journey" }).getByRole("button", { name: /Plans/ }).click();
+  await expect(page.getByText("When a woman hosts")).toBeVisible();
+  await page.getByRole("button", { name: "Ask to join" }).first().click();
+  await expect(page.getByText(/Waiting for .* to approve/).first()).toBeVisible();
+  await expect(page.getByText("You're in").first()).toBeVisible({ timeout: 8000 });
+
+  // 5. stay safe: the gap case says so plainly
+  await page.getByRole("navigation", { name: "Your journey" }).getByRole("button", { name: /Stay safe/ }).click();
+  await page.getByRole("button", { name: "A place that is not verified" }).click();
+  await page.getByRole("button", { name: "Someone not on Vibers Club" }).click();
+  await expect(page.getByText("Vibers Club cannot step in here")).toBeVisible();
+});
+
+test("a demo profile has everything a real one will", async ({ page }) => {
+  await page.goto("/home-v2/vibers/lena-fischer");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Lena Fischer");
+  for (const label of ["Their vibe", "Into", "Her plans", "Plans done", "Stayed at", "What Vibers say"]) {
+    await expect(page.getByRole("heading", { name: label })).toBeVisible();
+  }
+  await expect(page.getByLabel("Trust certificate of Lena Fischer")).toBeVisible();
+  await expect(page.getByText("In Manali")).toBeVisible();
+});

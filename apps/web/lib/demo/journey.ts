@@ -1,0 +1,150 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { Viber } from "@/features/discover/types";
+import type { Stay } from "@/lib/demo/dates";
+import type { Gender, Offender } from "@/lib/demo/trust";
+import type { AreaId } from "@/lib/taxonomy";
+
+/**
+ * Demo state and sample data for the simplified Home (/home-v2): the Viber journey of dates, who is
+ * here, a first small step, plans, places and flags. Kept in this browser under its own key, apart
+ * from the main demo store, so the current Home is not touched. Dates and name stay in the main store
+ * (`me`), because Discover already reads them there.
+ */
+
+/** sample Vibers who are men; everyone else in the sample roster is a woman (the plan rule needs one or the other) */
+const men = new Set(["rohan-chauhan", "arjun-desai", "harish-negi", "kishan-chauhan", "narayan-joshi", "tashi", "kiran", "tenzin", "ari", "remy", "sonam", "vayu", "kabir-anand", "sahil", "nima-sherpa", "vik"]);
+export const genderOf = (id: string): Gender => (men.has(id) ? "man" : "woman");
+
+/** places that stay, eat or gather people; verified ones are under Vibers Connect */
+export type Property = {
+  id: string;
+  name: string;
+  kind: string;
+  area: AreaId;
+  verified: boolean;
+  /** how the place has handled flags, shown on verified places */
+  record?: string;
+};
+
+export const properties: Property[] = [
+  { id: "drifters", name: "Drifters café", kind: "Café", area: "old_manali", verified: true, record: "2 flags this year. Staff reached the Viber in under 10 minutes both times; both settled." },
+  { id: "pine-bunk", name: "Pine Bunk hostel", kind: "Hostel", area: "old_manali", verified: true, record: "1 flag this year, handled the same evening. The person was asked to leave." },
+  { id: "harish-rooftop", name: "Harish's rooftop guesthouse", kind: "Guesthouse", area: "old_manali", verified: true, record: "No flags yet." },
+  { id: "saanvi-orchard", name: "Saanvi's orchard homestay", kind: "Homestay", area: "naggar", verified: true, record: "No flags yet." },
+  { id: "cafe-1947", name: "Café 1947", kind: "Café", area: "old_manali", verified: false },
+  { id: "german-bakery", name: "Vashisht German bakery", kind: "Café", area: "vashisht", verified: false },
+  { id: "riverside-camp", name: "Riverside camp, Kasol road", kind: "Camp", area: "kullu_valley", verified: false },
+];
+
+/** the place a plan's spot belongs to, when it is one of the listed properties */
+export const propertyAt = (spot: string): Property | undefined => {
+  const s = spot.toLowerCase();
+  return properties.find((p) => s.includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(s));
+};
+
+export type Starter = { label: string; message: string };
+
+const short = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/**
+ * A first small step with someone: tiny, practical, easy to say yes to. Arriving on the same day
+ * beats everything (the cab from the bus stand); then what you both like.
+ */
+export function starterFor(v: Viber, stay: Stay, mine: { from: Date; to: Date }, shared: string[]): Starter {
+  if (stay.kind === "visiting" && sameDay(stay.from, mine.from))
+    return { label: "Split the cab from the bus stand", message: `Hi! We both reach Manali on ${short(mine.from)}. Want to split the cab from the bus stand?` };
+  if (stay.kind === "local") return { label: "Ask for one local tip", message: "Hi! I'm in Manali soon. What is one thing a visitor always misses?" };
+  const has = (...ids: string[]) => shared.some((i) => ids.includes(i)) || v.interests.some((i) => ids.includes(i));
+  if (has("cafe_hopping", "coffee_culture", "coworking", "workation")) return { label: "Share a café table", message: "Hi! Want to share a table at a café one morning while we're both here?" };
+  if (has("day_hikes", "multi_day_treks", "forest_walks")) return { label: "Walk to Jogini falls together", message: "Hi! Thinking of the walk to Jogini falls. Want to go together?" };
+  if (has("bonfire_nights", "live_music", "music_jamming", "open_mic")) return { label: "Go to a jam night together", message: "Hi! There's a jam night at Drifters café. Want to go together?" };
+  if (has("sunrise_and_sunset", "photography")) return { label: "Catch one sunset together", message: "Hi! Want to catch the sunset at Hampta viewpoint one evening?" };
+  return { label: "Share a plate of momos", message: "Hi! Momos at the Old Manali bridge one evening? The stall runs out by 9." };
+}
+
+/** people asking to join my plan, in the demo */
+export const sampleAskers = ["lena-fischer", "tenzin", "freya-lindqvist", "arjun-desai"];
+
+export type RaisedFlag = { id: string; placeId: string; offender: Offender; viberId?: string; note: string; at: number };
+
+type Stored = {
+  version: 1;
+  gender: Gender | null;
+  /** plans I asked to join, waiting for the host */
+  asked: string[];
+  /** people I approved, per plan of mine */
+  approved: Record<string, string[]>;
+  /** first steps I sent, per Viber */
+  starters: Record<string, string>;
+  flags: RaisedFlag[];
+};
+const KEY = "vibers.journey.v1";
+const fresh = (): Stored => ({ version: 1, gender: null, asked: [], approved: {}, starters: {}, flags: [] });
+
+let stored: Stored = fresh();
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as Stored;
+      if (p.version === 1) stored = { ...fresh(), ...p };
+    }
+  } catch {
+    /* blocked or corrupt storage: start fresh */
+  }
+}
+function set(fn: (s: Stored) => Stored) {
+  load();
+  stored = fn(stored);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(stored));
+  } catch {
+    /* the demo then lasts until reload */
+  }
+  listeners.forEach((l) => l());
+}
+const server = fresh();
+export function useJourney(): Stored {
+  return useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    () => (load(), stored),
+    () => server,
+  );
+}
+
+export const journeyActions = {
+  setGender(g: Gender) {
+    set((s) => ({ ...s, gender: g }));
+  },
+  ask(planId: string) {
+    set((s) => ({ ...s, asked: s.asked.includes(planId) ? s.asked : [...s.asked, planId] }));
+  },
+  clearAsk(planId: string) {
+    set((s) => ({ ...s, asked: s.asked.filter((x) => x !== planId) }));
+  },
+  approve(planId: string, viberId: string) {
+    set((s) => ({ ...s, approved: { ...s.approved, [planId]: [...new Set([...(s.approved[planId] ?? []), viberId])] } }));
+  },
+  sendStarter(viberId: string, message: string) {
+    set((s) => ({ ...s, starters: { ...s.starters, [viberId]: message } }));
+  },
+  raise(f: Omit<RaisedFlag, "id" | "at">) {
+    const flag = { ...f, id: `f-${Date.now().toString(36)}`, at: Date.now() };
+    set((s) => ({ ...s, flags: [flag, ...s.flags] }));
+    return flag;
+  },
+  reset() {
+    set(() => fresh());
+  },
+};

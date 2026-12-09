@@ -1,0 +1,105 @@
+"use client";
+
+import { useState } from "react";
+import { Sheet } from "@/features/plans/Sheet";
+import { journeyActions, properties, propertyAt, type RaisedFlag } from "@/lib/demo/journey";
+import { vibers } from "@/lib/demo/people";
+import { whatHappens, type Offender } from "@/lib/demo/trust";
+import { VerifiedBadge } from "./bits";
+import { Outcome } from "./StaySafe";
+
+const ELSEWHERE = "elsewhere";
+
+/** Raise a flag: where, who, what happened. Then it says exactly what happens next. */
+export function FlagSheet({ spot, viberId, onClose }: { spot?: string; viberId?: string; onClose: () => void }) {
+  const [placeId, setPlaceId] = useState(() => (spot && propertyAt(spot)?.id) || properties[0].id);
+  const [offender, setOffender] = useState<Offender>("viber");
+  const [who, setWho] = useState(viberId ?? "");
+  const [note, setNote] = useState("");
+  const [tried, setTried] = useState(false);
+  const [done, setDone] = useState<RaisedFlag | null>(null);
+  const place = properties.find((p) => p.id === placeId);
+  const verified = place?.verified ?? false;
+  const noteError = note.trim().length < 10 ? "Say in a few words what happened." : "";
+  const whoError = offender === "viber" && !who ? "Pick the Viber." : "";
+
+  return (
+    <Sheet label="Raise a flag" onClose={onClose}>
+      <h3 className="display text-[1.8rem] leading-none">Raise a flag</h3>
+      {done ? (
+        <div className="mt-4">
+          <p className="mb-4 text-ink2">Your flag is in. Here is what happens now.</p>
+          <Outcome out={whatHappens({ verified }, done.offender)} />
+          <button type="button" className="btn mt-5" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      ) : (
+        <form
+          className="mt-4 grid gap-5"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            setTried(true);
+            if (noteError || whoError) return;
+            setDone(journeyActions.raise({ placeId: placeId === ELSEWHERE ? "" : placeId, offender, viberId: offender === "viber" ? who : undefined, note: note.trim() }));
+          }}
+        >
+          <label className="block">
+            <span className="block text-sm font-semibold">Where are you?</span>
+            <select className="field mt-1" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+              {properties.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} {p.verified ? "(verified)" : "(not verified)"}
+                </option>
+              ))}
+              <option value={ELSEWHERE}>Somewhere else (not verified)</option>
+            </select>
+            <span className="mt-2 block">
+              <VerifiedBadge verified={verified} />
+            </span>
+          </label>
+
+          <fieldset>
+            <legend className="text-sm font-semibold">Who is causing trouble?</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="chip" aria-pressed={offender === "viber"} onClick={() => setOffender("viber")}>
+                A Viber
+              </button>
+              <button type="button" className="chip" aria-pressed={offender === "not-viber"} onClick={() => setOffender("not-viber")}>
+                Someone not on Vibers Club
+              </button>
+            </div>
+            {offender === "viber" && (
+              <label className="mt-3 block">
+                <span className="block text-sm text-muted">Which Viber?</span>
+                <select className="field mt-1" value={who} onChange={(e) => setWho(e.target.value)} aria-invalid={tried && !!whoError}>
+                  <option value="">Pick a name</option>
+                  {vibers.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                {tried && whoError && <span className="mt-1 block text-sm text-accent">{whoError}</span>}
+              </label>
+            )}
+          </fieldset>
+
+          <label className="block">
+            <span className="block text-sm font-semibold">What happened?</span>
+            <textarea className="field mt-1 min-h-24" value={note} onChange={(e) => setNote(e.target.value)} aria-invalid={tried && !!noteError} maxLength={600} />
+            {tried && noteError && <span className="mt-1 block text-sm text-accent">{noteError}</span>}
+          </label>
+
+          <p className="text-sm text-ink2">
+            {verified ? "Staff at this place will come to you." : offender === "viber" ? "This adds a private flag to that Viber." : "Vibers Club cannot step in here. If you are in danger, call 112."}
+          </p>
+          <button type="submit" className="btn">
+            Send flag
+          </button>
+        </form>
+      )}
+    </Sheet>
+  );
+}
