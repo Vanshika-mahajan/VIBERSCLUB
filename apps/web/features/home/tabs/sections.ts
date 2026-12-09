@@ -10,7 +10,7 @@ export const homeTabs = [
   { id: "this-week", label: "This week", n: "IV", video: "/home/sections/events.mp4", poster: "/home/sections/events.webp" },
   { id: "day-plans", label: "Day plans", n: "V", video: "/home/sections/day-plans.mp4", poster: "/home/sections/day-plans.webp" },
   { id: "events", label: "Events", n: "VI", video: "/home/sections/events-dolomites.mp4", poster: "/home/sections/events-dolomites.webp" },
-  { id: "explore", label: "Explore", n: "VII", video: "/home/sections/explore.mp4", poster: "/home/sections/explore.webp" },
+  { id: "explore", label: "Explore", n: "VII", video: "/home/sections/explore-ridge.mp4", poster: "/home/sections/explore-ridge.webp" },
   { id: "safe", label: "Stay safe", n: "VIII", poster: "/home/sections/this-week.webp" },
 ] as const;
 
