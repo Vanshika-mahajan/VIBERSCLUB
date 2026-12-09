@@ -1056,3 +1056,15 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
 - Tests: unit 124/124 (new `trust.test.ts`, 15). Typecheck clean, lint clean (the 4 old warnings). e2e full run: 120 passed, 11 failed, 41 skipped. The new `home-v2.spec` and the sweep of /home-v2 and a profile pass on phone and desktop. The failures are not in files this round touched: `home.spec` "API OK" (needs the backend), `club.spec` "home is one page" (known), and 4 `entry.spec` door tests per project that still expect the door on Home (Home opens without it since 2026-12-07).
 - Previews: project files `home-v2/`.
 - Next: ARPIT's review; then decide whether /home-v2 replaces /home.
+
+## 2026-12-09: the journey features added into the existing Home (ARPIT: keep my Home)
+
+- What changed: ARPIT wants their Home kept and only the new features added, so they now live inside it. /home-v2 stays aside, unlinked.
+  - Discover (Vibers on your dates): "Every friendship here starts with something this small." band; each person's Connect is a one-tap small first step (same-day arrivals first: "Split the cab from the bus stand"), sent with the connect request.
+  - Quick plans: who can join is explained; a woman's plan has Ask to join (her host approves after a moment in the demo), a man's plan has Join; a woman's own plan lists people asking, with Approve only; verified badge on plans at verified places; Raise a flag on every plan; New plan asks woman or man first if unknown.
+  - Your vibe: a Your trip block (dates, link to Discover, You are: woman / man, with the plan rule).
+  - Explore: Places to stay and meet, verified first, with each place's flag record. Events: verified badge where the meeting point is a verified place.
+  - New chapter IX Stay safe (contents and tabs): the four flag cases, the three flags, a banned profile example, Raise a flag. It shows a still for now (it has no clip of its own).
+  - /vibers/[id] is now the full profile with the trust certificate (`features/trust/ViberProfile.tsx`); the old FullProfile file is kept, unused.
+- Shared pieces moved to `features/trust/` (bits, FlagSheet, Outcome, StaySafe, TrustCertificate, VerifiedPlaces, ViberProfile, useMyRange).
+- Tests: unit 124/124; typecheck and lint clean (4 old warnings). e2e discover, home-v2 (now also Quick plans approval and the Stay safe chapter), home, demo, sweep and club: all pass except the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page" (pre-existing). Tests updated for the new Connect step and chapter IX.

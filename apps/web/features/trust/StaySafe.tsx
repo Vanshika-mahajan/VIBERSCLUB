@@ -4,11 +4,12 @@ import { useState } from "react";
 import { properties, useJourney } from "@/lib/demo/journey";
 import { viberById } from "@/lib/demo/people";
 import { whatHappens, type Offender } from "@/lib/demo/trust";
-import { FlagIcon, StepHead } from "./bits";
-import { TrustCertificate } from "./TrustCertificate";
+import { FlagIcon, StepHead } from "@/features/trust/bits";
+import { Outcome } from "@/features/trust/Outcome";
+import { TrustCertificate } from "@/features/trust/TrustCertificate";
 
-/** Step 5: how flags work, in four plain cases, and the button to raise one. */
-export function StaySafe({ onFlag }: { onFlag: () => void }) {
+/** How flags work, in four plain cases, and the button to raise one. Home's Stay safe tab, and step 5 of /home-v2 (`step`). */
+export function StaySafe({ onFlag, step = false }: { onFlag: () => void; step?: boolean }) {
   const [verified, setVerified] = useState(true);
   const [offender, setOffender] = useState<Offender>("viber");
   const out = whatHappens({ verified }, offender);
@@ -16,9 +17,13 @@ export function StaySafe({ onFlag }: { onFlag: () => void }) {
 
   return (
     <div>
-      <StepHead n={5} title="Stay safe">
-        If someone makes you uncomfortable at a plan or a place, raise a flag. Here is exactly what happens next.
-      </StepHead>
+      {step ? (
+        <StepHead n={5} title="Stay safe">
+          If someone makes you uncomfortable at a plan or a place, raise a flag. Here is exactly what happens next.
+        </StepHead>
+      ) : (
+        <p className="mb-6 max-w-xl text-ink2">If someone makes you uncomfortable at a plan or a place, raise a flag. Here is exactly what happens next.</p>
+      )}
 
       <div className="mb-12 flex flex-wrap items-center gap-4 bg-sage p-6 text-ivory" data-tone="dark">
         <p className="max-w-xl flex-1 text-[0.98rem]">Raise a flag any time from a plan, a place or someone&apos;s profile. Only Vibers Club and the place see it.</p>
@@ -114,26 +119,6 @@ export function StaySafe({ onFlag }: { onFlag: () => void }) {
           </ul>
         </section>
       )}
-    </div>
-  );
-}
-
-export function Outcome({ out }: { out: ReturnType<typeof whatHappens> }) {
-  return (
-    <div className={`p-5 md:p-6 ${out.tone === "gap" ? "border-2 border-dashed border-ink" : "border-2 border-ink"}`} aria-live="polite">
-      <p className="font-display text-[1.35rem] leading-tight font-bold tracking-[-0.02em]">{out.title}</p>
-      <ol className="mt-4 grid gap-0">
-        {out.steps.map((s, i) => (
-          <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 border-t border-line py-3">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-amber text-sm font-semibold text-on-amber">{i + 1}</span>
-            <span>
-              <span className="block text-sm font-semibold">{s.who}</span>
-              <span className="block text-sm text-ink2">{s.text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      {out.ifSettled && <p className="mt-3 border-t border-line pt-3 text-sm text-ink2">{out.ifSettled}</p>}
     </div>
   );
 }

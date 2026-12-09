@@ -15,12 +15,12 @@ import { areas, interestById, intents } from "@/lib/taxonomy";
 import { VerifiedBadge } from "./bits";
 import { FlagSheet } from "./FlagSheet";
 import { sampleCertificate, TrustCertificate } from "./TrustCertificate";
-import { useMyRange } from "./WhosHere";
+import { useMyRange } from "./useMyRange";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-3 border-t border-ink pt-3 kicker">{children}</h2>;
 
 /**
- * A Viber's full profile in the simplified Home: photos, who they are, when they are in Manali, their
+ * A Viber's full profile (/vibers/[id]): photos, who they are, when they are in Manali, their
  * vibe, the trust certificate, plans they host and have done, places they stayed at, what Vibers said
  * after a plan, and the first small step. Flags stay off the profile until one is red.
  */
@@ -42,7 +42,7 @@ export function ViberProfile({ id }: { id: string }) {
       <div>
         <h1 className="display text-3xl">Profile not found</h1>
         <p className="mt-2 text-muted">
-          They may have left the club. <Link href="/home-v2#here" className="link">Back to who&apos;s here</Link>
+          They may have left the club. <Link href="/home#discover" className="link">Back to Vibers on your dates</Link>
         </p>
       </div>
     );
@@ -59,8 +59,8 @@ export function ViberProfile({ id }: { id: string }) {
 
   return (
     <div>
-      <Link href="/home-v2#here" className="link mb-6 inline-flex text-sm">
-        ← Back to who&apos;s here
+      <Link href="/home#discover" className="link mb-6 inline-flex text-sm">
+        ← Back to Vibers on your dates
       </Link>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12">
@@ -118,6 +118,7 @@ export function ViberProfile({ id }: { id: string }) {
                 <button
                   type="button"
                   className="btn"
+                  aria-label={`${starter.label} with ${name}`}
                   onClick={() => {
                     journeyActions.sendStarter(id, starter.message);
                     actions.requestConnection(id);
@@ -176,8 +177,8 @@ export function ViberProfile({ id }: { id: string }) {
                 </li>
               ))}
               <li className="border-t border-line pt-2.5">
-                <Link href="/home-v2#plans" className="link text-sm">
-                  See it in Plans <span className="arrow" aria-hidden="true">→</span>
+                <Link href="/home#plans" className="link text-sm">
+                  See it in Quick plans <span className="arrow" aria-hidden="true">→</span>
                 </Link>
               </li>
             </ul>

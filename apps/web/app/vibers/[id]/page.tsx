@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FullProfile } from "@/features/vibers/FullProfile";
+import { ViberProfile } from "@/features/trust/ViberProfile";
 import { vibers } from "@/lib/demo/people";
 
 export const metadata: Metadata = { title: "Viber" };
@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 async function Profile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <FullProfile id={id} />;
+  return <ViberProfile id={id} />;
 }
 
 export default function ViberPage(props: PageProps<"/vibers/[id]">) {

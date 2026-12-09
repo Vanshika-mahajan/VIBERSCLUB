@@ -4,30 +4,19 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Cover, SampleBadge } from "@/components/ui";
 import type { Viber } from "@/features/discover/types";
-import { overlapDays, parseDay, rangeLabel, stayOf, type Stay } from "@/lib/demo/dates";
+import { overlapDays, rangeLabel, stayOf, type Stay } from "@/lib/demo/dates";
 import { journeyActions, starterFor, useJourney, type Starter } from "@/lib/demo/journey";
 import { firstName, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
-import { NextStep, StepHead } from "./bits";
+import { NextStep, StepHead } from "@/features/trust/bits";
+import { useMyRange } from "@/features/trust/useMyRange";
 
 type Row = { v: Viber; stay: Stay; overlap: number; shared: string[]; starter: Starter };
 
 /** same-day arrivals first (the cab from the bus stand), then other travellers, then locals */
 const rank = (r: Row) => (r.starter.label.startsWith("Split the cab") ? 2 : r.stay.kind === "visiting" ? 1 : 0);
-
-/** the range I am here, from the main store, or the next week while it is not set */
-export function useMyRange() {
-  const today = useToday();
-  const me = useDemo((s) => s.me);
-  return useMemo(() => {
-    if (!today) return null;
-    const from = me.dateFrom ? parseDay(me.dateFrom) : new Date(today.getTime() + 2 * 86_400_000);
-    const to = me.dateTo ? parseDay(me.dateTo) : new Date(from.getTime() + 6 * 86_400_000);
-    return { from, to: to < from ? from : to };
-  }, [me.dateFrom, me.dateTo, today]);
-}
 
 /** Step 2: Vibers on your dates, each with one small first step you can send in a tap. */
 export function WhosHere({ onNext }: { onNext: () => void }) {

@@ -68,14 +68,14 @@ test("community: a Viber's overview opens in place, then their full profile", as
   await overview.getByRole("link", { name: "View full profile" }).click();
   await expect(page).toHaveURL(/\/vibers\//);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  const connect = page.getByRole("button", { name: "Connect" });
+  // the full profile has a trust certificate, and Connect is a small first step (2026-12-09)
+  await expect(page.getByLabel(`Trust certificate of ${name}`)).toBeVisible();
+  const first = page.getByRole("button", { name: new RegExp(` with ${name.split(" ")[0]}$`) });
   // keep it clear of the contents strip at the foot of the screen
-  await connect.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await connect.click();
-  // liked: either waiting for them, or (when they liked you first) straight into a chat
-  await expect(
-    page.getByText(/^Waiting for /).or(page.getByRole("link", { name: "Open chat" })),
-  ).toBeVisible();
+  await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await first.click();
+  // sent: either waiting for them, or (when they accept straight away) a Message link
+  await expect(page.getByText("Sent.").or(page.getByRole("link", { name: /^Message / }))).toBeVisible();
 });
 
 test("Discover sits on the butter page like the rest of the club", async ({ page }) => {

@@ -11,7 +11,7 @@ import { allPlans, isIn, planActions, planStatus, spotsLeft, usePlansState, when
 import { joinRule, joinRuleText, type Gender } from "@/lib/demo/trust";
 import { areas } from "@/lib/taxonomy";
 import { useToday } from "@/lib/demo/useToday";
-import { NextStep, StepHead, VerifiedBadge } from "./bits";
+import { NextStep, StepHead, VerifiedBadge } from "@/features/trust/bits";
 
 /** how long a sample host takes to approve in the demo */
 const APPROVE_MS = 3500;

@@ -13,6 +13,9 @@ import { discover } from "@/features/discover/rank";
 import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
 import { useDemo } from "@/lib/demo/store";
+import { parseDay } from "@/lib/demo/dates";
+import { journeyActions, useJourney } from "@/lib/demo/journey";
+import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
 const noop = () => () => {};
@@ -102,7 +105,8 @@ export function HomeSections({
             </div>
           </div>
           <section className="flex flex-col justify-between border-t border-line2 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-            <div>
+            <YourTrip />
+            <div className="mt-8 border-t border-line2 pt-4">
               <p className="kicker">Connections</p>
               <p className="mt-3 text-lg font-medium text-ink">
                 {requests > 0 ? `${requests} ${requests === 1 ? "person wants" : "people want"} to connect` : "No new requests"}
@@ -195,6 +199,31 @@ export function HomeSections({
         </span>
       </footer>
       )}
+    </div>
+  );
+}
+
+/** your Manali dates and who you are (the plan rule needs it): ARPIT's journey, 2026-12-09 */
+function YourTrip() {
+  const me = useDemo((st) => st.me);
+  const { gender } = useJourney();
+  const short = (iso: string) => parseDay(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return (
+    <div>
+      <p className="kicker">Your trip</p>
+      <p className="mt-3 text-lg font-medium text-ink">{me.dateFrom && me.dateTo ? `In Manali ${short(me.dateFrom)} to ${short(me.dateTo)}` : "Set your Manali dates"}</p>
+      <button type="button" className="link mt-1 text-sm" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "discover" }))}>
+        {me.dateFrom ? "Change dates" : "Set dates"} and see who is here <span className="arrow" aria-hidden="true">→</span>
+      </button>
+      <p className="mt-5 text-sm font-semibold text-ink">You are</p>
+      <div className="mt-2 flex gap-2">
+        {(["woman", "man"] as const).map((g) => (
+          <button key={g} type="button" className="chip" aria-pressed={gender === g} onClick={() => journeyActions.setGender(g)}>
+            A {g}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-muted">{gender === "man" ? "Your plans are open: anyone can join." : gender === "woman" ? "You pick who joins your plans." : "Women pick who joins their plans; men's plans are open."}</p>
     </div>
   );
 }

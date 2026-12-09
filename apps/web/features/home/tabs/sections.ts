@@ -12,6 +12,7 @@ export const homeTabs = [
   { id: "discover", label: "Discover", n: "VI", video: "/home/sections/discover.mp4", poster: "/home/sections/discover.webp" },
   { id: "events", label: "Events", n: "VII", video: "/home/sections/events.mp4", poster: "/home/sections/events.webp" },
   { id: "explore", label: "Explore", n: "VIII", video: "/home/sections/explore.mp4", poster: "/home/sections/explore.webp" },
+  { id: "safe", label: "Stay safe", n: "IX", poster: "/home/sections/this-week.webp" },
 ] as const;
 
 export type HomeTabId = (typeof homeTabs)[number]["id"];

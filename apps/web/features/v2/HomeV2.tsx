@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlagSheet } from "./FlagSheet";
+import { FlagSheet } from "@/features/trust/FlagSheet";
 import { PlacesStep } from "./PlacesStep";
 import { PlansStep } from "./PlansStep";
-import { StaySafe } from "./StaySafe";
+import { StaySafe } from "@/features/trust/StaySafe";
 import { WhosHere } from "./WhosHere";
 import { YourDates } from "./YourDates";
 import s from "./v2.module.css";
@@ -103,7 +103,7 @@ export function HomeV2() {
         {step === "here" && <WhosHere onNext={next} />}
         {step === "plans" && <PlansStep onNext={next} onFlag={openFlag} />}
         {step === "places" && <PlacesStep onNext={next} onFlag={openFlag} />}
-        {step === "safe" && <StaySafe onFlag={() => openFlag()} />}
+        {step === "safe" && <StaySafe step onFlag={() => openFlag()} />}
       </div>
 
       <footer className="mt-20 flex flex-wrap justify-between gap-3 border-t border-ink pt-5 text-sm">

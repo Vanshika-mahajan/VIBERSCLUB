@@ -20,8 +20,8 @@ test("the pitch journey: vibe → discover → connect → chat → RSVP", async
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Discover" }).click();
   await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
 
-  // 3. Meera accepts straight away in the demo: Connect, then Message
-  await page.getByRole("button", { name: "Connect with Meera" }).click();
+  // 3. Meera accepts straight away in the demo: a small first step connects, then Message
+  await page.getByRole("button", { name: / with Meera$/ }).click();
   await page.getByRole("link", { name: "Message Meera" }).click();
 
   // 4. chat opens only because you're connected

@@ -6,7 +6,7 @@ import { journeyActions, properties, propertyAt, type RaisedFlag } from "@/lib/d
 import { vibers } from "@/lib/demo/people";
 import { whatHappens, type Offender } from "@/lib/demo/trust";
 import { VerifiedBadge } from "./bits";
-import { Outcome } from "./StaySafe";
+import { Outcome } from "./Outcome";
 
 const ELSEWHERE = "elsewhere";
 

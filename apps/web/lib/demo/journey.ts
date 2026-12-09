@@ -29,6 +29,7 @@ export type Property = {
 };
 
 export const properties: Property[] = [
+  { id: "slow-pine", name: "The Slow Pine", kind: "Café", area: "old_manali", verified: true, record: "No flags yet." },
   { id: "drifters", name: "Drifters café", kind: "Café", area: "old_manali", verified: true, record: "2 flags this year. Staff reached the Viber in under 10 minutes both times; both settled." },
   { id: "pine-bunk", name: "Pine Bunk hostel", kind: "Hostel", area: "old_manali", verified: true, record: "1 flag this year, handled the same evening. The person was asked to leave." },
   { id: "harish-rooftop", name: "Harish's rooftop guesthouse", kind: "Guesthouse", area: "old_manali", verified: true, record: "No flags yet." },

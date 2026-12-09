@@ -1,8 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Empty, PageHeader, SampleBadge, toast } from "@/components/ui";
-import { viberById } from "@/lib/demo/people";
+import { FlagSheet } from "@/features/trust/FlagSheet";
+import { VerifiedBadge } from "@/features/trust/bits";
+import { genderOf, journeyActions, propertyAt, sampleAskers, useJourney } from "@/lib/demo/journey";
+import { firstName, viberById } from "@/lib/demo/people";
+import { joinRule } from "@/lib/demo/trust";
 import {
   allPlans,
   isIn,
@@ -34,11 +39,14 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const [kind, setKind] = useState<PlanKind | "all">("all");
   const [composing, setComposing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [flagSpot, setFlagSpot] = useState<string | null>(null);
+  const journey = useJourney();
   // a page you leave stays mounted, so close any sheet on the way out
   useEffect(
     () => () => {
       setComposing(false);
       setOpenId(null);
+      setFlagSpot(null);
     },
     [],
   );
@@ -56,6 +64,20 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     .filter((p) => kind === "all" || p.kind === kind)
     .sort((a, b) => a.startsAt - b.startsAt);
   const current = plans.find((p) => p.id === openId);
+
+  // the demo's hosts approve a request after a moment (a woman's plan: she picks who joins)
+  useEffect(() => {
+    if (!journey.asked.length) return;
+    const t = setTimeout(() => {
+      for (const id of journey.asked) {
+        const p = allPlans(s, Date.now()).find((x) => x.id === id);
+        planActions.join(id);
+        journeyActions.clearAsk(id);
+        if (p && viberById[p.hostId]) toast(`${firstName(viberById[p.hostId])} approved you. You're in ${p.title}.`);
+      }
+    }, 3500);
+    return () => clearTimeout(t);
+  }, [journey.asked, s]);
 
   const join = (p: Plan) => {
     planActions.join(p.id);
@@ -77,6 +99,9 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           + New plan
         </button>
         <p className="text-sm text-ink2">Café, hike, sunset, jam. About 20 seconds to post.</p>
+        <p className="w-full border-t border-line pt-3 text-sm text-ink2">
+          <strong className="text-ink">Who can join:</strong> when a woman hosts, she picks who joins. She only approves, and nobody is ever told no. When a man hosts, the plan is open to anyone.
+        </p>
       </div>
 
       {mine.length > 0 && (
@@ -100,6 +125,10 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
               );
             })}
           </ul>
+          {journey.gender === "woman" &&
+            mine
+              .filter((p) => p.hostId === "me" && planStatus(p, now) !== "ended")
+              .map((p) => <Approvals key={p.id} plan={p} approved={journey.approved[p.id] ?? []} />)}
         </section>
       )}
 
@@ -126,7 +155,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         ) : (
           <ul className="border-t border-line">
             {open.map((p) => (
-              <PlanRow key={p.id} plan={p} now={now} left={spotsLeft(s, p)} onJoin={() => join(p)} />
+              <PlanRow key={p.id} plan={p} now={now} left={spotsLeft(s, p)} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
             ))}
           </ul>
         )}
@@ -134,6 +163,23 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
 
       {composing && today && (
         <Sheet label="New plan" onClose={() => setComposing(false)}>
+          {!journey.gender ? (
+            <div className="mb-2">
+              <p className="font-semibold">First, you are</p>
+              <div className="mt-2 grid max-w-xs grid-cols-2 gap-2">
+                {(["woman", "man"] as const).map((g) => (
+                  <button key={g} type="button" className="chip justify-center" onClick={() => journeyActions.setGender(g)}>
+                    A {g}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-sm text-ink2">This sets who can join your plans. You can change it in Your vibe.</p>
+            </div>
+          ) : (
+            <>
+            <p className="mb-3 text-sm text-ink2">
+              {journey.gender === "woman" ? "You pick who joins: people ask, and you approve the ones you want." : "Your plan is open: anyone can join until it is full."}
+            </p>
           <NewPlanForm
             now={now}
             onPosted={(p) => {
@@ -143,8 +189,11 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
               toast("Your plan is up. Vibers nearby can join now.");
             }}
           />
+            </>
+          )}
         </Sheet>
       )}
+      {flagSpot !== null && <FlagSheet spot={flagSpot} onClose={() => setFlagSpot(null)} />}
       {current && (
         <Sheet label={`Plan: ${current.title}`} onClose={() => setOpenId(null)}>
           <PlanChat
@@ -162,9 +211,12 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   );
 }
 
-function PlanRow({ plan: p, now, left, onJoin }: { plan: Plan; now: number; left: number; onJoin: () => void }) {
+function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; now: number; left: number; asked: boolean; onJoin: () => void; onFlag: () => void }) {
   const host = viberById[p.hostId];
   const faces = [p.hostId, ...p.goingIds].slice(0, 4);
+  const rule = joinRule(genderOf(p.hostId));
+  const name = host ? firstName(host) : "The host";
+  const place = propertyAt(p.spot);
   return (
     <li className="grid gap-3 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
@@ -174,10 +226,25 @@ function PlanRow({ plan: p, now, left, onJoin }: { plan: Plan; now: number; left
           </span>
           {planStatus(p, now) === "now" && <span className="text-xs font-semibold text-accent">Happening now</span>}
           {p.sample && <SampleBadge />}
+          {place && <VerifiedBadge verified={place.verified} />}
         </div>
         <h3 className="font-display text-[1.35rem] leading-tight font-bold tracking-[-0.02em]">{p.title}</h3>
         <p className="mt-1 text-sm text-ink2">
-          {whenLabel(p.startsAt, now)} · {host ? nameOf(p.hostId) : "A Viber"} {left > 0 ? `+ ${left} ${left === 1 ? "spot" : "spots"} left` : "· full"}
+          {whenLabel(p.startsAt, now)} ·{" "}
+          {host ? (
+            <Link href={`/vibers/${host.id}`} className="hover:underline">
+              {nameOf(p.hostId)}
+            </Link>
+          ) : (
+            "A Viber"
+          )}{" "}
+          {left > 0 ? `+ ${left} ${left === 1 ? "spot" : "spots"} left` : "· full"}
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          {rule === "approve" ? `${name} picks who joins` : "Open: anyone can join"} ·{" "}
+          <button type="button" className="link text-xs" onClick={onFlag}>
+            Raise a flag
+          </button>
         </p>
       </div>
       <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -186,10 +253,54 @@ function PlanRow({ plan: p, now, left, onJoin }: { plan: Plan; now: number; left
             <Avatar key={id} name={viberById[id]?.name ?? "Viber"} src={viberById[id]?.photoUrl} size={30} />
           ))}
         </span>
-        <button type="button" className="btn btn-sm min-w-24" disabled={left === 0} onClick={onJoin} aria-label={`Join ${p.title}`}>
-          {left === 0 ? "Full" : "Join"}
-        </button>
+        {asked ? (
+          <span role="status" className="inline-flex h-9 items-center border border-line2 px-3 text-[0.82rem] text-ink2">
+            Waiting for {name}
+          </span>
+        ) : rule === "approve" && left > 0 ? (
+          <button type="button" className="btn btn-sm min-w-24" onClick={() => journeyActions.ask(p.id)} aria-label={`Ask ${name} to join ${p.title}`}>
+            Ask to join
+          </button>
+        ) : (
+          <button type="button" className="btn btn-sm min-w-24" disabled={left === 0} onClick={onJoin} aria-label={`Join ${p.title}`}>
+            {left === 0 ? "Full" : "Join"}
+          </button>
+        )}
       </div>
     </li>
+  );
+}
+
+/** a woman's own plan: the people asking to join, with Approve only (no reject) */
+function Approvals({ plan: p, approved }: { plan: Plan; approved: string[] }) {
+  const waiting = sampleAskers.filter((id) => !approved.includes(id));
+  return (
+    <div className="mt-4 border border-ink p-4">
+      <p className="font-semibold">{p.title}: asking to join</p>
+      <p className="mt-1 text-sm text-ink2">
+        {waiting.length ? "Approve the people you want. There is no reject: anyone you don't approve just isn't added, and nobody is told no." : "Everyone who asked is in."}
+      </p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {sampleAskers.map((id) => {
+          const v = viberById[id];
+          if (!v) return null;
+          return (
+            <li key={id} className="flex items-center justify-between gap-3 border border-line2 p-2">
+              <Link href={`/vibers/${id}`} className="inline-flex min-w-0 items-center gap-2 text-sm hover:underline">
+                <Avatar name={v.name} src={v.photoUrl} size={30} />
+                <span className="truncate">{firstName(v)}</span>
+              </Link>
+              {approved.includes(id) ? (
+                <span className="text-sm font-semibold">Approved</span>
+              ) : (
+                <button type="button" className="btn btn-sm" onClick={() => journeyActions.approve(p.id, id)} aria-label={`Approve ${firstName(v)}`}>
+                  Approve
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

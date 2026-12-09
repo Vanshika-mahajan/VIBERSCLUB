@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Cover, Empty, PageHeader, SampleBadge } from "@/components/ui";
 import type { Viber } from "@/features/discover/types";
 import { isoDay, overlapDays, parseDay, rangeLabel, stayOf } from "@/lib/demo/dates";
+import { journeyActions, starterFor, useJourney, type Starter } from "@/lib/demo/journey";
 import { firstName, vibers } from "@/lib/demo/people";
 import { allPlans, isIn, usePlansState } from "@/lib/demo/plans";
 import { actions, useDemo } from "@/lib/demo/store";
@@ -12,6 +13,9 @@ import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
 
 type Who = "all" | "visiting" | "local";
+
+/** people arriving the same day as you come first: the shared cab is the easiest first step */
+const cab = (x: { starter: Starter }) => Number(x.starter.label.startsWith("Split the cab"));
 
 /**
  * The new Discover, without swiping: who is in Manali on your dates, and who is in your plans.
@@ -54,10 +58,10 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         const stay = stayOf(v, today);
         const overlap = stay.kind === "local" ? overlapDays(mine, mine) : overlapDays(mine, stay);
         const shared = v.interests.filter((i) => me.interests.includes(i));
-        return { v, stay, overlap, shared };
+        return { v, stay, overlap, shared, starter: starterFor(v, stay, mine, shared) };
       })
       .filter((x) => x.overlap > 0 && (who === "all" || x.stay.kind === who))
-      .sort((a, b) => b.shared.length - a.shared.length || b.overlap - a.overlap);
+      .sort((a, b) => cab(b) - cab(a) || b.shared.length - a.shared.length || b.overlap - a.overlap);
   }, [today, mine, blocked, me.interests, who, inPlans]);
 
   return (
@@ -85,6 +89,13 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         </label>
         <p className="text-xs text-muted sm:pb-3">Only Vibers who show their dates appear here, and only by area.</p>
       </div>
+
+      <aside className="mb-12 grid gap-3 bg-sage p-6 text-ivory md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-8" data-tone="dark">
+        <p className="font-display text-[1.45rem] leading-tight font-bold tracking-[-0.02em] md:max-w-[17ch] md:text-[1.8rem]">Every friendship here starts with something this small.</p>
+        <p className="text-[0.95rem]">
+          Split the cab from the bus stand. Share a café table. Ask a local for one tip. Tap the small step under anyone and we send it with your connect request. You can talk once they say yes.
+        </p>
+      </aside>
 
       <section aria-labelledby="in-plans" className="mb-14">
         <h2 id="in-plans" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">In your plans</h2>
@@ -120,10 +131,11 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           <Empty>Nobody on these dates yet. Try wider dates.</Empty>
         ) : (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-            {(all ? onDates : onDates.slice(0, 12)).map(({ v, stay, overlap, shared }) => (
+            {(all ? onDates : onDates.slice(0, 12)).map(({ v, stay, overlap, shared, starter }) => (
               <PersonCard
                 key={v.id}
                 v={v}
+                starter={starter}
                 line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you`}
                 shared={shared}
               />
@@ -142,8 +154,9 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
   );
 }
 
-function PersonCard({ v, line, shared = [] }: { v: Viber; line: string; shared?: string[] }) {
+function PersonCard({ v, line, shared = [], starter }: { v: Viber; line: string; shared?: string[]; starter?: Starter }) {
   const connection = useDemo((s) => s.connections[v.id]);
+  const sent = useJourney().starters[v.id];
   return (
     <li className="flex min-w-0 flex-col">
       <Link href={`/vibers/${v.id}`} className="group block" aria-label={`${v.name}, ${v.role}`}>
@@ -171,9 +184,27 @@ function PersonCard({ v, line, shared = [] }: { v: Viber; line: string; shared?:
         {connection === "connected" ? (
           <Link href={`/chats?with=${v.id}`} className="btn-ghost btn-sm w-full" aria-label={`Message ${firstName(v)}`}>Message</Link>
         ) : connection === "requested" ? (
-          <span className="inline-flex h-9 w-full items-center justify-center border border-line2 text-[0.82rem] text-muted" role="status">Requested</span>
+          sent ? (
+            <span role="status" className="block border border-line2 p-2 text-xs text-ink2">
+              <span className="font-semibold text-ink">Sent.</span> “{sent}” You can talk once {firstName(v)} says yes.
+            </span>
+          ) : (
+            <span className="inline-flex h-9 w-full items-center justify-center border border-line2 text-[0.82rem] text-muted" role="status">Requested</span>
+          )
         ) : connection === "incoming" ? (
           <button type="button" className="btn btn-sm w-full" onClick={() => actions.acceptConnection(v.id)}>Accept</button>
+        ) : starter ? (
+          <button
+            type="button"
+            className="btn-ghost btn-sm h-auto min-h-9 w-full py-1.5 text-left leading-snug"
+            onClick={() => {
+              journeyActions.sendStarter(v.id, starter.message);
+              actions.requestConnection(v.id);
+            }}
+            aria-label={`${starter.label} with ${firstName(v)}`}
+          >
+            {starter.label} <span className="arrow" aria-hidden="true">→</span>
+          </button>
         ) : (
           <button type="button" className="btn-ghost btn-sm w-full" onClick={() => actions.requestConnection(v.id)} aria-label={`Connect with ${firstName(v)}`}>
             Connect

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ViberProfile } from "@/features/v2/ViberProfile";
+import { ViberProfile } from "@/features/trust/ViberProfile";
 import { vibers } from "@/lib/demo/people";
 
 export const metadata: Metadata = { title: "Viber (simplified demo)" };

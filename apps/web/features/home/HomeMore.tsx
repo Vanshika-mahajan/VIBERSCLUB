@@ -1,6 +1,8 @@
 "use client";
 
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+import { FlagSheet } from "@/features/trust/FlagSheet";
+import { StaySafe } from "@/features/trust/StaySafe";
 import { Events } from "@/features/club/Events";
 import { CommunityFromDoor } from "@/features/club/MovedTabs";
 import s from "@/features/club/club.module.css";
@@ -14,7 +16,7 @@ import { Chapter } from "./Chapter";
  * and Explore, so the club reads as one issue you can scroll through. Each still has its own page
  * (/discover, /events, /explore) for links from elsewhere.
  */
-export type MorePart = "plans" | "discover" | "events" | "explore";
+export type MorePart = "plans" | "discover" | "events" | "explore" | "safe";
 
 export function HomeMore({
   only,
@@ -81,6 +83,23 @@ export function HomeMore({
         </Suspense>
       </section>
       )}
+      {show("safe") && (
+        <section id="safe" aria-label="Stay safe" className="mt-16 scroll-mt-4 md:mt-24">
+          {open("safe", "IX", "Stay safe", "/home/sections/this-week.webp", 0.5)}
+          <SafeChapter />
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Stay safe (ARPIT, 2026-12-09): how flags work, and Raise a flag */
+function SafeChapter() {
+  const [flagging, setFlagging] = useState(false);
+  return (
+    <>
+      <StaySafe onFlag={() => setFlagging(true)} />
+      {flagging && <FlagSheet onClose={() => setFlagging(false)} />}
     </>
   );
 }

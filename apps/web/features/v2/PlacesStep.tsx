@@ -5,7 +5,7 @@ import { EventCard } from "@/features/events/EventCard";
 import { events } from "@/lib/demo/data";
 import { properties } from "@/lib/demo/journey";
 import { areas } from "@/lib/taxonomy";
-import { NextStep, StepHead, VerifiedBadge } from "./bits";
+import { NextStep, StepHead, VerifiedBadge } from "@/features/trust/bits";
 
 /** Step 4: where to stay and go (Explore and Events together), with verified places first. */
 export function PlacesStep({ onNext, onFlag }: { onNext: () => void; onFlag: (spot: string) => void }) {

@@ -8,6 +8,7 @@ import { Explore } from "@/features/club/Explore";
 import { Itinerary } from "@/features/club/Itinerary";
 import s from "@/features/club/club.module.css";
 import { DayPlans } from "./DayPlans";
+import { VerifiedPlaces } from "@/features/trust/VerifiedPlaces";
 
 const SECTIONS = [
   { id: "explore", label: "Explore" },
@@ -60,6 +61,7 @@ export function ExploreHub({ inline = false }: { inline?: boolean }) {
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" layout="inline" className="vc-explore-wheel--inline" />}
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" className="vc-explore-wheel--side" />}
             <Explore />
+            <VerifiedPlaces />
             {!inline && (
               <DayPlans
                 onCustomize={(id) => {

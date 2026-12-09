@@ -178,7 +178,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
 
       <div ref={scroller} className={t.scroller}>
         <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
-          {active === "plans" || active === "discover" || active === "events" || active === "explore" ? (
+          {active === "plans" || active === "discover" || active === "events" || active === "explore" || active === "safe" ? (
             <HomeMore only={active} opener={opener} />
           ) : (
             <HomeSections only={active} post={post} opener={opener} />
@@ -250,8 +250,12 @@ function TabOpener({ id }: { id: HomeTabId }) {
   }, []);
   return (
     <div className={t.opener} data-tone="dark">
-      {"video" in tab && (
+      {"video" in tab ? (
         <video ref={video} className={t.video} src={tab.video} poster={tab.poster} muted loop playsInline preload="auto" aria-hidden="true" />
+      ) : (
+        // a chapter without its own clip yet shows a still
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className={t.video} src={tab.poster} alt="" aria-hidden="true" />
       )}
       <span className={t.shade} aria-hidden="true" />
       <span className={t.n} aria-hidden="true">

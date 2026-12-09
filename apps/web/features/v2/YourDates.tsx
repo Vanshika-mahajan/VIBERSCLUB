@@ -5,8 +5,8 @@ import { isoDay, parseDay } from "@/lib/demo/dates";
 import { journeyActions, useJourney } from "@/lib/demo/journey";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useToday } from "@/lib/demo/useToday";
-import { NextStep, StepHead } from "./bits";
-import { TrustCertificate } from "./TrustCertificate";
+import { NextStep, StepHead } from "@/features/trust/bits";
+import { TrustCertificate } from "@/features/trust/TrustCertificate";
 
 /** Step 1: who you are and when you are in Manali. This is the whole sign-up in the demo. */
 export function YourDates({ onNext }: { onNext: () => void }) {

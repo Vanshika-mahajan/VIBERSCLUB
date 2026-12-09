@@ -39,3 +39,17 @@ test("a demo profile has everything a real one will", async ({ page }) => {
   await expect(page.getByLabel("Trust certificate of Lena Fischer")).toBeVisible();
   await expect(page.getByText("In Manali")).toBeVisible();
 });
+
+// The same features inside the real Home (ARPIT, 2026-12-09: keep my Home, add the features)
+test("Home's Quick plans: a woman's plan needs her approval", async ({ page }) => {
+  await page.goto("/plans");
+  await expect(page.getByText(/when a woman hosts, she picks who joins/)).toBeVisible();
+  await page.getByRole("button", { name: /^Ask Lena to join/ }).click();
+  await expect(page.getByText("Waiting for Lena")).toBeVisible();
+  await expect(page.getByText(/Lena approved you/)).toBeVisible({ timeout: 8000 });
+});
+
+test("Home has a Stay safe chapter", async ({ page }) => {
+  await page.goto("/home#safe");
+  await expect(page.getByRole("heading", { name: "What happens after a flag?" })).toBeVisible({ timeout: 15000 });
+});

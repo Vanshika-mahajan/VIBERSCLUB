@@ -7,6 +7,8 @@ import { formatWhen, price, viberById } from "@/lib/demo/people";
 import { useDemo } from "@/lib/demo/store";
 import { useToday } from "@/lib/demo/useToday";
 import { areas } from "@/lib/taxonomy";
+import { propertyAt } from "@/lib/demo/journey";
+import { VerifiedBadge } from "@/features/trust/bits";
 
 export function EventCard({ e, compact = false, lead = false }: { e: DemoEvent; compact?: boolean; lead?: boolean }) {
   const today = useToday();
@@ -33,6 +35,7 @@ export function EventCard({ e, compact = false, lead = false }: { e: DemoEvent; 
         <h3 className="font-display text-xl leading-[1.02] font-bold tracking-[-0.025em]">
           {e.title} <span className="arrow text-base" aria-hidden="true">→</span>
         </h3>
+        {propertyAt(e.meetingPoint)?.verified && <VerifiedBadge verified />}
         <p className="text-sm text-muted">
           {areas[e.area].label} · {full ? "Full, waitlist open" : `${e.capacity - going} of ${e.capacity} seats left`}
         </p>
