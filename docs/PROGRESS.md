@@ -1277,3 +1277,11 @@ Tests: sweep and home-v2 e2e passed (66).
 - Next: ARPIT reviews /preview and says which parts go live.
 - 2026-12-10: at ARPIT's request, Your vibe now shows Vibers Connect's own animated Vibey (`loop.webp`, sipping on a rock) instead of the coffee pose; his line is "Chai on a rock, waiting for your people." The /preview sweep passed.
 - 2026-12-10: ARPIT asked that Vibey be part of the tabs, not the chapter headings. On /preview he now stands in the open tab on the row of tabs (the open tab widens for him), hops to the next tab with that chapter's pose, and says his line in a bubble under the row for about 5 seconds. The chapter heads no longer carry him. The footer Vibey stays. Tests: unit tests pass, and the sweep plus home-v2 e2e passed 66 of 66.
+- 2026-12-10: ARPIT clarified that Vibey should be inside each chapter, anywhere in it, not on the tab bar. The tab-bar Vibey is reverted. On /preview, `Perched` (`features/polish/Vibey.tsx`) stands him on the top edge of a block in each chapter, with his line beside him:
+  - Your vibe: on the cards.
+  - Quick plans, Vibers like you, Events and Stay safe: on the folded parts (`FoldParts` `perch` prop).
+  - This week: on the events.
+  - Day plans: on the routes band.
+  - Explore: on the Explore parts.
+  - He alternates between the left and right sides.
+  - Tests: unit 131 of 131, sweep plus home-v2 e2e 66 of 66.

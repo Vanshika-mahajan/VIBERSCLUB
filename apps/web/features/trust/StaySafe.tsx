@@ -38,6 +38,8 @@ export function StaySafe({ onFlag, step = false }: { onFlag: () => void; step?: 
 
       {polish ? (
         <FoldParts
+          perch="safe"
+          perchSide="right"
           inline
           label="Parts of Stay safe"
           parts={[

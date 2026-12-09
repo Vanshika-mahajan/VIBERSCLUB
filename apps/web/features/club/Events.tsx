@@ -78,6 +78,8 @@ export function Events() {
       </div>
       {polish ? (
         <FoldParts
+          perch="events"
+          perchSide="left"
           inline
           label="Parts of Events"
           parts={[

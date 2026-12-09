@@ -112,6 +112,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
 
       {polish ? (
         <FoldParts
+          perch="plans"
+          perchSide="left"
           inline={inline}
           label="Parts of Quick plans"
           parts={[

@@ -1,6 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import s from "./vibey.module.css";
+import { chapterVoice, usePolish } from "./polish";
+import type { HomeTabId } from "@/features/home/tabs/sections";
 
 /**
  * Vibey on Vibers Club. Vibers Connect's Vibey in the club's own poses (ARPIT made the eight poses from
@@ -67,14 +70,21 @@ export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScen
   );
 }
 
-/** Vibey small, with no extras or line: the one who lives on Home's row of tabs */
-export function VibeyMini({ scene }: { scene: VibeyScene }) {
+/**
+ * Vibey inside a chapter (ARPIT, 2026-12-10: "a part of the tab, anywhere inside it"). He stands on the
+ * top edge of a block of the chapter, doing that chapter's thing, with his line beside him. Only on
+ * /preview; elsewhere the block shows as it is.
+ */
+export function Perched({ tab, side = "right", children }: { tab: HomeTabId; side?: "left" | "right"; children: ReactNode }) {
+  const polish = usePolish();
+  if (!polish) return <>{children}</>;
+  const v = chapterVoice[tab];
   return (
-    <span className={`${s.mini} ${s[scene]}`}>
-      <span className={s.art}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={scene === "glide" ? "/vibey/loop.webp" : `/vibey/pose-${ART[scene].src}.webp`} alt="" draggable={false} />
-      </span>
-    </span>
+    <div className={`${s.perched} ${side === "left" ? s.onLeft : ""}`}>
+      <div className={s.perch}>
+        <Vibey scene={v.vibey} says={v.says} size={150} className={s.perchVibey} />
+      </div>
+      {children}
+    </div>
   );
 }

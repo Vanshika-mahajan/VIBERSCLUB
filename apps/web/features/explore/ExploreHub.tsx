@@ -1,5 +1,6 @@
 "use client";
 
+import { Perched } from "@/features/polish/Vibey";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/ui";
@@ -59,7 +60,10 @@ export function ExploreHub({ inline = false }: { inline?: boolean }) {
             {/* on Home the contents name the parts, and day plans are chapter IV */}
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" layout="inline" className="vc-explore-wheel--inline" />}
             {!inline && <SectionWheel sections={PARTS} label="Parts of Explore" className="vc-explore-wheel--side" />}
-            <ExploreParts inline={inline} />
+            {/* /preview: Vibey scans the parts with his binoculars */}
+            <Perched tab="explore" side="left">
+              <ExploreParts inline={inline} />
+            </Perched>
             {!inline && (
               <DayPlans
                 onCustomize={(id) => {

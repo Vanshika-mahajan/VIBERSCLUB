@@ -115,6 +115,8 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
 
       {polish ? (
         <FoldParts
+          perch="vibers-like-you"
+          perchSide="right"
           inline={inline}
           label="Parts of Vibers like you"
           parts={[

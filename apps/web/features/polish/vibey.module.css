@@ -238,16 +238,74 @@
   margin-right: 4px;
 }
 
-/* mini: on the row of tabs, he fills the height he is given and stands on its foot */
-.mini {
+/* perched: Vibey stands on the top edge of a block inside a chapter, his line beside him at head height */
+.perched {
   position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
+  padding-top: 150px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .mini,
-  .mini * {
-    animation: none !important;
+.perch {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  z-index: 2;
+  pointer-events: none;
+}
+.onLeft .perch {
+  right: auto;
+  left: 4%;
+}
+.perchVibey .stage {
+  width: 150px;
+  height: 150px;
+}
+.perchVibey .says {
+  position: absolute;
+  top: 18%;
+  right: 100%;
+  margin: 0 6px 0 0;
+  width: max-content;
+  max-width: min(17rem, 52vw);
+  text-align: left;
+  transform: none;
+}
+.perchVibey .says::before {
+  top: 16px;
+  left: auto;
+  right: -6px;
+  border-left: 0;
+  border-right: 1px solid var(--color-line2);
+  transform: rotate(45deg);
+}
+.onLeft .perchVibey .says {
+  right: auto;
+  left: 100%;
+  margin: 0 0 0 6px;
+}
+.onLeft .perchVibey .says::before {
+  right: auto;
+  left: -6px;
+  border-right: 0;
+  border-left: 1px solid var(--color-line2);
+  border-top: 0;
+  border-bottom: 1px solid var(--color-line2);
+}
+@media (max-width: 767px) {
+  .perched {
+    padding-top: 116px;
   }
+  .perchVibey,
+  .perchVibey .stage {
+    width: 116px !important;
+    height: 116px;
+  }
+  .perchVibey .says {
+    font-size: 0.78rem;
+    padding: 8px 12px;
+    max-width: min(14rem, 56vw);
+  }
+}
+/* perched, his line already says it: the +1s and greetings would sit on top of it */
+.perchVibey .join,
+.perchVibey .hi {
+  display: none;
 }

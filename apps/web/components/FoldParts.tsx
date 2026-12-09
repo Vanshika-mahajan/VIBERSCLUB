@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Perched } from "@/features/polish/Vibey";
+import type { HomeTabId } from "@/features/home/tabs/sections";
 
 export type FoldPart = { id: string; title: string; line: string; node: ReactNode };
 
@@ -9,7 +11,18 @@ export type FoldPart = { id: string; title: string; line: string; node: ReactNod
  * tabs also collapse all headings but keep them accessible while scrolling"). Opening one keeps the other
  * titles beside it (a column on wide screens, a row on phones) that rides along while you scroll.
  */
-export function FoldParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
+export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: boolean; perch?: HomeTabId; perchSide?: "left" | "right" }) {
+  // on /preview, Vibey stands on the top rule of the chapter's parts
+  if (props.perch)
+    return (
+      <Perched tab={props.perch} side={props.perchSide}>
+        <Folds {...props} />
+      </Perched>
+    );
+  return <Folds {...props} />;
+}
+
+function Folds({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (id: string) => setOpen((o) => (o === id ? null : id));
   const row = useRef<HTMLUListElement>(null);

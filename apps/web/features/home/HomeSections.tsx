@@ -1,5 +1,6 @@
 "use client";
 
+import { Perched } from "@/features/polish/Vibey";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import CircularCarousel from "@/components/reactbits/CircularCarousel";
@@ -87,6 +88,7 @@ export function HomeSections({
       {opener?.("your-vibe", "I", "Your vibe")}
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
+        <Perched tab="your-vibe">
         <div className="grid items-start gap-5 md:grid-cols-3">
           <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="No bios. Just vibes." className="md:col-span-2">
             <div className="flex flex-1 flex-col p-5 md:p-6">
@@ -126,6 +128,7 @@ export function HomeSections({
             <YourTrip />
           </Card>
         </div>
+        </Perched>
       </section>
       </>
       )}
@@ -174,6 +177,7 @@ export function HomeSections({
       {show("this-week") && (
       <Section id="this-week" title="This week" opener={open("this-week", "III", "This week", "/home/chapter-this-week.webp", 0.45)} action={<Link href="/events" className="link text-sm">All events <span className="arrow" aria-hidden="true">→</span></Link>}>
         {/* asymmetric: the closest match leads, larger; the next two stack beside it */}
+        <Perched tab="this-week" side="left">
         <div className="grid gap-8 md:grid-cols-[1.5fr_1fr] md:gap-10">
           {upcoming.map((e, i) => (
             <div key={e.id} className={i === 0 ? "md:row-span-2" : ""}>
@@ -181,11 +185,13 @@ export function HomeSections({
             </div>
           ))}
         </div>
+        </Perched>
       </Section>
       )}
 
       {show("day-plans") && (
       <Section id="day-plans" title="Day plans" opener={open("day-plans", "IV", "Day plans", "/home/chapter-day-plans.webp", 0.5)} action={<Link href="/explore" className="link text-sm">Places <span className="arrow" aria-hidden="true">→</span></Link>}>
+        <Perched tab="day-plans">
         <div className="vc-panel vc-panel--olive">
         <ol className="border-t border-line2">
           {roadmaps.map((r, i) => (
@@ -203,6 +209,7 @@ export function HomeSections({
           ))}
         </ol>
         </div>
+        </Perched>
       </Section>
       )}
 
