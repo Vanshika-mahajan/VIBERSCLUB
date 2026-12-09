@@ -84,7 +84,7 @@ export function HomeSections({
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <div className="grid items-start gap-5 md:grid-cols-3">
-          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="Your mood, minus the small talk." className="md:col-span-2">
+          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="Say what you're into. We'll find your people." className="md:col-span-2">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ export function HomeSections({
             </div>
           </Card>
 
-          <Card n="2" title="Connections" id="connections" tone="ink" line="Two yeses, then the chatter begins.">
+          <Card n="2" title="Connections" id="connections" tone="ink" line="They said hi. Say yes back.">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
               <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
