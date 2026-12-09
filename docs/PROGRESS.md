@@ -1137,3 +1137,9 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - "i want them transparent": the cards are now see-through. The paper is 35% with a light 3px blur, the title strips are 70%, and the date fields are see-through too.
 - "make the video cover the entire screen": the Your vibe clip runs edge to edge and fills the screen under the tabs, with the cards centred on it (`tabs.module.css`).
 - Tests: home, sweep and home-v2 e2e on phone and desktop gave 70 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend.
+
+### 2026-12-09, 7:30 PM IST: clip plays, clearer cards, chat opens profile (ARPIT)
+- The Your vibe clip stayed paused in Safari. It now has `autoPlay`, `preload="auto"` and a second try at playing once it can.
+- "Transparency needs to be more": the cards are now a 20% espresso tint with a 2px blur over a 35% veil. Their type turns ivory, with a soft shadow so it stays readable.
+- In a chat, tapping the person's picture or name opens their profile at `/vibers/[id]`.
+- Tests: home, sweep, home-v2 and discover e2e all passed, apart from the known "API OK" test that needs the backend.

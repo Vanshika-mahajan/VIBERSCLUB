@@ -125,3 +125,9 @@ test("host an event with a date, description and photo, then review a Viber", as
   await page.goto("/vibers/meera-kapoor");
   await expect(page.getByText("“On time and great company.”")).toBeVisible();
 });
+
+test("a chat's name opens that Viber's profile", async ({ page }) => {
+  await page.goto("/chats?with=tashi");
+  await page.getByRole("link", { name: "See Tashi's profile" }).click();
+  await expect(page).toHaveURL(/\/vibers\/tashi/);
+});

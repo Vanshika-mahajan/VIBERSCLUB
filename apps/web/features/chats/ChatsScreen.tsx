@@ -170,11 +170,14 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
         <button type="button" className="btn-ghost btn-sm" onClick={onBack} aria-label="Back to chats">
           ←
         </button>
-        <Avatar name={v.name} src={v.photoUrl} size={42} />
-        <span className="min-w-0 flex-1">
-          <h1 className="text-lg leading-tight font-semibold">{v.name}</h1>
-          <small className="text-muted">{areas[v.area].label}</small>
-        </span>
+        {/* the person's picture and name open their profile (ARPIT, 2026-12-09) */}
+        <Link href={`/vibers/${v.id}`} className="group flex min-w-0 flex-1 items-center gap-3" aria-label={`See ${v.name}'s profile`}>
+          <Avatar name={v.name} src={v.photoUrl} size={42} />
+          <span className="min-w-0">
+            <h1 className="text-lg leading-tight font-semibold underline decoration-transparent decoration-1 underline-offset-4 transition group-hover:decoration-current">{v.name}</h1>
+            <small className="text-muted">{areas[v.area].label} · See profile</small>
+          </span>
+        </Link>
         <button
           type="button"
           className="btn-ghost btn-sm"
