@@ -1157,3 +1157,9 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Cause: ARPIT opened the dev server on a phone through a Cloudflare quick tunnel. Next 16's dev server blocks its own scripts for any host other than localhost (`allowedDevOrigins`). The page arrives without JavaScript, so the opening, the contents and the tabs pile up. I reproduced it: a chunk returns 403 with a tunnel Referer. Production (`pnpm build && pnpm start`) has no such block.
 - Fix on our side: the "Scroll to meet your vibe" line covered the contents' last chapter (Stay safe) on phones. It now sits at the bottom left, beside the place name.
 - Tests: sweep and home-v2 e2e (phone), 29 passed.
+
+### 2026-12-09, 8:30 PM IST: Your vibe opener and folding cards (ARPIT)
+- The Your vibe clip is now an opener like the other tabs: edge to edge, with the title "Your vibe" and numeral I over it. The see-through cards over the video are gone, and the cards sit on paper again with their solid title strips.
+- Your vibe, Connections and Your trip each fold open and shut from their title, using a button with `aria-expanded`. Each title has a one-line explanation under it.
+- Every tab opener now has `autoPlay`, which helps Safari. The full-screen and ivory-over-clip CSS was removed.
+- Tests: 6 e2e specs gave 117 passed and 4 failed. All 4 failures are known: "API OK" needs the backend, and club.spec "home is one page" was already failing. Unit tests: 131 passed.

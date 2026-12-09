@@ -250,13 +250,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   }, []);
   return (
     <div className={t.opener} data-tone="dark">
-      {"video" in tab ? (
-        <video ref={video} className={t.video} src={tab.video} poster={tab.poster} muted loop playsInline preload="auto" aria-hidden="true" />
-      ) : (
-        // a chapter without its own clip yet shows a still
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={t.video} src={tab.poster} alt="" aria-hidden="true" />
-      )}
+      <video ref={video} className={t.video} src={tab.video} poster={tab.poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
       <span className={t.shade} aria-hidden="true" />
       <span className={t.n} aria-hidden="true">
         {tab.n}

@@ -1,10 +1,10 @@
 /**
- * Home's tabs, in the order of the contents (I to VIII). Each chapter after Your vibe opens on one of
+ * Home's tabs, in the order of the contents (I to VIII). Each chapter opens on one of
  * ARPIT's clips, looping behind its title; the poster is the clip's first second, for the "more in the
  * club" tiles and for reduced motion.
  */
 export const homeTabs = [
-  { id: "your-vibe", label: "Your vibe", n: "I", poster: "/home/scene.webp" },
+  { id: "your-vibe", label: "Your vibe", n: "I", video: "/home/sections/your-vibe.mp4", poster: "/home/sections/your-vibe.webp" },
   { id: "plans", label: "Quick plans", n: "II", video: "/home/sections/plans-bonfire.mp4", poster: "/home/sections/plans-bonfire.webp" },
   { id: "vibers-like-you", label: "Vibers like you", n: "III", video: "/home/sections/vibers-like-you.mp4", poster: "/home/sections/vibers-like-you.webp" },
   { id: "this-week", label: "This week", n: "IV", video: "/home/sections/this-week-ridge.mp4", poster: "/home/sections/this-week-ridge.webp" },

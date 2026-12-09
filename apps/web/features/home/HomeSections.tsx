@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import CircularCarousel from "@/components/reactbits/CircularCarousel";
 import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
@@ -78,13 +78,13 @@ export function HomeSections({
   return (
     <div>
       {show("your-vibe") && (
-      <section id="your-vibe" aria-label="Your vibe" className="relative scroll-mt-6 overflow-hidden p-3 sm:p-5 md:p-8" data-tone="dark">
-        {/* behind the cards: ARPIT's mountain clips joined into one loop (2026-12-09) */}
-        <VibeBackdrop />
-        {/* three separate cards, each with its own job (ARPIT, 2026-12-09: replaced the single green block) */}
-        <div className="relative grid gap-5 md:grid-cols-3">
-          <article aria-labelledby="vibe-title" className="flex flex-col border border-ink/40 bg-transparent md:col-span-2">
-            <CardHead n="1" title="Your vibe" id="vibe-title" tone="espresso" />
+      <>
+      {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
+      {opener?.("your-vibe", "I", "Your vibe")}
+      <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
+        {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
+        <div className="grid items-start gap-5 md:grid-cols-3">
+          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="What you're in Manali for, in your own words. It decides who we show you." className="md:col-span-2">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -103,10 +103,9 @@ export function HomeSections({
                 </Link>
               </div>
             </div>
-          </article>
+          </Card>
 
-          <article aria-labelledby="connections-title" className="flex flex-col border border-ink/40 bg-transparent">
-            <CardHead n="2" title="Connections" id="connections-title" tone="ink" />
+          <Card n="2" title="Connections" id="connections" tone="ink" line="Vibers who asked to connect with you. A chat opens when you both say yes.">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
               <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
@@ -117,14 +116,14 @@ export function HomeSections({
                 </Link>
               </div>
             </div>
-          </article>
+          </Card>
 
-          <article aria-labelledby="trip-title" className="border border-ink/40 bg-transparent md:col-span-3">
-            <CardHead n="3" title="Your trip" id="trip-title" tone="sage" />
+          <Card n="3" title="Your trip" id="trip" tone="sage" line="Your dates and how people join your plans, so we match you with who's here then." className="md:col-span-3">
             <YourTrip />
-          </article>
+          </Card>
         </div>
       </section>
+      </>
       )}
 
       {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
@@ -209,49 +208,31 @@ export function HomeSections({
 }
 
 /** a card's title strip: a number and the card's name, in its own colour so each card reads apart */
-/** the moving mountains behind Your vibe; plays only while on screen, a still for reduced motion */
-function VibeBackdrop() {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Safari can turn down a play() made before the clip is ready, so try again once it can play
-    let seen = false;
-    const go = () => seen && v.paused && v.play().catch(() => {});
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen) go();
-      else v.pause();
-    });
-    io.observe(v);
-    v.addEventListener("canplay", go);
-    v.addEventListener("loadeddata", go);
-    return () => {
-      io.disconnect();
-      v.removeEventListener("canplay", go);
-      v.removeEventListener("loadeddata", go);
-    };
-  }, []);
+/** one of Your vibe's cards: its number, title and a line saying what it is for; the title folds it open and shut */
+function Card({ n, title, id, tone, line, className = "", children }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink"; line: string; className?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink";
+  const sub = tone === "ink" ? "text-ink2" : "text-ivory/85";
   return (
-    <>
-      <video ref={ref} className="absolute inset-0 h-full w-full object-cover" src="/home/sections/your-vibe.mp4" poster="/home/sections/your-vibe.webp" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
-      <div className="absolute inset-0 bg-espresso/35" aria-hidden="true" />
-    </>
-  );
-}
-
-function CardHead({ n, title, id, tone }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink" }) {
-  // all clear over the clip (ARPIT, 2026-12-09: "zero opaqueness"); a faint line under each title
-  const look = tone === "ink" ? "bg-transparent text-ink border-b border-ink/40" : "bg-transparent text-ivory border-b border-ink/40";
-  return (
-    <header className={`flex items-baseline gap-3 px-5 py-3 md:px-6 ${look}`}>
-      <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
-        {n}
-      </span>
-      <h2 id={id} className="font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">
-        {title}
+    <article aria-labelledby={`${id}-title`} className={`flex flex-col border-2 border-ink bg-canvas ${className}`}>
+      <h2 id={`${id}-title`} className={`m-0 ${look} ${open ? "border-b-2 border-ink" : ""}`}>
+        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left md:px-6">
+          <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
+            {n}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">{title}</span>
+            <span className={`mt-1.5 block font-sans text-[0.82rem] leading-snug font-normal ${sub}`}>{line}</span>
+          </span>
+          <span className={`mt-0.5 shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
+            ⌄
+          </span>
+        </button>
       </h2>
-    </header>
+      <div id={`${id}-body`} hidden={!open} className="flex flex-1 flex-col">
+        {children}
+      </div>
+    </article>
   );
 }
 

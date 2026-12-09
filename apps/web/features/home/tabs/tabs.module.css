@@ -285,15 +285,3 @@
 :global(html[data-home-tabs="off"]) :global(.vc-contents) {
   transition: opacity 0.35s;
 }
-
-/* Your vibe's clip covers the whole screen under the tabs, edge to edge (ARPIT, 2026-12-09) */
-.panel :global(#your-vibe) {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100svh - 116px - env(safe-area-inset-top));
-  margin-left: calc(-1 * (var(--main-ml) + var(--main-pl)));
-  margin-right: calc(-1 * (var(--main-ml) + var(--main-pl)));
-  padding-left: calc(var(--main-ml) + var(--main-pl));
-  padding-right: calc(var(--main-ml) + var(--main-pl));
-}
