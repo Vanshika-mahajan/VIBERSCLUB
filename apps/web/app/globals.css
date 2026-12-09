@@ -733,3 +733,43 @@ input[type="date"].field {
 input[type="date"].field::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* /preview only: the Vibers Connect polish (ARPIT, 2026-12-09). Calmer, more hotel-grade details:
+   tracked capital labels on buttons, more air between parts, photos that lift slightly on hover. */
+.vc-polish .btn,
+.vc-polish .btn-ghost {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.vc-polish .kicker {
+  letter-spacing: 0.24em;
+}
+.vc-polish section + section {
+  margin-top: 4.5rem;
+}
+.vc-polish img {
+  transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.vc-polish a:hover img,
+.vc-polish button:hover img {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-polish a:hover img,
+  .vc-polish button:hover img {
+    transform: none;
+  }
+}
+/* the system status on the dark footer band reads in ivory */
+.vc-polish footer[data-tone="dark"] .text-danger,
+.vc-polish footer[data-tone="dark"] .text-muted,
+.vc-polish footer[data-tone="dark"] .text-ink,
+.vc-polish footer[data-tone="dark"] .text-ink2 {
+  color: rgb(247 242 232 / 0.85);
+}
+.vc-polish footer[data-tone="dark"] .btn-ghost {
+  border-color: rgb(247 242 232 / 0.6);
+  color: var(--color-ivory);
+}

@@ -39,7 +39,7 @@ export function TopBar() {
       <div className="vc-top">
         <PostButton />
         <MusicButton />
-        {pathname === "/home" && <Bell />}
+        {(pathname === "/home" || pathname === "/preview") && <Bell />}
         <Link
           href="/profile"
           className="vc-profile__button"

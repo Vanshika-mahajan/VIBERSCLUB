@@ -22,6 +22,7 @@ const routes = [
   "/vibers/meera-kapoor",
   "/universe",
   "/plans",
+  "/preview",
   "/home-v2",
   "/home-v2/vibers/lena-fischer",
   "/palette-preview",

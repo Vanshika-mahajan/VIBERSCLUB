@@ -7,6 +7,8 @@ import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
 import { Section } from "@/components/ui";
 import { Chapter } from "./Chapter";
+import { usePolish } from "@/features/polish/polish";
+import { Promise as ClubPromise } from "@/features/polish/Promise";
 import { EventCard } from "@/features/events/EventCard";
 import { hashtag, interpret } from "@/features/discover/interpret";
 import { discover } from "@/features/discover/rank";
@@ -39,6 +41,7 @@ export function HomeSections({
   opener?: (id: HomePart, n: string, title: string) => ReactNode;
 }) {
   const show = (id: HomePart) => !only || only === id;
+  const polish = usePolish();
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -127,6 +130,8 @@ export function HomeSections({
       )}
 
       {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
+      {/* /preview only: the club's promise, after Vibers Connect's numbered points */}
+      {show("your-vibe") && polish && <ClubPromise />}
 
       {show("vibers-like-you") && (
       <Section id="vibers-like-you" title="Vibers like you" opener={open("vibers-like-you", "II", "Vibers like you", "/home/chapter-vibers.webp", 0.5)} action={<Link href="/discover" className="link text-sm">Discover <span className="arrow" aria-hidden="true">→</span></Link>}>

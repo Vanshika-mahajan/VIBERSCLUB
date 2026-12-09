@@ -6,6 +6,8 @@ import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
 import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
+import { chapterVoice, usePolish } from "@/features/polish/polish";
+import { PolishFooter } from "@/features/polish/PolishFooter";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,6 +152,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   };
 
   const opener = (id: HomePart | MorePart) => <TabOpener id={id} />;
+  const polish = usePolish();
   const more = homeTabs.filter((x) => x.id !== active);
 
   return (
@@ -212,6 +215,9 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
             </ul>
           </nav>
 
+          {polish ? (
+            <PolishFooter onOpen={(id) => open(id)} />
+          ) : (
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-4 text-sm text-muted">
             <span>
               Design preview: everyone here is a fictional sample Viber.{" "}
@@ -223,6 +229,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
               <span className="kicker">System status</span> <HealthStatus />
             </span>
           </footer>
+          )}
       </div>
       </div>
     </div>
@@ -233,6 +240,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
 function TabOpener({ id }: { id: HomeTabId }) {
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);
+  const voice = usePolish() ? chapterVoice[id] : undefined;
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -255,7 +263,16 @@ function TabOpener({ id }: { id: HomeTabId }) {
       <span className={t.n} aria-hidden="true">
         {tab.n}
       </span>
-      <h2 className={t.title}>{tab.label}</h2>
+      {voice ? (
+        // the /preview polish: a Vibers Connect style eyebrow over the title, a tagline under it
+        <div className={t.voice}>
+          <p className={t.eyebrow}>{voice.eyebrow}</p>
+          <h2 className={t.voiceTitle}>{tab.label}</h2>
+          <p className={t.tagline}>{voice.tagline}</p>
+        </div>
+      ) : (
+        <h2 className={t.title}>{tab.label}</h2>
+      )}
     </div>
   );
 }

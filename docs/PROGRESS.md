@@ -1175,3 +1175,14 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Tests: home-v2, club, sweep and home e2e gave 102 passed and 5 failed; after the fix below, the explore subset gave 8 passed. Of the 5 failures, 4 are known ("API OK" needs the backend, and club.spec "home is one page" was already failing). The 5th was the side wheel's 4th item failing contrast, so "Places to stay" was not added to the wheel. There is a new test for folding and verified-only stays. Unit tests: 131 passed.
 - 9:05 PM IST: on a phone, Explore's row of titles now sticks while you scroll: at the top of the chapter's box on Home, and under the top line on /explore. The open title scrolls into view.
 - 9:15 PM IST: on iPhone the date fields now shrink to their column (`min-w-0`, no native appearance), because Leaving was running past the card. Explore's sticky row of titles also gets its own layer, so Safari's 3D-transformed photo stack can't paint over it. ARPIT's 9:06 screenshot was probably taken before he pulled af7b588, which added the sticky row.
+
+### 2026-12-09, 9:50 PM IST: Vibers Connect polish, preview only (ARPIT)
+- ARPIT asked to study vibersconnect.com and bring its vibe and professional feel, without changing features, and then "don't change anything yet, just add everything under preview". The live site is unchanged. Everything is at **/preview**, which is the same Home with a `PolishContext` flag on (`features/polish/`).
+- Studied: the network blocks a browser from here, so I read the page text. It has short eyebrow lines over bold taglines ("Arrive in your own rhythm" / "Live your vibe, unfiltered."), one pattern for every section, numbered promise points, and a full footer.
+- What /preview adds:
+  - an eyebrow line and a tagline on every chapter clip
+  - "The Vibers Club promise" (01 Verified Vibers, 02 Venues with soul, 03 Plans over profiles) under Your vibe
+  - a full espresso footer: logo, "Find your stay. Find your trails. Find your people.", link columns (club tabs, Vibers Connect, more), © 2026 Vibers Connect Private Limited and system status
+  - tracked capital button labels, more air between sections, and a slight photo lift on hover
+- Palette, logo and features are untouched. Contents and the bell treat /preview like /home.
+- Tests: sweep (now with /preview), home-v2 and home e2e. After fixing the contrast of the footer's status text, everything passes except the known "API OK" test.
