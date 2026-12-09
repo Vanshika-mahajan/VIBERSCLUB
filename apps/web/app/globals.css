@@ -720,3 +720,16 @@ button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
 @media (prefers-reduced-motion: reduce) {
   .vc-ghost-face { animation: none; opacity: 0.6; }
 }
+
+/* iPhone Safari gives a date field its own width and ignores the column it sits in (ARPIT saw
+   Leaving run past the card, 2026-12-09): let it shrink to its column, at the usual field height */
+input[type="date"].field {
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 2.75rem;
+}
+input[type="date"].field::-webkit-date-and-time-value {
+  text-align: left;
+}

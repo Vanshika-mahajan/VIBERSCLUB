@@ -245,11 +245,11 @@ function YourTrip() {
       <fieldset>
         <legend className="text-sm font-semibold">When are you in Manali?</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">
-          <label className="text-sm">
+          <label className="min-w-0 text-sm">
             <span className="block text-muted">Arriving</span>
             <input type="date" className="field mt-1" value={me.dateFrom} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
           </label>
-          <label className="text-sm">
+          <label className="min-w-0 text-sm">
             <span className="block text-muted">Leaving</span>
             <input type="date" className="field mt-1" value={me.dateTo} min={me.dateFrom || undefined} onChange={(e) => actions.updateMe({ dateTo: e.target.value })} />
           </label>

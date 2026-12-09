@@ -57,7 +57,7 @@ export function ExploreParts({ inline = false }: { inline?: boolean }) {
     <div className="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)] md:gap-10">
       <ul
         ref={row}
-        className={`sticky z-10 -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
+        className={`sticky z-20 [transform:translateZ(0)] -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
           // the titles ride along while you scroll: under the top line on its own page, at the top of
           // the chapter's own scrolling box on Home (ARPIT, 2026-12-09)
           inline ? "top-0" : "top-[68px] md:top-[88px]"
