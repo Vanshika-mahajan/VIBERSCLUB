@@ -1119,3 +1119,6 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - Host an event: a real Date picker (today up to 6 months) replaces Today/Tomorrow/In N days. Interests are gone: **Description \*** is required (20+ characters) and the event's hashtags are made from it with the Discover text reader (`eventTags`), plus any #tags the host types, previewed live. Photos (optional, up to 4, shrunk on the device); the first is the cover on the Events tab, the rest show on the event page.
 - Review your Vibers: on an event you host, once it ends, you give each Viber who came stars and one line. Reviews show on their profile under "What Vibers say". Before the end, a "Demo: see it as after the event" link opens it for the demo.
 - Tests: unit 131 passed; typecheck and lint clean; e2e home-v2 (new host + photo + review test), demo, discover, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".
+
+## 2026-12-09, 5:15 PM IST: chapter clips swapped
+- This week (IV) now plays the clip Events had (`events.mp4`). Events (VI) plays ARPIT's new clip (`public/home/sections/events-dolomites.mp4`, from a Klickpin download, sound removed, 11.8 s, no end card; poster `.webp`). Rights to check before launch, like the other clips. The old `this-week.mp4` stays in the repo (Stay safe uses its poster).
