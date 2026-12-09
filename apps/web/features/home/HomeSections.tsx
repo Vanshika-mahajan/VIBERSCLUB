@@ -84,7 +84,7 @@ export function HomeSections({
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <div className="grid items-start gap-5 md:grid-cols-3">
-          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="You bring the vibe. We bring the tribe." className="md:col-span-2">
+          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="No bios. Just vibes." className="md:col-span-2">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
               <div className="mt-4 flex flex-wrap gap-2">
