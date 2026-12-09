@@ -1,5 +1,8 @@
 "use client";
 
+import { FoldParts } from "@/components/FoldParts";
+import { usePolish } from "@/features/polish/polish";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Empty, PageHeader, SampleBadge, toast } from "@/components/ui";
@@ -34,6 +37,7 @@ type When = "all" | "today" | "tomorrow";
 
 /** Quick plans: small things to do together, today and tomorrow. Tap Join and the plan's chat opens. */
 export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
+  const polish = usePolish();
   const today = useToday();
   const now = today?.getTime() ?? 0;
   const s = usePlansState();
@@ -106,6 +110,73 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         </div>
       </div>
 
+      {polish ? (
+        <FoldParts
+          inline={inline}
+          label="Parts of Quick plans"
+          parts={[
+            ...(mine.length > 0 ? [{ id: "mine", title: "Your plans", line: "The ones you said yes to.", node: (
+        <section aria-labelledby="mine" className="mb-12">
+          <h2 id="mine" className="kicker mb-3">Your plans</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {mine.map((p) => {
+              const st = planStatus(p, now);
+              return (
+                <li key={p.id}>
+                  <button type="button" onClick={() => setOpenId(p.id)} className="card flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left transition hover:border-ink">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{p.title}</span>
+                      <span className="block text-sm text-muted">
+                        {st === "ended" ? "Ended · chat closed" : st === "now" ? "Happening now" : whenLabel(p.startsAt, now)} · {peopleIn(s, p)} in
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-medium text-accent">Chat <span className="arrow">→</span></span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {iApprove(journey) &&
+            mine
+              .filter((p) => p.hostId === "me" && planStatus(p, now) !== "ended")
+              .map((p) => <Approvals key={p.id} plan={p} approved={journey.approved[p.id] ?? []} />)}
+        </section>
+            ) }] : []),
+            { id: "near", title: "Plans near you", line: "Close enough to walk. Fun enough to go.", node: <NearbyPlans /> },
+            { id: "open", title: "Open plans", line: "Spots left. Strangers welcome.", node: (
+      <section aria-labelledby="open">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <h2 id="open" className="font-display text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Open plans</h2>
+          <div className="flex gap-2" role="group" aria-label="When">
+            {(["all", "today", "tomorrow"] as When[]).map((w) => (
+              <button key={w} type="button" className="chip" aria-pressed={when === w} onClick={() => setWhen(w)}>
+                {w === "all" ? "Any time" : w === "today" ? "Today" : "Tomorrow"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Kind of plan">
+          <button type="button" className="chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>Everything</button>
+          {planKinds.map((k) => (
+            <button key={k.id} type="button" className="chip" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
+          ))}
+        </div>
+
+        {!today ? null : open.length === 0 ? (
+          <Empty>No open plans like that right now. Post one, and people nearby will see it.</Empty>
+        ) : (
+          <ul className="border-t border-line">
+            {open.map((p) => (
+              <PlanRow key={p.id} plan={p} now={now} left={spotsLeft(s, p)} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
+            ))}
+          </ul>
+        )}
+      </section>
+            ) },
+          ]}
+        />
+      ) : (
+        <>
       {mine.length > 0 && (
         <section aria-labelledby="mine" className="mb-12">
           <h2 id="mine" className="kicker mb-3">Your plans</h2>
@@ -164,6 +235,9 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           </ul>
         )}
       </section>
+
+        </>
+      )}
 
       {composing && today && (
         <Sheet label="New plan" onClose={() => setComposing(false)}>

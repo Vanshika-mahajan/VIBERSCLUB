@@ -1,5 +1,8 @@
 "use client";
 
+import { FoldParts } from "@/components/FoldParts";
+import { usePolish } from "@/features/polish/polish";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Cover, Empty, PageHeader, SampleBadge } from "@/components/ui";
@@ -22,6 +25,7 @@ const cab = (x: { starter: Starter }) => Number(x.starter.label.startsWith("Spli
  * One Connect button; messaging opens once they accept (mutual-only, as before).
  */
 export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
+  const polish = usePolish();
   const today = useToday();
   const me = useDemo((s) => s.me);
   const blocked = useDemo((s) => s.blocked);
@@ -109,6 +113,96 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         </p>
       </aside>
 
+      {polish ? (
+        <FoldParts
+          inline={inline}
+          label="Parts of Vibers like you"
+          parts={[
+            { id: "dates", title: "Here when you are", line: "Same dates, same valley.", node: (
+      <section aria-labelledby="on-dates">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="on-dates" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Here when you are</h2>
+            <p className="text-sm text-ink2">{mine ? `${rangeLabel(mine)} · ${onDates.length} Vibers` : " "}</p>
+          </div>
+          <div className="flex gap-2" role="group" aria-label="Who">
+            {(["all", "visiting", "local"] as Who[]).map((w) => (
+              <button key={w} type="button" className="chip" aria-pressed={who === w} onClick={() => setWho(w)}>
+                {w === "all" ? "Everyone" : w === "visiting" ? "Travellers" : "Locals"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!today ? null : onDates.length === 0 ? (
+          <Empty>Nobody on these dates yet. Try wider dates.</Empty>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+            {(all ? onDates : onDates.slice(0, 12)).map(({ v, stay, overlap, shared, starter }) => (
+              <PersonCard
+                key={v.id}
+                v={v}
+                starter={starter}
+                line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you`}
+                shared={shared}
+              />
+            ))}
+          </ul>
+        )}
+        {!all && onDates.length > 12 && (
+          <div className="mt-10 flex justify-center">
+            <button type="button" className="btn-ghost" onClick={() => setAll(true)}>
+              Show all {onDates.length}
+            </button>
+          </div>
+        )}
+      </section>
+            ) },
+            { id: "in-plans", title: "In your plans", line: "Already said yes to the same thing.", node: (
+      <section aria-labelledby="in-plans" className="mt-14">
+        <h2 id="in-plans" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">In your plans</h2>
+        <p className="mb-5 text-sm text-ink2">The people you are already doing something with.</p>
+        {inPlans.length === 0 ? (
+          <Empty>
+            Join a plan and the people in it show up here. <Link href="/plans" className="link">See quick plans</Link>
+          </Empty>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+            {inPlans.map(({ v, plan }) => (
+              <PersonCard key={v.id} v={v} line={`In ${plan}`} />
+            ))}
+          </ul>
+        )}
+      </section>
+            ) },
+            { id: "like-you", title: "Vibers like you, anywhere", line: "Same hashtags, any dates.", node: (
+      <section aria-labelledby="like-you" className="mt-16 border-t-2 border-ink pt-8">
+        <div className="mb-5">
+          <p className="kicker">Discover</p>
+          <h2 id="like-you" className="font-display mt-2 mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Vibers like you, anywhere</h2>
+          <p className="max-w-2xl text-sm text-ink2">People who share your interests and hashtags, whatever their place or dates. The more you share, the higher they come.</p>
+        </div>
+        {!today ? null : likeYou.length === 0 ? (
+          <Empty>Add a few interests to your vibe and the people who share them show up here.</Empty>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+            {(allLike ? likeYou : likeYou.slice(0, 8)).map(({ v, shared }) => (
+              <PersonCard key={v.id} v={v} line={`${v.status === "local" ? "Local" : "Traveller"} · ${areas[v.area].label} · ${shared.length} in common`} shared={shared} />
+            ))}
+          </ul>
+        )}
+        {!allLike && likeYou.length > 8 && (
+          <div className="mt-10 flex justify-center">
+            <button type="button" className="btn-ghost" onClick={() => setAllLike(true)}>
+              Show all {likeYou.length}
+            </button>
+          </div>
+        )}
+      </section>
+            ) },
+          ]}
+        />
+      ) : (
+        <>
       <section aria-labelledby="on-dates">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -184,6 +278,8 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

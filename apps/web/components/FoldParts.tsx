@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+export type FoldPart = { id: string; title: string; line: string; node: ReactNode };
+
+/**
+ * A chapter's parts, folded shut at first, like Explore (ARPIT, 2026-12-09: "just like explore, in other
+ * tabs also collapse all headings but keep them accessible while scrolling"). Opening one keeps the other
+ * titles beside it (a column on wide screens, a row on phones) that rides along while you scroll.
+ */
+export function FoldParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const toggle = (id: string) => setOpen((o) => (o === id ? null : id));
+  const row = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = row.current;
+    const on = ul?.querySelector<HTMLElement>('[aria-expanded="true"]');
+    if (!ul || !on || ul.scrollWidth <= ul.clientWidth) return;
+    ul.scrollTo({ left: on.closest("li")!.offsetLeft - 8, behavior: "smooth" });
+  }, [open]);
+
+  const part = parts.find((p) => p.id === open);
+  if (!part)
+    return (
+      <ul className="m-0 list-none border-b-2 border-ink p-0">
+        {parts.map((p) => (
+          <li key={p.id} className="border-t-2 border-ink">
+            <PartButton part={p} open={false} onClick={() => toggle(p.id)} />
+          </li>
+        ))}
+      </ul>
+    );
+
+  return (
+    <div className="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)] md:gap-10">
+      <ul
+        ref={row}
+        className={`sticky z-20 [transform:translateZ(0)] -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
+          inline ? "top-0" : "top-[68px] md:top-[88px]"
+        }`}
+        aria-label={label}
+      >
+        {parts.map((p) => (
+          <li key={p.id} className="shrink-0 md:shrink">
+            <PartButton part={p} open={p.id === open} compact onClick={() => toggle(p.id)} />
+          </li>
+        ))}
+      </ul>
+      <div id={`fold-${part.id}`} className="min-w-0">
+        {part.node}
+      </div>
+    </div>
+  );
+}
+
+function PartButton({ part, open, compact = false, onClick }: { part: FoldPart; open: boolean; compact?: boolean; onClick: () => void }) {
+  const look = open ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5";
+  return (
+    <h3 className="m-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? `fold-${part.id}` : undefined}
+        onClick={onClick}
+        className={`flex w-full cursor-pointer items-start gap-3 text-left transition-colors ${look} ${compact ? "border-2 border-ink px-3 py-2" : "px-1 py-4 md:px-2"}`}
+      >
+        <span className="min-w-0 flex-1">
+          <span className={`block font-display leading-tight font-bold tracking-[-0.02em] ${compact ? "text-[1rem]" : "text-[1.4rem] md:text-[1.7rem]"}`}>{part.title}</span>
+          <span className={`mt-1 block text-[0.82rem] leading-snug ${open ? "text-ivory/85" : "text-ink2"} ${compact ? "hidden md:block" : ""}`}>{part.line}</span>
+        </span>
+        <span className={`shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
+          ⌄
+        </span>
+      </button>
+    </h3>
+  );
+}

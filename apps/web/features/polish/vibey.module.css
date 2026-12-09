@@ -106,8 +106,8 @@
   animation: hop 2.2s cubic-bezier(0.3, 0, 0.3, 1) infinite;
 }
 @keyframes hop {
-  0%, 60%, 100% { transform: translateX(-50%) scaleX(-1) translateY(0); }
-  30% { transform: translateX(-50%) scaleX(-1) translateY(-14px) scale(1.02, 0.98); }
+  0%, 60%, 100% { translate: 0 0; scale: 1 1; }
+  30% { translate: 0 -14px; scale: 1.02 0.98; }
 }
 .hi {
   position: absolute;
@@ -197,8 +197,8 @@
   transform-origin: 50% 100%;
 }
 @keyframes sway {
-  0%, 100% { transform: translateX(-50%) rotate(-5deg); }
-  50% { transform: translateX(-50%) rotate(5deg); }
+  0%, 100% { rotate: -5deg; }
+  50% { rotate: 5deg; }
 }
 .note {
   position: absolute;
@@ -224,8 +224,8 @@
   transform-origin: 30% 100%;
 }
 @keyframes lean {
-  0%, 100% { transform: translateX(-50%) rotate(0); }
-  50% { transform: translateX(-50%) rotate(3deg) translateY(-2px); }
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  50% { rotate: 3deg; translate: 0 -2px; }
 }
 .glint {
   position: absolute;
@@ -292,6 +292,55 @@
   .path path {
     clip-path: none;
   }
+}
+
+/* every Vibey moves himself too, not only the things around him */
+.glide .art {
+  animation: dangle 2.6s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+@keyframes dangle {
+  0%, 100% { rotate: -6deg; }
+  50% { rotate: 6deg; }
+}
+.host .art {
+  animation: strum 0.9s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes strum {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -4px; rotate: 2deg; }
+}
+@keyframes type {
+  0% { translate: 0 0; }
+  100% { translate: 0 -2px; }
+}
+.week .art {
+  animation: type 0.5s ease-in-out infinite alternate, nod 3.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes nod {
+  0%, 70%, 100% { rotate: 0deg; }
+  80% { rotate: -4deg; }
+  90% { rotate: 2deg; }
+}
+.trail .art {
+  animation: wander 4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes wander {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: -4px -3px; rotate: -3deg; }
+  50% { translate: 0 0; rotate: 0deg; }
+  75% { translate: 4px -3px; rotate: 3deg; }
+}
+.camp .art {
+  animation: snooze 3s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes snooze {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1.03 0.97; }
 }
 
 /* the speech line under him */

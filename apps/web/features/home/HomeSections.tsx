@@ -241,7 +241,7 @@ function Card({ n, title, id, tone, line, className = "", children }: { n: strin
           </span>
         </button>
       </h2>
-      <div id={`${id}-body`} hidden={!open} className="flex flex-1 flex-col">
+      <div id={`${id}-body`} data-card={id} hidden={!open} className="flex flex-1 flex-col">
         {children}
       </div>
     </article>
