@@ -83,7 +83,7 @@ export function HomeSections({
         <VibeBackdrop />
         {/* three separate cards, each with its own job (ARPIT, 2026-12-09: replaced the single green block) */}
         <div className="relative grid gap-5 md:grid-cols-3">
-          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink bg-canvas/35 backdrop-blur-[3px] md:col-span-2">
+          <article aria-labelledby="vibe-title" className="flex flex-col border-2 border-ink bg-espresso/20 backdrop-blur-[2px] md:col-span-2">
             <CardHead n="1" title="Your vibe" id="vibe-title" tone="espresso" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
@@ -105,7 +105,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink bg-canvas/35 backdrop-blur-[3px]">
+          <article aria-labelledby="connections-title" className="flex flex-col border-2 border-ink bg-espresso/20 backdrop-blur-[2px]">
             <CardHead n="2" title="Connections" id="connections-title" tone="ink" />
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
@@ -119,7 +119,7 @@ export function HomeSections({
             </div>
           </article>
 
-          <article aria-labelledby="trip-title" className="border-2 border-ink bg-canvas/35 backdrop-blur-[3px] md:col-span-3">
+          <article aria-labelledby="trip-title" className="border-2 border-ink bg-espresso/20 backdrop-blur-[2px] md:col-span-3">
             <CardHead n="3" title="Your trip" id="trip-title" tone="sage" />
             <YourTrip />
           </article>
@@ -215,20 +215,33 @@ function VibeBackdrop() {
   useEffect(() => {
     const v = ref.current;
     if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.1 });
+    // Safari can turn down a play() made before the clip is ready, so try again once it can play
+    let seen = false;
+    const go = () => seen && v.paused && v.play().catch(() => {});
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen) go();
+      else v.pause();
+    });
     io.observe(v);
-    return () => io.disconnect();
+    v.addEventListener("canplay", go);
+    v.addEventListener("loadeddata", go);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("canplay", go);
+      v.removeEventListener("loadeddata", go);
+    };
   }, []);
   return (
     <>
-      <video ref={ref} className="absolute inset-0 h-full w-full object-cover" src="/home/sections/your-vibe.mp4" poster="/home/sections/your-vibe.webp" muted loop playsInline preload="metadata" aria-hidden="true" />
-      <div className="absolute inset-0 bg-espresso/25" aria-hidden="true" />
+      <video ref={ref} className="absolute inset-0 h-full w-full object-cover" src="/home/sections/your-vibe.mp4" poster="/home/sections/your-vibe.webp" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+      <div className="absolute inset-0 bg-espresso/35" aria-hidden="true" />
     </>
   );
 }
 
 function CardHead({ n, title, id, tone }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink" }) {
-  const look = tone === "espresso" ? "bg-espresso/70 text-ivory" : tone === "sage" ? "bg-sage/70 text-ivory" : "bg-transparent text-ink border-b-2 border-ink";
+  const look = tone === "espresso" ? "bg-espresso/50 text-ivory" : tone === "sage" ? "bg-sage/50 text-ivory" : "bg-transparent text-ink border-b-2 border-ink";
   return (
     <header className={`flex items-baseline gap-3 px-5 py-3 md:px-6 ${look}`}>
       <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
