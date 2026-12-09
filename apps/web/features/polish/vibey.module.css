@@ -1,0 +1,62 @@
+/* Vibey on /preview: the character, a gentle bob, and a small speech bubble under him */
+.vibey {
+  position: relative;
+  margin: 0 auto;
+  text-align: center;
+}
+.vibey img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.bob {
+  animation: bob 4.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none;
+  }
+}
+.says {
+  position: relative;
+  display: inline-block;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-line2);
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.says::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid var(--color-line2);
+  border-left: 1px solid var(--color-line2);
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+.name {
+  font-weight: 600;
+  margin-right: 4px;
+}

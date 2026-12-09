@@ -4,6 +4,7 @@ import { HealthStatus } from "@/components/HealthStatus";
 import { VIBERS_CONNECT_URL } from "@/features/events/VibersConnect";
 import { homeTabs } from "@/features/home/tabs/sections";
 import s from "./polish.module.css";
+import { Vibey } from "./Vibey";
 
 /** a footer like Vibers Connect's: a picture band with a two-tone line, big "+" links, a hairline bottom bar */
 export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number]["id"]) => void }) {
@@ -28,6 +29,7 @@ export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number
             </span>
           </span>
           <p className="mt-5 max-w-xs text-sm text-ivory/75">A Vibers Connect community, made in Manali.</p>
+          <Vibey pose="tent" says="Goodnight. See you at the next plan." size={130} className={s.footVibey} />
         </div>
         <nav aria-label="The club">
           <p className={s.smallHead}>The club</p>

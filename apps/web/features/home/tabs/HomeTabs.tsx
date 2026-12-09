@@ -283,7 +283,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   return (
     <>
       {opener}
-      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} vibey={voice.vibey} says={voice.says} as="h3" />
     </>
   );
 }

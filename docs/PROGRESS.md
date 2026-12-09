@@ -1200,3 +1200,11 @@ ARPIT said the first preview showed "no vibey added and nothing that reflects pr
 
 Tests: sweep, home-v2 and club e2e gave 89 passed and 2 failed. Both failures are the known "home is one page" test. Unit tests: 131 passed. Typecheck and lint are clean.
 Next: ARPIT picks which parts go live on /home.
+
+## 2026-12-09, 10:45 PM IST: Vibey on /preview
+
+ARPIT: "this character is called vibey, i also want vibey across my website". Vibey's seven pictures come from vibersconnect.com (`/media/vibers/vibey/`) and are copied to `public/vibey/`. Six are poses and one is an animated loop with headphones.
+- Every chapter on /preview now opens with Vibey above its heading, in the pose that fits it, with a short speech line. For example, Quick plans has Vibey with a campfire and guitar: "I bring the guitar. You bring the marshmallows." Explore has the magnifying glass: "Found a secret spot. Telling only you."
+- The footer has Vibey in his tent saying "Goodnight. See you at the next plan."
+- `features/polish/Vibey.tsx`: the still poses bob gently, and the bob is off under reduced motion.
+- Only /preview changed. Tests: sweep and home-v2 e2e passed.
