@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Notification01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { PostButton } from "@/components/PostButton";
+import { MusicButton } from "@/components/BackgroundMusic";
 import { notesFor, unseen } from "@/lib/demo/notifications";
 import { useNearby } from "@/features/trust/useNearby";
 import { useDemo, type DemoState } from "@/lib/demo/store";
@@ -37,6 +38,7 @@ export function TopBar() {
       )}
       <div className="vc-top">
         <PostButton />
+        <MusicButton />
         {pathname === "/home" && <Bell />}
         <Link
           href="/profile"

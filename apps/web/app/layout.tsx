@@ -6,6 +6,7 @@ import "@fontsource-variable/manrope";
 import { AppNav } from "@/components/AppNav";
 import { Handover } from "@/components/handover/Handover";
 import { SoundEffects } from "@/components/SoundEffects";
+import { BackgroundMusic } from "@/components/BackgroundMusic";
 import { Toaster } from "@/components/ui";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AppNav />
         <SoundEffects />
+        <BackgroundMusic />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-[72px] pb-32 md:px-10 md:pt-[92px]">
           {children}
         </main>

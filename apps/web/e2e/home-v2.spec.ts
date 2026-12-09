@@ -131,3 +131,13 @@ test("a chat's name opens that Viber's profile", async ({ page }) => {
   await page.getByRole("link", { name: "See Tashi's profile" }).click();
   await expect(page).toHaveURL(/\/vibers\/tashi/);
 });
+
+test("the site's music has an on/off speaker in the top line", async ({ page }) => {
+  await page.goto("/home");
+  const speaker = page.getByRole("button", { name: "Background music" });
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await speaker.click();
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Background music" })).toHaveAttribute("aria-pressed", "false");
+});

@@ -1144,3 +1144,11 @@ ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
 - In a chat, tapping the person's picture or name opens their profile at `/vibers/[id]`.
 - Tests: home, sweep, home-v2 and discover e2e all passed, apart from the known "API OK" test that needs the backend.
 - 7:40 PM IST: "zero opaqueness". The Your vibe cards, title strips and date fields now have no fill and no blur. The box lines are ivory at 40%, and the type stays ivory with a soft shadow over the clip's 35% veil. Tests: sweep and home-v2 e2e, 56 passed.
+
+### 2026-12-09, 7:50 PM IST: background music (ARPIT)
+- ARPIT's "block-party-signal" (4 min) is now the site's music: `public/music/block-party-signal.mp3`, re-encoded at 112 kbps with a soft fade at the start and end, looping.
+- How it plays (`lib/music.ts`, `components/BackgroundMusic.tsx`):
+  - It starts on the first tap, click or key, because browsers block sound before that, and fades in to 32% volume.
+  - It pauses while the tab is hidden, and on the painted intro pages, which have their own sound.
+- A speaker button in the top line turns it off and on, and the choice is remembered in this browser. It is on by default.
+- Tests: home, sweep, home-v2 and discover e2e gave 84 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend. A new test covers the speaker. The file loads only after the first click, which I checked.
