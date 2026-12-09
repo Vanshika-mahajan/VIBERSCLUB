@@ -5,12 +5,13 @@ import s from "./vibey.module.css";
 /**
  * Vibey on Vibers Club. Vibers Connect's Vibey in the club's own poses (ARPIT made the eight poses from
  * Vibey's own pictures, 2026-12-10; cut out to public/vibey/pose-*.webp). Each pose moves as a whole
- * character, with small extras around him: steam, +1s, greetings, notes, glints, lantern glow.
+ * character, with small extras. Your vibe (glide) plays Vibers Connect's own animated Vibey, sipping on a rock
+ * (ARPIT, 2026-12-10); the others have small extras around him: steam, +1s, greetings, notes, glints, lantern glow.
  */
 export type VibeyScene = "glide" | "host" | "wave" | "week" | "trail" | "gig" | "seek" | "camp";
 
 const ART: Record<VibeyScene, { src: string; alt: string }> = {
-  glide: { src: "vibe", alt: "Vibey sipping a coffee, happy" },
+  glide: { src: "loop", alt: "Vibey sitting on a rock, sipping from his mug" },
   host: { src: "host", alt: "Vibey holding up a +1 sign" },
   wave: { src: "wave", alt: "Vibey waving hello with a big smile" },
   week: { src: "week", alt: "Vibey flipping a desk calendar to December" },
@@ -27,14 +28,8 @@ export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScen
         {scene === "camp" && <span className={s.glow} aria-hidden="true" />}
         <div className={s.art} role="img" aria-label={ART[scene].alt}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/vibey/pose-${ART[scene].src}.webp`} alt="" draggable={false} />
+          <img src={scene === "glide" ? "/vibey/loop.webp" : `/vibey/pose-${ART[scene].src}.webp`} alt="" draggable={false} />
         </div>
-        {scene === "glide" && (
-          <>
-            <span className={`${s.steam} ${s.m1}`} aria-hidden="true" />
-            <span className={`${s.steam} ${s.m2}`} aria-hidden="true" />
-          </>
-        )}
         {scene === "host" && (
           <>
             <span className={`${s.join} ${s.j1}`} aria-hidden="true">+1 Riya</span>

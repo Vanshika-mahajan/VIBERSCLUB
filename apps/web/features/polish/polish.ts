@@ -25,7 +25,7 @@ export const chapterVoice: Record<string, Voice> = {
     soft: "you were looking for.",
     sub: "Tell us your vibe and your dates. We bring the people, the plans and the places.",
     vibey: "glide",
-    says: "Coffee in hand, looking for your people.",
+    says: "Chai on a rock, waiting for your people.",
   },
   plans: {
     eyebrow: "Spontaneous, never sketchy",

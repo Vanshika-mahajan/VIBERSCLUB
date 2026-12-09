@@ -28,7 +28,7 @@
 }
 
 /* glide (Your vibe): sips his coffee, steam curls up */
-.glide .art { animation: sip 3.2s ease-in-out infinite; }
+.glide .art { animation: none; }
 @keyframes sip {
   0%, 100% { rotate: 0deg; scale: 1 1; }
   40% { rotate: -3deg; scale: 1.01 1.02; }
