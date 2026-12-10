@@ -11,6 +11,7 @@ import { areas, intents, interestById } from "@/lib/taxonomy";
 import { Albums } from "./Albums";
 import { TrustCertificate } from "@/features/trust/TrustCertificate";
 import { usePolish } from "@/features/polish/polish";
+import { Vibey } from "@/features/polish/Vibey";
 import { ProfileLists } from "./ProfileLists";
 import s from "./profile.module.css";
 
@@ -55,8 +56,11 @@ export function ProfileHome() {
             </li>
           </ul>
         </div>
+        {/* /preview: Vibey drops by your cover */}
+        {polish && <Vibey scene="wave" says="That's you. Looking good." size={130} className={s.coverVibey} />}
       </header>
 
+      <div data-area="about">
       {me.vibe && <p className={s.bio} data-skin="note">&ldquo;{me.vibe}&rdquo;</p>}
       {(me.interests.length > 0 || me.intents.length > 0) && (
         <p className={s.tags} data-skin="tags">
@@ -70,14 +74,17 @@ export function ProfileHome() {
           ))}
         </p>
       )}
+      </div>
 
-      <div className="my-8 max-w-xl">
+      <div className="my-8 max-w-xl" data-area="trust">
         <TrustCertificate c={{ name: me.name || "You", phone: true, id: idChecked, plansDone: 0, vibersMet: connected, since: "Dec 2026", level: "none" }} mine onVerify={() => setIdChecked(true)} />
       </div>
 
-      <Albums />
+      <div data-area="albums">
+        <Albums />
+      </div>
 
-      <section aria-labelledby="posts-title" className={s.postsWrap}>
+      <section aria-labelledby="posts-title" className={s.postsWrap} data-area="posts">
         <h2 id="posts-title" className={s.tabTitle}>
           <HugeiconsIcon icon={GridIcon} size={16} /> Posts
         </h2>
@@ -110,7 +117,7 @@ export function ProfileHome() {
         )}
       </section>
 
-      <section aria-labelledby="lists-title" className={s.listsWrap}>
+      <section aria-labelledby="lists-title" className={s.listsWrap} data-area="lists">
         <h2 id="lists-title" className={s.tabTitle}>
           Your lists
           <span className={s.onlyYou}>

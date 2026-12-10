@@ -994,3 +994,93 @@ html[data-polish] .vc-band {
     filter: hue-rotate(0deg);
   }
 }
+
+/* /preview profile layout (ARPIT, 2026-12-10: "change the profile's layout to make it more attractive").
+   A full-width cover with big numbers, then two columns on wide screens: your vibe and tags beside your
+   albums, the trust passport full width as the centrepiece, then posts, and your lists in even columns. */
+.vc-polish [data-skin="profile"] {
+  max-width: 72rem;
+}
+@media (min-width: 1024px) {
+  .vc-polish [data-skin="profile"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-areas:
+      "cover cover"
+      "about albums"
+      "trust trust"
+      "posts posts"
+      "lists lists";
+    column-gap: 48px;
+    align-items: start;
+  }
+  .vc-polish [data-skin="profile"] > [data-skin="cover"] { grid-area: cover; }
+  .vc-polish [data-skin="profile"] > [data-area="about"] { grid-area: about; }
+  .vc-polish [data-skin="profile"] > [data-area="trust"] {
+    grid-area: trust;
+    max-width: none;
+    width: 100%;
+  }
+  .vc-polish [data-skin="profile"] > [data-area="trust"] > * {
+    margin-inline: auto;
+  }
+  .vc-polish [data-skin="profile"] > [data-area="albums"] { grid-area: albums; }
+  .vc-polish [data-skin="profile"] > [data-area="posts"] { grid-area: posts; }
+  .vc-polish [data-skin="profile"] > [data-area="lists"] { grid-area: lists; }
+  .vc-polish [data-area="lists"] > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+/* the cover: bigger picture and name, numbers stacked big over small words */
+.vc-polish [data-skin="cover"] {
+  padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 48px);
+  overflow: hidden;
+}
+.vc-polish [data-skin="cover"] h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.vc-polish [data-skin="cover"] > :first-child {
+  width: clamp(88px, 11vw, 136px) !important;
+  height: clamp(88px, 11vw, 136px) !important;
+  font-size: clamp(2rem, 4vw, 3.2rem) !important;
+  box-shadow: 0 0 0 4px #d5851f;
+}
+.vc-polish [data-skin="stats"] {
+  gap: 10px;
+}
+.vc-polish [data-skin="stats"] li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 96px;
+  padding: 8px 14px 10px;
+  font-size: 0.8rem;
+}
+.vc-polish [data-skin="stats"] li b {
+  font: 700 1.8rem/1 var(--font-display);
+}
+/* the lists sit side by side, so the gap between chapters doesn't apply */
+.vc-polish [data-area="lists"] section + section {
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  .vc-polish [data-skin="cover"] {
+    flex-wrap: wrap;
+  }
+  .vc-polish [data-skin="stats"] {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .vc-polish [data-skin="stats"] li {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px 8px;
+    font-size: 0.72rem;
+  }
+  .vc-polish [data-skin="stats"] li b {
+    font-size: 1.4rem;
+  }
+}

@@ -1285,3 +1285,10 @@ Tests: sweep and home-v2 e2e passed (66).
   - Explore: on the Explore parts.
   - He alternates between the left and right sides.
   - Tests: unit 131 of 131, sweep plus home-v2 e2e 66 of 66.
+- 2026-12-10: new profile layout on /preview/profile at ARPIT's request; the live /profile is unchanged.
+  - A bigger cover: a large photo with an amber ring, a big name, the numbers as big stubs, and Vibey waving "That's you. Looking good."
+  - Your vibe note and tags sit beside your albums.
+  - The trust passport is the full-width centrepiece, followed by posts.
+  - Your lists are in three even columns; a stray 72px chapter gap was staggering them.
+  - The CSS lives in `globals.css` under `.vc-polish`, with `data-area` markers in ProfileHome.
+  - Tests: the profile sweep passed, and unit tests are 131 of 131.
