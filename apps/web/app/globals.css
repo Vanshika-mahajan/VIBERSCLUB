@@ -994,3 +994,24 @@ html[data-polish] .vc-band {
     filter: hue-rotate(0deg);
   }
 }
+
+/* /preview only (ARPIT, 2026-12-10, after sentry.io): pulling past the top of the page shows the paper,
+   pulling past the bottom shows the espresso footer, not a stray colour. The page background follows the
+   scroll: paper all the way, espresso only at the very end. Home's chapters scroll inside their own box
+   once the tabs lock, so that box does the same (tabs.module.css). */
+@keyframes vc-overscroll {
+  0%,
+  99% {
+    background-color: var(--color-canvas);
+  }
+  100% {
+    background-color: var(--color-espresso);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  html[data-polish],
+  html[data-polish] body {
+    animation: vc-overscroll linear both;
+    animation-timeline: scroll(root);
+  }
+}

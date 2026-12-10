@@ -4,12 +4,15 @@ import { HealthStatus } from "@/components/HealthStatus";
 import { VIBERS_CONNECT_URL } from "@/features/events/VibersConnect";
 import { homeTabs } from "@/features/home/tabs/sections";
 import s from "./polish.module.css";
+import { Reward } from "./Reward";
 import { Vibey } from "./Vibey";
 
 /** a footer like Vibers Connect's: a picture band with a two-tone line, big "+" links, a hairline bottom bar */
 export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number]["id"]) => void }) {
   return (
-    <footer className="vc-bleed mt-24 bg-espresso text-ivory" data-tone="dark">
+    <>
+    <Reward onOpen={onOpen} />
+    <footer className="vc-bleed bg-espresso text-ivory" data-tone="dark">
       <div className={s.footBand}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/home/sections/day-plans-clouds.webp" alt="" loading="lazy" />
@@ -86,5 +89,6 @@ export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number
         </span>
       </div>
     </footer>
+    </>
   );
 }

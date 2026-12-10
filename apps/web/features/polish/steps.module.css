@@ -1,0 +1,168 @@
+/* How the club works (Steps.tsx): a row of giant words over a carousel of cards, after sentry.io */
+.steps {
+  position: relative;
+  margin: 5rem 0 2rem;
+  overflow: hidden;
+  padding-bottom: 12px;
+}
+
+/* the giant words: the middle one in espresso, its neighbours faint */
+.words {
+  position: relative;
+  height: clamp(3.6rem, 10vw, 8.6rem);
+  margin: 18px 0 26px;
+}
+.word {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  white-space: nowrap;
+  font: 700 clamp(3rem, 9vw, 7.8rem) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--color-espresso);
+  transition:
+    transform 0.75s cubic-bezier(0.34, 1.32, 0.5, 1),
+    opacity 0.5s;
+}
+/* drawn as decoration (the row repeats the cards' own headings for the eye only) */
+.word::before {
+  content: attr(data-text);
+}
+.word[data-d="1"] {
+  opacity: 0.16;
+}
+.word[data-d="2"] {
+  opacity: 0;
+}
+
+/* the cards: one in the middle, its neighbours peeking in from the sides */
+.track {
+  position: relative;
+  height: clamp(420px, 46vw, 470px);
+  touch-action: pan-y;
+  user-select: none;
+}
+.card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(760px, 84vw);
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  border: 1.5px solid var(--color-espresso);
+  background: var(--color-surface);
+  overflow: hidden;
+  transform: translateX(-50%);
+  transition:
+    transform 0.75s cubic-bezier(0.34, 1.32, 0.5, 1),
+    opacity 0.5s;
+}
+.card[data-d="-1"] {
+  transform: translateX(calc(-50% - min(760px, 84vw) - 28px)) rotate(-2deg) scale(0.92);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.card[data-d="1"] {
+  transform: translateX(calc(-50% + min(760px, 84vw) + 28px)) rotate(2deg) scale(0.92);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.card[data-d="2"],
+.card[data-d="-2"] {
+  opacity: 0;
+  transition: none;
+  transform: translateX(calc(-50% + 2 * (min(760px, 84vw) + 28px)));
+}
+.pic {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 40px);
+}
+.n {
+  font: 600 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.24em;
+  color: var(--color-ink2);
+}
+.title {
+  margin: 0;
+  font: 700 clamp(1.5rem, 2.6vw, 2.2rem) / 1.05 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.line {
+  margin: 0 0 8px;
+  color: var(--color-ink2);
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .card {
+    grid-template-columns: 1fr;
+    grid-template-rows: 44% 1fr;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+  padding-bottom: 4px;
+}
+.arrowBtn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-espresso);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-espresso);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.arrowBtn:hover {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+/* 24px to tap, an 8px dot to see */
+.dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--color-espresso);
+  border-radius: 999px;
+  transition: background 0.2s, inset 0.2s;
+}
+.dot[aria-current]::after {
+  inset: 7px;
+  background: var(--color-cta);
+  border-color: var(--color-cta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .card {
+    transition: none;
+  }
+}

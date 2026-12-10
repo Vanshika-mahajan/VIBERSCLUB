@@ -1,0 +1,79 @@
+/* the reward at the bottom of Home (Reward.tsx): giant letters standing on the footer, a card on them */
+.reward {
+  position: relative;
+  margin-top: 6rem;
+  padding-top: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: clip;
+}
+/* the letters' feet sink into the espresso footer that follows */
+.giant {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  font: 800 8.9vw/0.78 var(--font-display);
+  letter-spacing: -0.05em;
+  color: var(--color-espresso);
+  translate: 0 0.1em;
+}
+.card {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  z-index: 1;
+  width: min(560px, 88vw);
+  padding: 26px 28px 24px;
+  border: 1.5px solid var(--color-espresso);
+  border-radius: 14px;
+  background: var(--color-sage);
+  color: var(--color-ivory);
+  text-align: center;
+  transform: translateX(-50%) rotate(-2.5deg);
+}
+/* Vibey stands on the card's top edge and climbs up over it */
+.perch {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 1.5px;
+}
+.perch figure {
+  margin: 0;
+}
+.title {
+  margin: 0;
+  font: 700 clamp(1.05rem, 1.9vw, 1.35rem) / 1.25 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.ghost {
+  border-color: var(--color-ivory) !important;
+  color: var(--color-ivory) !important;
+}
+.ghost:hover {
+  background: var(--color-ivory) !important;
+  color: var(--color-espresso) !important;
+}
+@media (max-width: 640px) {
+  .reward {
+    padding-top: 140px;
+  }
+  .card {
+    bottom: auto;
+    transform: rotate(-2deg);
+    position: relative;
+    left: auto;
+    margin: 0 auto 16px;
+    order: -1;
+    z-index: 1;
+  }
+}

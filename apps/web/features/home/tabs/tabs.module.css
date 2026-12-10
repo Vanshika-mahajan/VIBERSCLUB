@@ -353,3 +353,45 @@
     height: 64svh;
   }
 }
+
+/* /preview only: the open chapter's own scroll box ends in espresso when pulled past its end, under the
+   footer (the page itself does the same in globals.css, vc-overscroll) */
+@keyframes overscroll {
+  0%,
+  99% {
+    background-color: var(--color-canvas);
+  }
+  100% {
+    background-color: var(--color-espresso);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  :global(html[data-polish]) .area[data-locked] .scroller {
+    animation: overscroll linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
+/* /preview only (after sentry.io's hero): a chapter's huge title tips over and sinks as you scroll
+   past its clip. Pure CSS, tied to the scroll; still where the browser lacks scroll timelines or
+   motion is reduced. */
+@keyframes titleTilt {
+  to {
+    rotate: -6deg;
+    translate: 0 45%;
+    opacity: 0.2;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .opener:has(.voice) {
+      view-timeline: --vc-opener block;
+    }
+    .voiceTitle {
+      transform-origin: 20% 100%;
+      animation: titleTilt linear both;
+      animation-timeline: --vc-opener;
+      animation-range: exit 0% exit 70%;
+    }
+  }
+}

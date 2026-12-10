@@ -1285,3 +1285,19 @@ Tests: sweep and home-v2 e2e passed (66).
   - Explore: on the Explore parts.
   - He alternates between the left and right sides.
   - Tests: unit 131 of 131, sweep plus home-v2 e2e 66 of 66.
+
+## 2026-12-10, 7:20 PM to 8:15 PM IST: ideas from sentry.io (/preview only)
+
+- ARPIT liked sentry.io's marketing site and picked 5 of 10 ideas after the research (1, 2, 3, 7 and 9). ARPIT dropped the places river and the bold sideways headings. The "real screens as pictures" idea was explained and is waiting on ARPIT. Sentry's site (Astro) gets nearly all its motion from CSS scroll-driven animations plus small Web Animations scripts, so that is how these are built too. No new library.
+  - 9, overscroll colours: pulling past the top shows the paper, and pulling past the bottom shows espresso. It covers both the page and the locked chapter box (`vc-overscroll` in `globals.css`, `overscroll` in `tabs.module.css`).
+  - 2, a giant title that tilts: each chapter's huge opener title tips over by 6° and sinks as you scroll past its clip (`titleTilt`, a view timeline on the opener).
+  - 3, how the club works: a carousel at the end of Your vibe (`features/polish/Steps.tsx`). Giant words ("Set dates. Meet Vibers. Make plans. Stay safe.") slide with four cards, and each card opens its chapter. It moves on by itself every 4.2 s and stops on hover, focus or touch. It can be swiped, and it is still under reduced motion.
+  - 1, Vibey reacts (`useVibeyReacts` in `Vibey.tsx`):
+    - He climbs up from behind his edge as he scrolls into view.
+    - He ducks when the mouse comes near, then peeks back up after 1.3 s.
+    - He jolts with an amber burst when poked.
+    - He leans toward the pointer.
+  - 7, the footer reward (`features/polish/Reward.tsx`): a giant VIBERS CLUB above the footer, with a tilted sage card: "You scrolled all the way. Your reward: one last plan." It has Make a plan and Find your Vibers buttons, and Vibey stands on the card.
+- Scroll-linked parts need scroll timelines (Chrome, Edge, recent Safari). Other browsers show the still version.
+- Tests: lint 0 errors, typecheck clean, unit 131 of 131. The sweep passed 42 of 42 after the carousel's faint words were drawn as decoration (axe had flagged their contrast).
+- Next: ARPIT previews /preview and says what goes live.

@@ -309,3 +309,59 @@
 .perchVibey .hi {
   display: none;
 }
+
+/* Vibey reacts (ARPIT, 2026-12-10, after sentry.io; the moves are in useVibeyReacts in Vibey.tsx).
+   The stage is cut off at his feet, so whatever he stands on hides him when he ducks or rises. */
+.stage {
+  clip-path: inset(-80% -90% 0 -90%);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rise,
+.react {
+  position: absolute;
+  inset: 0;
+}
+.rise {
+  transform-origin: 50% 100%;
+  transition: rotate 0.5s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.react {
+  transform-origin: 50% 100%;
+}
+/* a spiky amber burst behind him when poked */
+.burst {
+  position: absolute;
+  left: 15%;
+  bottom: 10%;
+  width: 70%;
+  aspect-ratio: 1;
+  background: var(--color-cta);
+  clip-path: polygon(50% 0, 59% 33%, 93% 18%, 70% 45%, 100% 62%, 64% 64%, 72% 100%, 50% 74%, 26% 98%, 34% 64%, 0 58%, 30% 44%, 8% 16%, 41% 32%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* he climbs up from behind his edge as he scrolls into view */
+@keyframes riseIn {
+  from {
+    translate: 0 75%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: riseIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    cursor: default;
+  }
+}

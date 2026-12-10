@@ -8,6 +8,7 @@ import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./section
 import t from "./tabs.module.css";
 import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
+import { Steps } from "@/features/polish/Steps";
 import { SectionHead } from "@/features/polish/SectionHead";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
@@ -187,6 +188,8 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
           ) : (
             <HomeSections only={active} post={post} opener={opener} />
           )}
+
+          {polish && active === "your-vibe" && <Steps onOpen={(id) => open(id)} />}
 
           <nav aria-label="More in the club" className={t.more}>
             <p className="kicker">More in the club</p>
