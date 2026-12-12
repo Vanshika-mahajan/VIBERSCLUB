@@ -1292,3 +1292,10 @@ Tests: sweep and home-v2 e2e passed (66).
   - Your lists are in three even columns; a stray 72px chapter gap was staggering them.
   - The CSS lives in `globals.css` under `.vc-polish`, with `data-area` markers in ProfileHome.
   - Tests: the profile sweep passed, and unit tests are 131 of 131.
+
+## 2026-12-12: profile reimagined as a magazine feature (demo)
+
+- New demo page `/preview/profile-v2` (`features/profile-v2/`), from ARPIT's reference mock: full-bleed cover with an issue strip, square portrait, Syne masthead name, dates and verified age, one amber action (Edit profile, or Connect when viewing "as a Viber"), the vibe as a pull quote, big figures, chapter tabs I to V (About, Plans, Posts, Connections, Events), and an espresso members' card with "The fine print, checked" (phone, age via DigiLocker, ID, record). Flags stay hidden unless red. `/preview/profile` and `/profile` are unchanged.
+- Sample facts (member number, dates, age, vouches, past plans) are fixed demo data until M2.
+- Tests: typecheck and lint clean (4 old warnings); Vitest all passed; sweep e2e for the new page passed on phone and desktop.
+- Next: ARPIT reviews and picks what goes live.
