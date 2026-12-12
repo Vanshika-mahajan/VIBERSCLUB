@@ -18,6 +18,7 @@ import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { WhoJoins } from "@/features/trust/WhoJoins";
+import { AgeCheckRow } from "@/features/trust/AgeCheck";
 import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
@@ -260,6 +261,9 @@ function YourTrip() {
   const me = useDemo((st) => st.me);
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
+      <div className="md:col-span-3">
+        <AgeCheckRow />
+      </div>
       <fieldset>
         <legend className="text-sm font-semibold">When are you in Manali?</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">

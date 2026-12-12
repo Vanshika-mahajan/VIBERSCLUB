@@ -115,9 +115,15 @@ type Stored = {
   reviews: Record<string, Record<string, HostReview>>;
   /** plans near me (rings may be "any", anywhere): alerts on, how many rings of hexagons, and a hexagon from my phone if I shared one */
   nearby: { on: boolean; rings: Reach; cell: string | null };
+  /** my age check (ARPIT, 2026-12-12): the birth date an official ID gave, how, and when. Never the document itself */
+  ageCheck: AgeCheck | null;
 };
+
+/** DigiLocker (Aadhaar, for India) or a passport/ID scan with a selfie (for visitors from abroad) */
+export type AgeMethod = "digilocker" | "id";
+export type AgeCheck = { dob: string; method: AgeMethod; at: number };
 const KEY = "vibers.journey.v1";
-const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], reviews: {}, nearby: { on: true, rings: 2, cell: null } });
+const fresh = (): Stored => ({ version: 1, gender: null, approveJoins: null, asked: [], approved: {}, starters: {}, flags: [], reviews: {}, nearby: { on: true, rings: 2, cell: null }, ageCheck: null });
 
 let stored: Stored = fresh();
 let loaded = false;
@@ -188,6 +194,13 @@ export const journeyActions = {
   },
   setNearby(patch: Partial<Stored["nearby"]>) {
     set((s) => ({ ...s, nearby: { ...s.nearby, ...patch } }));
+  },
+  /** in the demo the birth date is typed; the real check (M1) reads it from DigiLocker or the ID vendor */
+  verifyAge(dob: string, method: AgeMethod) {
+    set((s) => ({ ...s, ageCheck: { dob, method, at: Date.now() } }));
+  },
+  clearAgeCheck() {
+    set((s) => ({ ...s, ageCheck: null }));
   },
   reset() {
     set(() => fresh());

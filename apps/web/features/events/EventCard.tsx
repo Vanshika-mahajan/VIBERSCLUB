@@ -9,6 +9,7 @@ import { useToday } from "@/lib/demo/useToday";
 import { areas } from "@/lib/taxonomy";
 import { propertyAt } from "@/lib/demo/journey";
 import { VerifiedBadge } from "@/features/trust/bits";
+import { ageLabel } from "@/lib/demo/ages";
 
 export function EventCard({ e, compact = false, lead = false }: { e: DemoEvent; compact?: boolean; lead?: boolean }) {
   const today = useToday();
@@ -37,7 +38,7 @@ export function EventCard({ e, compact = false, lead = false }: { e: DemoEvent; 
         </h3>
         {propertyAt(e.meetingPoint)?.verified && <VerifiedBadge verified />}
         <p className="text-sm text-muted">
-          {areas[e.area].label} · {full ? "Full, waitlist open" : `${e.capacity - going} of ${e.capacity} seats left`}
+          {areas[e.area].label} · {e.ages ? `Ages ${ageLabel(e.ages)}` : "All ages"} · {full ? "Full, waitlist open" : `${e.capacity - going} of ${e.capacity} seats left`}
         </p>
         {host && !compact && (
           <p className="flex items-center gap-2 text-sm text-ink2">

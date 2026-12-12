@@ -12,8 +12,9 @@ import { isoDay, parseDay } from "@/lib/demo/dates";
 import { useToday } from "@/lib/demo/useToday";
 import { PHOTO_TYPES, shrinkPhotos } from "@/lib/demo/photos";
 import { VibersConnectLink } from "./VibersConnect";
+import { AGE_BANDS, ageLabel, customAgeError, type AgeRange } from "@/lib/demo/ages";
 
-type Errors = Partial<Record<"title" | "meetingPoint" | "date" | "time" | "capacity" | "price" | "description", string>>;
+type Errors = Partial<Record<"title" | "meetingPoint" | "date" | "time" | "capacity" | "price" | "description" | "ages", string>>;
 
 /**
  * Hashtags for an event, made from its description (ARPIT, 2026-12-09): interests the description
@@ -34,8 +35,12 @@ export const daysUntil = (date: string, today: Date) => {
   return Math.round((parseDay(date).getTime() - t.getTime()) / 86_400_000);
 };
 
-export function validate(f: { title: string; meetingPoint: string; date: string; time: string; capacity: number; priceInr: number; description: string }, today: Date): Errors {
+export function validate(f: { title: string; meetingPoint: string; date: string; time: string; capacity: number; priceInr: number; description: string; ages?: AgeRange }, today: Date): Errors {
   const e: Errors = {};
+  if (f.ages && !f.ages.label) {
+    const bad = customAgeError(f.ages.min, f.ages.max);
+    if (bad) e.ages = bad;
+  }
   if (f.title.trim().length < 4) e.title = "Give it a title of at least 4 characters.";
   if (!eventVenues().some((v) => v.name === f.meetingPoint)) e.meetingPoint = "Pick a Vibers Connect verified property. Events happen only there.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) e.date = "Pick a date.";
@@ -59,6 +64,11 @@ export function HostForm() {
   const [paid, setPaid] = useState(false);
   const [priceInr, setPrice] = useState(0);
   const [description, setDescription] = useState("");
+  // who it's for by age: open to everyone, one of the bands (by index), or a custom range (ARPIT, 2026-12-12)
+  const [ageMode, setAgeMode] = useState<"open" | "custom" | number>("open");
+  const [ageMin, setAgeMin] = useState(25);
+  const [ageMax, setAgeMax] = useState(35);
+  const ages: AgeRange | undefined = ageMode === "open" ? undefined : ageMode === "custom" ? { min: ageMin, max: ageMax } : AGE_BANDS[ageMode];
   const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const addPhotos = async (files: FileList | null) => {
@@ -75,7 +85,7 @@ export function HostForm() {
     ev.preventDefault();
     const now = new Date();
     const day = date || isoDay(new Date(now.getTime() + 86_400_000));
-    const f = { title, meetingPoint, date: day, time, capacity, priceInr: paid ? priceInr : 0, description };
+    const f = { title, meetingPoint, date: day, time, capacity, priceInr: paid ? priceInr : 0, description, ages };
     const e = validate(f, now);
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -87,6 +97,7 @@ export function HostForm() {
       interests: found,
       ...(tags.length ? { tags } : {}),
       ...(photos.length ? { photoUrl: photos[0], photos } : {}),
+      ...(ages ? { ages } : {}),
       id: `my-${Date.now().toString(36)}`,
       title: title.trim(),
       meetingPoint: meetingPoint.trim(),
@@ -174,6 +185,39 @@ export function HostForm() {
             {err("price")}
           </fieldset>
         </div>
+        <fieldset>
+          <legend className="font-bold">Who&apos;s it for?</legend>
+          <p className="mt-1 text-xs text-muted">Every Viber&apos;s age is checked with an ID, so only people in your range can join. Edge ages go up a band: 30 is in 30–40.</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Age group">
+            <button type="button" className="chip" aria-pressed={ageMode === "open"} onClick={() => setAgeMode("open")}>
+              Open to everyone
+            </button>
+            {AGE_BANDS.map((b, i) => (
+              <button key={b.label} type="button" className="chip" aria-pressed={ageMode === i} onClick={() => setAgeMode(i)}>
+                {b.label}
+              </button>
+            ))}
+            <button type="button" className="chip" aria-pressed={ageMode === "custom"} onClick={() => setAgeMode("custom")}>
+              Custom
+            </button>
+          </div>
+          {ageMode === "custom" && (
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <label className="block w-28">
+                <span className="text-sm text-muted">From age</span>
+                <input type="number" min={18} max={99} className="field mt-1" value={ageMin} onChange={(e) => setAgeMin(Number(e.target.value))} aria-invalid={!!errors.ages} aria-describedby="ages-error" />
+              </label>
+              <label className="block w-28">
+                <span className="text-sm text-muted">To age</span>
+                <input type="number" min={18} max={99} className="field mt-1" value={ageMax} onChange={(e) => setAgeMax(Number(e.target.value))} aria-invalid={!!errors.ages} aria-describedby="ages-error" />
+              </label>
+            </div>
+          )}
+          {err("ages")}
+          <p className="mt-2 text-sm text-ink2" aria-live="polite">
+            {ages ? `Only Vibers aged ${ageLabel(ages)} see a Join button.` : "Any verified Viber, 18 and up, can join."}
+          </p>
+        </fieldset>
         <label className="block">
           <span className="font-bold">
             Description <span aria-hidden="true" className="text-danger">*</span>

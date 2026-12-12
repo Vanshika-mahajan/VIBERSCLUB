@@ -14,6 +14,15 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-12: age groups on events and an age check (ARPIT)
+
+ARPIT asked for events that cater to an age group, and for every Viber's age to be authenticated at sign-up.
+- Host an event has "Who's it for?": Open to everyone, 18–30 … 80–90, or Custom (18 to 99). Edge ages count in the band that starts there (30 is in 30–40).
+- Event cards and pages show "Ages 18–30" or "All ages"; Events has an Age filter (Any age, Fits me, each band, Open to everyone).
+- Age check (`features/trust/AgeCheck.tsx`) in Home, Your vibe, Your trip: DigiLocker or passport/ID, then (demo only) the birth date is typed. Under 18 closes joining. Age-limited events ask for the check before Join.
+- The real check is proposed in [ADR-0021](adr/0021-verified-age-at-sign-up.md). The demo has no sign-up screen yet, so the check sits where onboarding happens today.
+- Tests: Vitest 136/136 (new `ages.test.ts`); lint has 1 error that was already there (`Date.now()` in HostForm's submit); e2e sweep, club and demo specs 75 passed, 2 failed (club "home is one page", already stale: Home shows one tab at a time, so its "Vibers like you" heading isn't on screen).
+
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
 
 ARPIT chose "Open Home first, keep intro aside" after the UX review found the intro (about 10.6 MB before Home) stood between visitors and the club.

@@ -33,3 +33,4 @@ To add one, copy `0000-template.md`, take the next number, and add a line to the
 | [0018](0018-lock-down-supabase-data-api.md) | Lock down Supabase's Data API; the backend is the only data path | Accepted |
 | [0019](0019-product-analytics-with-posthog.md) | Product analytics with PostHog, without personal data | Accepted |
 | [0020](0020-mobile-first-website-first.md) | Build a mobile-first website first; native app later | Accepted |
+| [0021](0021-verified-age-at-sign-up.md) | Verified age at sign-up, and age groups on events | Proposed |

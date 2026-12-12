@@ -8,6 +8,9 @@ import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
 import { ShareEvent } from "./ShareEvent";
 import { HostReviews } from "./HostReviews";
+import { useState } from "react";
+import { ageLabel } from "@/lib/demo/ages";
+import { AgeCheckSheet, AgeJoinNote, useAgeFit } from "@/features/trust/AgeCheck";
 
 export function EventScreen({ id }: { id: string }) {
   const hosted = useDemo((s) => s.hosted);
@@ -15,6 +18,8 @@ export function EventScreen({ id }: { id: string }) {
   const blocked = useDemo((s) => s.blocked);
   const today = useToday();
   const e = findEvent(id, hosted);
+  const fit = useAgeFit(e?.ages);
+  const [verifying, setVerifying] = useState(false);
 
   if (!e || blocked.includes(e.hostId)) {
     return (
@@ -97,6 +102,9 @@ export function EventScreen({ id }: { id: string }) {
           <p className="text-sm text-ink2">
             <b>Meet at:</b> {e.meetingPoint}, {areas[e.area].label}
           </p>
+          <p className="text-sm text-ink2">
+            <b>Who it&apos;s for:</b> {e.ages ? `Ages ${ageLabel(e.ages)}, checked by ID` : "Open to everyone, 18 and up"}
+          </p>
           {e.priceInr > 0 && <p className="rounded-[2px] bg-accent-wash/60 p-3 text-sm text-ink2">The host collects payment directly. Vibers Club doesn&apos;t take money in this version.</p>}
           {mine ? (
             <div className="space-y-2">
@@ -117,11 +125,14 @@ export function EventScreen({ id }: { id: string }) {
                 {rsvp === "going" ? "Leave event" : "Leave waitlist"}
               </button>
             </div>
-          ) : (
+          ) : fit.state === "ok" ? (
             <button type="button" className="btn w-full" onClick={join}>
               {full ? "Join waitlist" : "Join"}
             </button>
+          ) : (
+            <AgeJoinNote range={e.ages} onVerify={() => setVerifying(true)} />
           )}
+          {verifying && <AgeCheckSheet onClose={() => setVerifying(false)} />}
           <ShareEvent e={e} />
           <div className="flex items-center gap-3 border-t border-line pt-4">
             <Avatar name={mine ? "You" : (host?.name ?? "Host")} src={host?.photoUrl} size={42} />

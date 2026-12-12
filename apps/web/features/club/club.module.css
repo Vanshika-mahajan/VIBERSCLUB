@@ -1895,3 +1895,16 @@ select.mini2 {
   border-radius: 0;
   background: none;
 }
+
+/* who an event is for by age (ARPIT, 2026-12-12): a square espresso hairline label, not a hashtag */
+.ageTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}

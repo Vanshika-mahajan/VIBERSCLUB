@@ -1,3 +1,4 @@
+import { AGE_BANDS, type AgeRange } from "./ages";
 import type { AreaId, IntentId } from "@/lib/taxonomy";
 
 /**
@@ -30,6 +31,8 @@ export type DemoEvent = {
   photoUrl?: string;
   /** more photos the host added when publishing (the first one is also photoUrl, the cover) */
   photos?: string[];
+  /** who it is for by age; none = open to everyone (ARPIT, 2026-12-12) */
+  ages?: AgeRange;
   sample: boolean;
 };
 
@@ -100,6 +103,7 @@ export const events: DemoEvent[] = [
     priceInr: 800,
     description: "Warm, hypnotic techno outdoors. Safe ride home list at the gate; no phones on the dance floor, please.",
     photoUrl: pexels(3379257),
+    ages: AGE_BANDS[0],
     sample: true,
   },
   {
@@ -134,6 +138,7 @@ export const events: DemoEvent[] = [
     priceInr: 0,
     description: "Travellers and locals swap stories. Come with one, or just listen.",
     photoUrl: pexels(18988622),
+    ages: { min: 25, max: 45 },
     sample: true,
   },
   {
@@ -185,6 +190,7 @@ export const events: DemoEvent[] = [
     priceInr: 600,
     description: "Pick with the family, then a Himachali lunch under the trees: siddu, madra and fresh apple chutney.",
     photoUrl: pexels(28098320),
+    ages: AGE_BANDS[1],
     sample: true,
   },
   {

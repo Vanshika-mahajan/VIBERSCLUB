@@ -19,6 +19,8 @@ import { toast } from "@/components/ui";
 import { useToday } from "@/lib/demo/useToday";
 import { Photo, SampleTag, useMyThought } from "./shared";
 import s from "./club.module.css";
+import { AGE_BANDS, ageLabel, fitsAge, inBand } from "@/lib/demo/ages";
+import { AgeCheckSheet, useMyAge } from "@/features/trust/AgeCheck";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -39,6 +41,9 @@ export function Events() {
   const thought = useMyThought();
   const today = useToday();
   const [filter, setFilter] = useState<Filter>("all");
+  const [age, setAge] = useState<AgeView>("any");
+  const myAge = useMyAge();
+  const [verifying, setVerifying] = useState(false);
 
   const list = useMemo(() => {
     const mine = new Set(thought.interests);
@@ -53,13 +58,19 @@ export function Events() {
         if (filter === "going") return Boolean(rsvps[e.id]);
         return true;
       })
+      .filter((e) => {
+        if (age === "any") return true;
+        if (age === "open") return !e.ages;
+        if (age === "mine") return myAge === null || fitsAge(e.ages, myAge);
+        return inBand(e.ages, AGE_BANDS[age]);
+      })
       .sort(
         (a, b) =>
           (filter === "you" ? fit(b.interests) - fit(a.interests) : 0) ||
           a.dayOffset - b.dayOffset ||
           a.time.localeCompare(b.time),
       );
-  }, [hosted, rsvps, blocked, filter, thought]);
+  }, [hosted, rsvps, blocked, filter, thought, age, myAge]);
 
   return (
     <section aria-labelledby="events-title" className={s.issue}>
@@ -102,6 +113,7 @@ export function Events() {
             {f.label}
           </button>
         ))}
+        <AgeFilter value={age} onChange={setAge} myAge={myAge} />
       </div>
       {list.length === 0 ? (
         <div className={s.empty}>
@@ -154,6 +166,9 @@ export function Events() {
                     · {e.time} · {areas[e.area].label}
                   </p>
                   <div className={s.chips} style={{ gap: 5 }}>
+                    <span className={s.ageTag} title={e.ages ? `For ages ${ageLabel(e.ages)}` : "Open to everyone"}>
+                      {e.ages ? `Ages ${ageLabel(e.ages)}` : "All ages"}
+                    </span>
                     {e.interests.slice(0, 3).map((i) => (
                       <span
                         key={i}
@@ -198,6 +213,14 @@ export function Events() {
                         {status === "going" ? "Going ✓" : "On the waitlist"} ·
                         Leave
                       </button>
+                    ) : myAge === null && e.ages ? (
+                      <button type="button" className={s.ghost} onClick={() => setVerifying(true)}>
+                        Verify age to join
+                      </button>
+                    ) : myAge !== null && !fitsAge(e.ages, myAge) ? (
+                      <span className={`${s.muted} ${s.small}`}>
+                        {myAge < 18 ? "18+ only" : `For ages ${ageLabel(e.ages)}`}
+                      </span>
                     ) : (
                       <button
                         type="button"
@@ -252,6 +275,7 @@ export function Events() {
             {f.label}
           </button>
         ))}
+        <AgeFilter value={age} onChange={setAge} myAge={myAge} />
       </div>
       {list.length === 0 ? (
         <div className={s.empty}>
@@ -304,6 +328,9 @@ export function Events() {
                     · {e.time} · {areas[e.area].label}
                   </p>
                   <div className={s.chips} style={{ gap: 5 }}>
+                    <span className={s.ageTag} title={e.ages ? `For ages ${ageLabel(e.ages)}` : "Open to everyone"}>
+                      {e.ages ? `Ages ${ageLabel(e.ages)}` : "All ages"}
+                    </span>
                     {e.interests.slice(0, 3).map((i) => (
                       <span
                         key={i}
@@ -348,6 +375,14 @@ export function Events() {
                         {status === "going" ? "Going ✓" : "On the waitlist"} ·
                         Leave
                       </button>
+                    ) : myAge === null && e.ages ? (
+                      <button type="button" className={s.ghost} onClick={() => setVerifying(true)}>
+                        Verify age to join
+                      </button>
+                    ) : myAge !== null && !fitsAge(e.ages, myAge) ? (
+                      <span className={`${s.muted} ${s.small}`}>
+                        {myAge < 18 ? "18+ only" : `For ages ${ageLabel(e.ages)}`}
+                      </span>
                     ) : (
                       <button
                         type="button"
@@ -379,6 +414,36 @@ export function Events() {
       )}
         </>
       )}
+      {verifying && <AgeCheckSheet onClose={() => setVerifying(false)} />}
     </section>
+  );
+}
+
+type AgeView = "any" | "open" | "mine" | number;
+
+/** the age filter beside the chips: any age, fits me (once my age is checked), open-to-all only, or a band */
+function AgeFilter({ value, onChange, myAge }: { value: AgeView; onChange: (v: AgeView) => void; myAge: number | null }) {
+  return (
+    <label className={s.chip} style={{ gap: 6 }}>
+      <span>Age</span>
+      <select
+        value={String(value)}
+        onChange={(e) => {
+          const v = e.target.value;
+          onChange(v === "any" || v === "open" || v === "mine" ? v : Number(v));
+        }}
+        style={{ background: "transparent", border: 0, font: "inherit", color: "inherit", cursor: "pointer" }}
+        aria-label="Filter events by age group"
+      >
+        <option value="any">Any age</option>
+        {myAge !== null && myAge >= 18 && <option value="mine">Fits me ({myAge})</option>}
+        {AGE_BANDS.map((b, i) => (
+          <option key={b.label} value={i}>
+            {b.label}
+          </option>
+        ))}
+        <option value="open">Open to everyone</option>
+      </select>
+    </label>
   );
 }
