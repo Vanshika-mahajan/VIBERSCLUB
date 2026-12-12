@@ -1299,3 +1299,4 @@ Tests: sweep and home-v2 e2e passed (66).
 - Sample facts (member number, dates, age, vouches, past plans) are fixed demo data until M2.
 - Tests: typecheck and lint clean (4 old warnings); Vitest all passed; sweep e2e for the new page passed on phone and desktop.
 - Next: ARPIT reviews and picks what goes live.
+- Same day, ARPIT asked for more options: three more layouts beside it, sharing data and chapters (`features/profile-v2/shared.tsx`), with an Option strip on each page to flip between them. B "The Letter" `/preview/profile-v2/letter` (centred crest, espresso band of figures, framed certificate of good standing). C "The Split" `/preview/profile-v2/split` (sticky photo column with the name on an espresso plate, right column scrolls). D "The Album" `/preview/profile-v2/album` (photo collage cover cut by the name, sage vibe band, figures as a sentence). Sweep e2e passed for all four on phone and desktop; Vitest 131 passed; typecheck and lint clean.

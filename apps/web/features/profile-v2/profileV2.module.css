@@ -549,3 +549,32 @@ a.rowTitle:hover {
     order: -1;
   }
 }
+
+/* ---------- option switcher (demo only) ---------- */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
+  font: 500 0.8rem/1.2 var(--font-sans);
+  border-bottom: 1px solid var(--line);
+}
+.optionsLabel {
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: var(--sage-ink);
+}
+.options a {
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+}
+.options a[aria-current="page"] {
+  border-bottom-color: var(--amber);
+}
+.options a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+}
