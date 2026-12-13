@@ -24,6 +24,7 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Round 3 (ARPIT chose to keep tuning): swirl curl like the sticker, hood front with a V, hands tucked into slanted pocket openings, cups turned further toward the viewer, taller shoes.
 - Round 4 (ARPIT: "getting closer, add more definition"): heavier sticker-weight outlines, stronger soft shading, glossy stripe on the band and cup rims, a thick hood roll with a V, sleeves that show outside the body, longer drawstrings, camera at eye level.
 - Round 5 (ARPIT: black outlines, cuter): near-black bolder outlines, bigger eyes set lower with two sparkles each, mouth and blush lower and pinker, head 10% bigger on the same body, camera refit.
+- Round 6 (ARPIT: hair not an antenna, hoodie should fit): the hair is now a soft teardrop dollop on the crown leaning right with one swirl stroke; the hoodie is rounder and as wide as the head, with a bigger hem and sleeves set into it.
 - Next: ARPIT's verdict on the look; then where Vibey lives on the site, and more poses or props (laptop, coffee, map) from the sheets.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro

@@ -181,6 +181,7 @@ function skullGeometry() {
   return g;
 }
 
+
 let skullForRays: THREE.Mesh | null = null;
 const ray = new THREE.Raycaster();
 /** Point on the front of the head at (x, y), plus the surface normal there. */
@@ -265,15 +266,38 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   head.add(part("skull", skullGeometry(), cream, 0.045));
 
   // the curl: a soft-serve tuft rising from the crown and tipping over to the right
-  const curl = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.02, 0.86, 0.38),
-    new THREE.Vector3(0.05, 1.05, 0.38),
-    new THREE.Vector3(0.12, 1.2, 0.37),
-    new THREE.Vector3(0.24, 1.27, 0.35),
-    new THREE.Vector3(0.35, 1.23, 0.34),
-    new THREE.Vector3(0.39, 1.13, 0.34),
-  ]);
-  head.add(part("curl", sweep(curl, (t) => 0.03 + 0.16 * (1 - t) ** 1.2, 48, 18), cream, 0.035));
+  // the hair: a soft dollop on the crown, leaning right, with one drawn stroke for the swirl
+  const tuftGeo = new THREE.SphereGeometry(1, 40, 28);
+  {
+    // a teardrop: round at the bottom left, narrowing to a tip at the top right
+    const tp = tuftGeo.getAttribute("position");
+    for (let k = 0; k < tp.count; k++) {
+      const y = tp.getY(k);
+      const taper = 1 - 0.8 * Math.max(0, y) ** 1.3;
+      tp.setXYZ(k, tp.getX(k) * taper + 0.35 * Math.max(0, y) ** 2, y, tp.getZ(k) * taper);
+    }
+    tuftGeo.computeVertexNormals();
+  }
+  tuftGeo.scale(0.34, 0.33, 0.24);
+  const tuft = part("curl", tuftGeo, cream, 0.022);
+  tuft.position.set(0.02, 1.0, 0.55);
+  tuft.rotation.set(0.25, 0, -0.25);
+  head.add(tuft);
+  const swirl = new THREE.Mesh(
+    sweep(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.1, 0.17, 0.2),
+        new THREE.Vector3(0.19, 0.04, 0.21),
+        new THREE.Vector3(0.15, -0.1, 0.22),
+      ]),
+      (t) => 0.012 + 0.012 * Math.sin(Math.PI * t),
+      20,
+      8,
+    ),
+    lineMat(),
+  );
+  swirl.name = "curl_swirl";
+  tuft.add(swirl);
 
   // eyes: tall black ovals
   const eyesOpen = new THREE.Group();
@@ -511,18 +535,18 @@ export function buildVibey(): VibeyRig {
   hips.add(torso);
   const bodyGeo = lathe([
     [0.0, -0.1],
-    [0.84, -0.1],
-    [0.98, 0.04],
-    [1.0, 0.3],
-    [0.93, 0.55],
-    [0.74, 0.76],
-    [0.45, 0.86],
+    [0.92, -0.1],
+    [1.06, 0.04],
+    [1.07, 0.24],
+    [0.99, 0.5],
+    [0.82, 0.7],
+    [0.55, 0.84],
     [0.0, 0.88],
   ]);
   bodyGeo.scale(1, 1, 0.8);
   torso.add(part("hoodie", bodyGeo, maroon, 0.04));
 
-  const hemGeo = new THREE.TorusGeometry(0.9, 0.08, 12, 48);
+  const hemGeo = new THREE.TorusGeometry(0.98, 0.09, 12, 48);
   hemGeo.rotateX(Math.PI / 2);
   hemGeo.scale(1, 1, 0.8);
   const hem = part("hem", hemGeo, toon(VIBEY_COLORS.maroonDark, "hem"), 0.025);
@@ -553,7 +577,7 @@ export function buildVibey(): VibeyRig {
   // pocket seam: a line on the front of the hoodie
   const surf = (u: number, y: number) => {
     // radius of the lathe at height y (rough), front side at angle u
-    const r = y < 0.3 ? 1.0 : 1.0 - (y - 0.3) * 0.3;
+    const r = y < 0.24 ? 1.07 : 1.07 - (y - 0.24) * 0.32;
     return new THREE.Vector3(r * Math.sin(u), y, 0.8 * r * Math.cos(u) + 0.012);
   };
   const pocket = new THREE.CatmullRomCurve3([
@@ -585,8 +609,8 @@ export function buildVibey(): VibeyRig {
   // arms
   const { arm: armL, elbow: elbowL } = buildArm(-1, maroon, cream);
   const { arm: armR, elbow: elbowR } = buildArm(1, maroon, cream);
-  armL.position.set(-0.92, 0.55, 0.08);
-  armR.position.set(0.92, 0.55, 0.08);
+  armL.position.set(-0.9, 0.52, 0.08);
+  armR.position.set(0.9, 0.52, 0.08);
   torso.add(armL, armR);
 
   // head
