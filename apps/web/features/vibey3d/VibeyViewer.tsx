@@ -32,7 +32,7 @@ export function VibeyViewer() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    camera.position.set(0, 1.8, 9);
+    camera.position.set(0, 1.95, 10);
     scene.add(new THREE.AmbientLight("#ffffff", 1.6));
     const sun = new THREE.DirectionalLight("#ffffff", 1.6);
     sun.position.set(-3, 5, 6);
@@ -46,7 +46,7 @@ export function VibeyViewer() {
     clockRef.current = clock;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1.4, 0);
+    controls.target.set(0, 1.55, 0);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 5;

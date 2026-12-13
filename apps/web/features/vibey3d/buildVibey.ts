@@ -17,8 +17,8 @@ export const VIBEY_COLORS = {
   maroon: "#B24747",
   maroonDark: "#8E2E2F",
   band: "#CF595A",
-  line: "#350901",
-  blush: "#FBC3BC",
+  line: "#120806",
+  blush: "#F9AAA3",
   string: "#FFF8F2",
 };
 
@@ -106,7 +106,7 @@ function part(name: string, geo: THREE.BufferGeometry, mat: THREE.Material, outl
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = name;
   if (outline > 0) {
-    const hull = new THREE.Mesh(hullGeometry(geo, outline * 1.45), lineMat());
+    const hull = new THREE.Mesh(hullGeometry(geo, outline * 2.1), lineMat());
     hull.name = `${name}_outline`;
     mesh.add(hull);
   }
@@ -278,14 +278,24 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   // eyes: tall black ovals
   const eyesOpen = new THREE.Group();
   eyesOpen.name = "eyes_open";
-  const eyeGeo = new THREE.SphereGeometry(0.115, 24, 16);
+  const eyeGeo = new THREE.SphereGeometry(0.13, 24, 16);
   eyeGeo.scale(0.82, 1.12, 0.35);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: "#1E1210" });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: "#0E0806" });
   eyeMat.name = "eye";
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(eyeGeo, eyeMat);
     eye.name = s < 0 ? "eye_L" : "eye_R";
-    placeOnHead(eye, s * 0.44, -0.12, 0.0);
+    placeOnHead(eye, s * 0.42, -0.17, 0.0);
+    // two sparkles in each eye
+    const sparkle = new THREE.MeshBasicMaterial({ color: "#FFFFFF" });
+    sparkle.name = "sparkle";
+    const big = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), sparkle);
+    big.name = "sparkle_big";
+    big.position.set(-0.03, 0.05, 0.045);
+    const small = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 6), sparkle);
+    small.name = "sparkle_small";
+    small.position.set(0.035, -0.045, 0.045);
+    eye.add(big, small);
     eyesOpen.add(eye);
   }
   head.add(eyesOpen);
@@ -296,9 +306,9 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   for (const s of [-1, 1]) {
     eyesHappy.add(
       faceLine(`eye_happy_${s < 0 ? "L" : "R"}`, [
-        [s * 0.44 - 0.1, -0.15],
-        [s * 0.44, -0.06],
-        [s * 0.44 + 0.1, -0.15],
+        [s * 0.42 - 0.11, -0.2],
+        [s * 0.42, -0.1],
+        [s * 0.42 + 0.11, -0.2],
       ], 0.026),
     );
   }
@@ -307,13 +317,13 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
 
   // the ":3" mouth
   const mouthCat = faceLine("mouth_cat", [
-    [-0.15, -0.09],
-    [-0.12, -0.15],
-    [-0.05, -0.155],
-    [0, -0.11],
-    [0.05, -0.155],
-    [0.12, -0.15],
-    [0.15, -0.09],
+    [-0.13, -0.16],
+    [-0.1, -0.21],
+    [-0.045, -0.215],
+    [0, -0.175],
+    [0.045, -0.215],
+    [0.1, -0.21],
+    [0.13, -0.16],
   ], 0.022);
   head.add(mouthCat);
 
@@ -326,7 +336,7 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   smileShape.lineTo(-0.09, 0);
   const smile = new THREE.Mesh(new THREE.ShapeGeometry(smileShape, 16), new THREE.MeshBasicMaterial({ color: "#4A1C18" }));
   smile.name = "smile";
-  placeOnHead(smile, 0, -0.1, 0.012);
+  placeOnHead(smile, 0, -0.16, 0.012);
   mouthOpen.add(smile);
   mouthOpen.visible = false;
   head.add(mouthOpen);
@@ -335,10 +345,10 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   const blushMat = new THREE.MeshBasicMaterial({ color: VIBEY_COLORS.blush, transparent: true, opacity: 0.85, depthWrite: false });
   blushMat.name = "blush";
   for (const s of [-1, 1]) {
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.17, 32), blushMat);
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.19, 32), blushMat);
     blush.name = s < 0 ? "blush_L" : "blush_R";
     blush.scale.set(1.1, 0.9, 1);
-    placeOnHead(blush, s * 0.68, -0.27, 0.03);
+    placeOnHead(blush, s * 0.66, -0.3, 0.03);
     head.add(blush);
   }
 
@@ -556,7 +566,7 @@ export function buildVibey(): VibeyRig {
     surf(0.62, 0.22),
     surf(0.9, -0.04),
   ]);
-  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.03, 80, 8), lineMat());
+  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.038, 80, 8), lineMat());
   pocketLine.name = "pocket_seam";
   torso.add(pocketLine);
 
@@ -581,7 +591,9 @@ export function buildVibey(): VibeyRig {
 
   // head
   const h = buildHead();
-  h.head.position.set(0, 1.58, 0.04);
+  h.head.position.set(0, 1.64, 0.04);
+  // a bigger head on the same little body reads cuter
+  h.head.scale.setScalar(1.1);
   torso.add(h.head);
 
   // soft shadow on the ground
