@@ -6,15 +6,19 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildVibey } from "./buildVibey";
 import { exportVibeyGlb } from "./exportGlb";
 import { POSES, VibeyAnimator, type VibeyPoseName } from "./poses";
+import { buildProps, buildWardrobe, OUTFITS, type VibeyOutfitName } from "./wardrobe";
 import s from "./vibey3d.module.css";
 
 const POSE_NAMES = Object.keys(POSES) as VibeyPoseName[];
+const OUTFIT_NAMES = Object.keys(OUTFITS) as VibeyOutfitName[];
 
 /** The 3D Vibey on a turntable: drag to turn, pick a pose, download the .glb. */
 export function VibeyViewer() {
   const stageRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<VibeyAnimator | null>(null);
   const clockRef = useRef<THREE.Clock | null>(null);
+  const dressRef = useRef<((o: VibeyOutfitName) => void) | null>(null);
+  const [outfit, setOutfit] = useState<VibeyOutfitName>("hoodie");
   const [pose, setPose] = useState<VibeyPoseName>("hello");
   const [busy, setBusy] = useState(false);
 
@@ -40,7 +44,9 @@ export function VibeyViewer() {
 
     const rig = buildVibey();
     scene.add(rig.root);
-    const anim = new VibeyAnimator(rig);
+    dressRef.current = buildWardrobe(rig);
+    dressRef.current("hoodie");
+    const anim = new VibeyAnimator(rig, buildProps(rig));
     animRef.current = anim;
     const clock = new THREE.Clock();
     clockRef.current = clock;
@@ -99,6 +105,7 @@ export function VibeyViewer() {
       renderer.dispose();
       renderer.domElement.remove();
       animRef.current = null;
+      dressRef.current = null;
     };
   }, []);
 
@@ -108,14 +115,19 @@ export function VibeyViewer() {
     if (clock) animRef.current?.setPose(name, clock.getElapsedTime());
   };
 
+  const dress = (name: VibeyOutfitName) => {
+    setOutfit(name);
+    dressRef.current?.(name);
+  };
+
   const download = async () => {
     setBusy(true);
     try {
-      const buf = await exportVibeyGlb();
+      const buf = await exportVibeyGlb(outfit);
       const url = URL.createObjectURL(new Blob([buf], { type: "model/gltf-binary" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = "vibey.glb";
+      a.download = `vibey-${outfit}.glb`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } finally {
@@ -128,14 +140,29 @@ export function VibeyViewer() {
       <header className={s.head}>
         <h1 className={s.title}>Vibey in 3D</h1>
         <p className={s.note}>
-          Built from the sticker sheets. Drag to turn Vibey, pick a pose, or download the model
-          with every pose as an animation.
+          Built from the sticker sheets. Drag to turn Vibey, change the outfit, pick a pose, or
+          download the model with every pose as an animation.
         </p>
       </header>
       <div ref={stageRef} className={s.stage}>
         <p className={s.hint}>Drag to turn · scroll or pinch to zoom</p>
       </div>
+      <div className={s.bar} role="group" aria-label="Outfits">
+        <span className={s.label}>Outfit</span>
+        {OUTFIT_NAMES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="chip"
+            aria-pressed={outfit === name}
+            onClick={() => dress(name)}
+          >
+            {OUTFITS[name].label}
+          </button>
+        ))}
+      </div>
       <div className={s.bar} role="group" aria-label="Poses">
+        <span className={s.label}>Pose</span>
         {POSE_NAMES.map((name) => (
           <button
             key={name}

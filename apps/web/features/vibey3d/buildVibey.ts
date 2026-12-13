@@ -38,7 +38,20 @@ export type VibeyRig = {
   eyesHappy: THREE.Group;
   mouthCat: THREE.Object3D;
   mouthOpen: THREE.Object3D;
+  /** closed, sleepy eyes */
+  eyesSleep: THREE.Group;
   shadow: THREE.Mesh;
+  /** what an outfit changes: the cloth and trim materials and the parts it can hide */
+  dress: {
+    cloth: THREE.MeshToonMaterial;
+    trim: THREE.MeshToonMaterial;
+    strings: THREE.Object3D[];
+    pocket: THREE.Object3D;
+    hood: THREE.Object3D[];
+    band: THREE.Object3D[];
+    tuft: THREE.Object3D;
+    hands: THREE.Object3D[];
+  };
 };
 
 // ---------- materials ----------
@@ -258,7 +271,7 @@ function logoTexture() {
 
 // ---------- building ----------
 
-function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR" | "elbowL" | "elbowR" | "legL" | "legR" | "shadow"> & { head: THREE.Group } {
+function buildHead() {
   const head = new THREE.Group();
   head.name = "head";
 
@@ -339,6 +352,21 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   eyesHappy.visible = false;
   head.add(eyesHappy);
 
+  // sleepy closed eyes, curved down
+  const eyesSleep = new THREE.Group();
+  eyesSleep.name = "eyes_sleep";
+  for (const s of [-1, 1]) {
+    eyesSleep.add(
+      faceLine(`eye_sleep_${s < 0 ? "L" : "R"}`, [
+        [s * 0.42 - 0.11, -0.15],
+        [s * 0.42, -0.21],
+        [s * 0.42 + 0.11, -0.15],
+      ], 0.026),
+    );
+  }
+  eyesSleep.visible = false;
+  head.add(eyesSleep);
+
   // the ":3" mouth
   const mouthCat = faceLine("mouth_cat", [
     [-0.13, -0.16],
@@ -377,7 +405,7 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   }
 
   head.add(buildHeadphones());
-  return { head, eyesOpen, eyesHappy, mouthCat, mouthOpen };
+  return { head, eyesOpen, eyesHappy, eyesSleep, mouthCat, mouthOpen, tuft };
 }
 
 function buildHeadphones() {
@@ -469,7 +497,7 @@ function buildHeadphones() {
   return hp;
 }
 
-function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
+function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, trim: THREE.Material) {
   const arm = new THREE.Group();
   arm.name = side < 0 ? "arm_L" : "arm_R";
   const upper = new THREE.CapsuleGeometry(0.19, 0.3, 8, 20);
@@ -483,7 +511,7 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   elbow.add(part("sleeve_lower", lower, maroon, 0.035));
   const cuffGeo = new THREE.TorusGeometry(0.15, 0.06, 10, 24);
   cuffGeo.rotateX(Math.PI / 2);
-  const cuff = part("cuff", cuffGeo, toon(VIBEY_COLORS.maroonDark, "cuff"), 0.02);
+  const cuff = part("cuff", cuffGeo, trim, 0.02);
   cuff.position.y = -0.3;
   elbow.add(cuff);
   const hand = new THREE.SphereGeometry(0.18, 28, 20);
@@ -492,7 +520,7 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   handMesh.position.y = -0.42;
   elbow.add(handMesh);
   arm.add(elbow);
-  return { arm, elbow };
+  return { arm, elbow, hand: handMesh };
 }
 
 function buildLeg(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
@@ -515,6 +543,7 @@ export function buildVibey(): VibeyRig {
   root.name = "Vibey";
 
   const maroon = toon(VIBEY_COLORS.maroon, "hoodie");
+  const trim = toon(VIBEY_COLORS.maroonDark, "trim");
   const cream = toon(VIBEY_COLORS.cream, "skin");
 
   const hips = new THREE.Group();
@@ -549,7 +578,7 @@ export function buildVibey(): VibeyRig {
   const hemGeo = new THREE.TorusGeometry(0.98, 0.09, 12, 48);
   hemGeo.rotateX(Math.PI / 2);
   hemGeo.scale(1, 1, 0.8);
-  const hem = part("hem", hemGeo, toon(VIBEY_COLORS.maroonDark, "hem"), 0.025);
+  const hem = part("hem", hemGeo, trim, 0.025);
   hem.position.y = -0.06;
   torso.add(hem);
 
@@ -563,6 +592,7 @@ export function buildVibey(): VibeyRig {
   torso.add(hood);
 
   // drawstrings
+  const strings: THREE.Object3D[] = [];
   const stringMat = toon(VIBEY_COLORS.string, "drawstring");
   for (const s of [-1, 1]) {
     const str = new THREE.CatmullRomCurve3([
@@ -571,7 +601,9 @@ export function buildVibey(): VibeyRig {
       new THREE.Vector3(s * 0.165, 0.28, 0.84),
     ]);
     const g = sweep(str, (t) => (t > 0.85 ? 0.055 : 0.034), 24, 10);
-    torso.add(part(`drawstring_${s < 0 ? "L" : "R"}`, g, stringMat, 0.018));
+    const ds = part(`drawstring_${s < 0 ? "L" : "R"}`, g, stringMat, 0.018);
+    strings.push(ds);
+    torso.add(ds);
   }
 
   // pocket seam: a line on the front of the hoodie
@@ -607,8 +639,8 @@ export function buildVibey(): VibeyRig {
   torso.add(collar);
 
   // arms
-  const { arm: armL, elbow: elbowL } = buildArm(-1, maroon, cream);
-  const { arm: armR, elbow: elbowR } = buildArm(1, maroon, cream);
+  const { arm: armL, elbow: elbowL, hand: handL } = buildArm(-1, maroon, cream, trim);
+  const { arm: armR, elbow: elbowR, hand: handR } = buildArm(1, maroon, cream, trim);
   armL.position.set(-0.9, 0.52, 0.08);
   armR.position.set(0.9, 0.52, 0.08);
   torso.add(armL, armR);
@@ -646,6 +678,19 @@ export function buildVibey(): VibeyRig {
     eyesHappy: h.eyesHappy,
     mouthCat: h.mouthCat,
     mouthOpen: h.mouthOpen,
+    eyesSleep: h.eyesSleep,
     shadow,
+    dress: {
+      cloth: maroon,
+      trim,
+      strings,
+      pocket: pocketLine,
+      hood: [hood, collar],
+      band: (h.head.getObjectByName("headphones")?.children ?? []).filter(
+        (c) => c.name.startsWith("band") || c.name.startsWith("slider_"),
+      ),
+      tuft: h.tuft,
+      hands: [handL, handR],
+    },
   };
 }

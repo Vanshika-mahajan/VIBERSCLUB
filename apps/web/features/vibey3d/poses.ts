@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import type { VibeyRig } from "./buildVibey";
+import type { VibeyPropName } from "./wardrobe";
 
 type Euler3 = [number, number, number];
 
@@ -20,7 +21,9 @@ export type VibeyPose = {
   legR: Euler3;
   /** legs move forward when sitting, so the soles show */
   legZ?: number;
-  face: "cat" | "happy";
+  face: "cat" | "happy" | "sleep";
+  /** something Vibey holds in this pose */
+  prop?: VibeyPropName;
   /** the right hand waves */
   wave?: boolean;
   /** both arms pump */
@@ -90,6 +93,74 @@ export const POSES = {
     elbowR: [0, 0, 0],
     face: "cat",
   },
+  laptop: {
+    label: "Laptop",
+    hipsY: 0.26,
+    torso: [-0.05, 0, 0],
+    legL: [-1.45, 0, -0.22],
+    legR: [-1.45, 0, 0.22],
+    legZ: 0.38,
+    head: [0.18, 0, 0],
+    armL: [-1.0, 0, 0.45],
+    armR: [-1.0, 0, -0.45],
+    elbowL: [-0.2, 0, 0],
+    elbowR: [-0.2, 0, 0],
+    face: "cat",
+    prop: "laptop",
+  },
+  read: {
+    label: "Reading",
+    hipsY: 0.26,
+    torso: [-0.05, 0, 0],
+    legL: [-1.45, 0, -0.22],
+    legR: [-1.45, 0, 0.22],
+    legZ: 0.38,
+    head: [0.2, 0, 0.06],
+    armL: [-1.28, 0, 0.5],
+    armR: [-1.28, 0, -0.5],
+    elbowL: [0, 0, 0],
+    elbowR: [0, 0, 0],
+    face: "cat",
+    prop: "book",
+  },
+  coffee: {
+    label: "Coffee",
+    ...STAND,
+    torso: [0, 0, 0],
+    head: [0.05, 0, 0.08],
+    armL: [-1.44, 0, 0.66],
+    armR: [-1.44, 0, -0.66],
+    elbowL: [0, 0, 0],
+    elbowR: [0, 0, 0],
+    face: "happy",
+    prop: "mug",
+  },
+  map: {
+    label: "Map",
+    ...STAND,
+    torso: [0, 0, 0],
+    head: [0.12, 0.08, -0.06],
+    armL: [-1.21, 0, 0.59],
+    armR: [-1.21, 0, -0.59],
+    elbowL: [-0.41, 0, -0.21],
+    elbowR: [-0.41, 0, 0.21],
+    face: "cat",
+    prop: "map",
+  },
+  sleepy: {
+    label: "Sleepy",
+    hipsY: 0.26,
+    torso: [-0.05, 0, 0],
+    legL: [-1.45, 0, -0.22],
+    legR: [-1.45, 0, 0.22],
+    legZ: 0.38,
+    head: [0.22, 0, 0.28],
+    armL: [-0.83, 0, 0.44],
+    armR: [-0.83, 0, -0.44],
+    elbowL: [0, 0, 0],
+    elbowR: [0, 0, 0],
+    face: "sleep",
+  },
 } satisfies Record<string, VibeyPose>;
 
 export type VibeyPoseName = keyof typeof POSES;
@@ -111,6 +182,7 @@ function mix(a: VibeyPose, b: VibeyPose, t: number): VibeyPose {
     legR: lerp3(a.legR, b.legR, t),
     legZ: lerp(a.legZ ?? 0, b.legZ ?? 0, t),
     face: t < 0.5 ? a.face : b.face,
+    prop: t < 0.5 ? a.prop : b.prop,
   };
 }
 
@@ -125,7 +197,10 @@ export class VibeyAnimator {
   private nextBlink = 1.8;
   name: VibeyPoseName = "hello";
 
-  constructor(private rig: VibeyRig) {}
+  constructor(
+    private rig: VibeyRig,
+    private props?: Partial<Record<VibeyPropName, THREE.Object3D>>,
+  ) {}
 
   setPose(name: VibeyPoseName, now: number) {
     if (name === this.name) return;
@@ -173,11 +248,15 @@ export class VibeyAnimator {
 
     // face
     const happy = p.face === "happy";
+    const sleep = p.face === "sleep";
     r.eyesHappy.visible = happy;
-    r.eyesOpen.visible = !happy;
+    r.eyesSleep.visible = sleep;
+    r.eyesOpen.visible = !happy && !sleep;
+    if (this.props) for (const [k, o] of Object.entries(this.props)) if (o) o.visible = p.prop === k;
+    if (sleep) r.head.rotation.z += Math.sin(now * 1.1) * 0.05 * live;
     r.mouthOpen.visible = happy;
     r.mouthCat.visible = !happy;
-    if (!happy && !still) {
+    if (!happy && !sleep && !still) {
       if (now > this.nextBlink + 0.14) this.nextBlink = now + 2 + Math.random() * 3;
       const blinking = now > this.nextBlink;
       for (const e of r.eyesOpen.children) e.scale.y = blinking ? 0.12 : 1;
