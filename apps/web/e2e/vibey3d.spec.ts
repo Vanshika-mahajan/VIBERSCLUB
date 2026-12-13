@@ -27,7 +27,7 @@ test("Vibey turns, poses and downloads", async ({ page }) => {
   expect(buf.subarray(0, 4).toString()).toBe("glTF");
   const jsonLen = buf.readUInt32LE(12);
   const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString());
-  expect(gltf.animations.map((a: { name: string }) => a.name)).toEqual(["hello", "wave", "cheer", "sit", "think", "laptop", "read", "coffee", "map", "sleepy"]);
+  expect(gltf.animations.map((a: { name: string }) => a.name)).toEqual(["hello", "wave", "cheer", "sit", "think", "laptop", "read", "coffee", "map", "sleepy", "photo", "coconut", "paint", "graduate", "bedtime"]);
   const names = gltf.nodes.map((n: { name: string }) => n.name);
   for (const joint of ["Vibey", "head", "arm_L", "arm_R", "elbow_R", "leg_L", "headphones", "beanie", "scarf", "prop_laptop"]) expect(names).toContain(joint);
   expect(errors).toEqual([]);

@@ -44,6 +44,8 @@ export type VibeyRig = {
   /** what an outfit changes: the cloth and trim materials and the parts it can hide */
   dress: {
     cloth: THREE.MeshToonMaterial;
+    /** the sleeves, which some outfits colour apart from the body */
+    sleeve: THREE.MeshToonMaterial;
     trim: THREE.MeshToonMaterial;
     strings: THREE.Object3D[];
     pocket: THREE.Object3D;
@@ -221,7 +223,7 @@ function faceLine(name: string, points: [number, number][], r = 0.024) {
   return mesh;
 }
 
-function placeOnHead(obj: THREE.Object3D, x: number, y: number, lift = 0) {
+export function placeOnHead(obj: THREE.Object3D, x: number, y: number, lift = 0) {
   const { pos, normal } = onHead(x, y, lift);
   obj.position.copy(pos);
   obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
@@ -565,6 +567,7 @@ export function buildVibey(): VibeyRig {
 
   const maroon = toon(VIBEY_COLORS.maroon, "hoodie");
   const trim = toon(VIBEY_COLORS.maroonDark, "trim");
+  const sleeve = toon(VIBEY_COLORS.maroon, "sleeve");
   const cream = toon(VIBEY_COLORS.cream, "skin");
 
   const hips = new THREE.Group();
@@ -660,8 +663,8 @@ export function buildVibey(): VibeyRig {
   torso.add(collar);
 
   // arms
-  const { arm: armL, elbow: elbowL, hand: handL } = buildArm(-1, maroon, cream, trim);
-  const { arm: armR, elbow: elbowR, hand: handR } = buildArm(1, maroon, cream, trim);
+  const { arm: armL, elbow: elbowL, hand: handL } = buildArm(-1, sleeve, cream, trim);
+  const { arm: armR, elbow: elbowR, hand: handR } = buildArm(1, sleeve, cream, trim);
   armL.position.set(-0.9, 0.52, 0.08);
   armR.position.set(0.9, 0.52, 0.08);
   torso.add(armL, armR);
@@ -703,6 +706,7 @@ export function buildVibey(): VibeyRig {
     shadow,
     dress: {
       cloth: maroon,
+      sleeve,
       trim,
       strings,
       pocket: pocketLine,
