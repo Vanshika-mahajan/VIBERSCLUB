@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { type VibeyRig } from "./buildVibey";
+import { placeOnHead, type VibeyRig } from "./buildVibey";
 
 // ---------- small helpers (kept local so buildVibey stays readable) ----------
 
@@ -133,6 +133,28 @@ const plaid = (a: string, b: string) =>
     c.fillRect(100, 0, 6, s);
   }, [6, 2]);
 
+// the Kullu weave: rows of bright diamonds between stripes
+const kullu = (bg: string) =>
+  canvasTex(128, (c, s) => {
+    c.fillStyle = bg;
+    c.fillRect(0, 0, s, s);
+    const cols = ["#E2524A", "#F2C94C", "#4F86C6", "#5E9E5A"];
+    c.fillStyle = "#E2524A";
+    c.fillRect(0, 8, s, 10);
+    c.fillRect(0, s - 18, s, 10);
+    for (let k = 0; k < 4; k++) {
+      c.fillStyle = cols[k];
+      const x = 16 + k * 32;
+      c.beginPath();
+      c.moveTo(x, 40);
+      c.lineTo(x + 14, 64);
+      c.lineTo(x, 88);
+      c.lineTo(x - 14, 64);
+      c.closePath();
+      c.fill();
+    }
+  }, [6, 1]);
+
 function logoCanvasTex(bg: string) {
   if (typeof document === "undefined") return null;
   const cv = document.createElement("canvas");
@@ -173,7 +195,12 @@ function logoCanvasTex(bg: string) {
 export type VibeyOutfitName =
   | "hoodie"
   | "cozy"
-  | "winter";
+  | "winter"
+  | "kullu"
+  | "raincoat"
+  | "campfire"
+  | "cafe"
+  | "biker";
 
 type OutfitSpec = {
   label: string;
@@ -191,6 +218,11 @@ type OutfitSpec = {
 export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   hoodie: { label: "Maroon hoodie", cloth: "#B24747", trim: "#8E2E2F", strings: true, pocket: true, hood: true, extras: [] },
   cozy: { label: "Cozy sweater", cloth: "#FFFFFF", trim: "#E2D2BA", map: () => knit("#F3E6D3", "#E2CFB4"), strings: false, pocket: false, hood: true, extras: [] },
+  kullu: { label: "Kullu cap", cloth: "#B24747", trim: "#8E2E2F", strings: false, pocket: true, hood: false, extras: ["kullu_topi", "shawl"] },
+  raincoat: { label: "Monsoon raincoat", cloth: "#F2C230", trim: "#D9A21E", strings: false, pocket: true, hood: false, extras: ["rain_hood", "toggles"] },
+  campfire: { label: "Campfire", cloth: "#FFFFFF", trim: "#7E2420", map: () => plaid("#C23B32", "#2A1B1B"), strings: false, pocket: false, hood: false, extras: ["flannel_collar"] },
+  cafe: { label: "Café host", cloth: "#F2ECE1", trim: "#D8CDBB", strings: false, pocket: false, hood: false, extras: ["apron", "barista_cap"] },
+  biker: { label: "Biker", cloth: "#2E2B30", trim: "#1C1A1E", strings: false, pocket: false, hood: false, extras: ["jacket", "goggles"] },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
 };
 
@@ -253,12 +285,188 @@ function buildExtras(rig: VibeyRig) {
   };
   hatLogo(extras.beanie, "#9A3A3B", [0, 0.84, 1.315], -0.1);
 
+  // Kullu topi: a round flat-topped cap with the woven band at the front
+  {
+    const g = new THREE.Group();
+    g.name = "kullu_topi";
+    g.add(piece("topi_crown", lathe([[1.15, 0.76], [1.15, 1.08], [1.08, 1.24], [0.6, 1.3], [0, 1.3]]), toon("#2F5D46", "topi")));
+    const tex = kullu("#2F5D46");
+    const bandGeo = new THREE.CylinderGeometry(1.165, 1.165, 0.24, 56, 1, true);
+    const band = new THREE.Mesh(bandGeo, toon(tex ? "#FFFFFF" : "#E2524A", "topi_band", tex));
+    band.name = "topi_band";
+    band.position.y = 0.9;
+    g.add(band);
+    g.rotation.x = -0.08;
+    g.position.y = -0.05;
+    rig.head.add(g);
+    extras.kullu_topi = g;
+  }
+  // Kullu shawl over the shoulders, one end hanging in front
+  {
+    const g = new THREE.Group();
+    g.name = "shawl";
+    const tex = kullu("#F1E6D2");
+    const m = toon(tex ? "#FFFFFF" : "#F1E6D2", "shawl", tex);
+    const drape = new THREE.TorusGeometry(0.72, 0.2, 14, 48);
+    drape.rotateX(Math.PI / 2);
+    drape.scale(1.18, 0.75, 1.02);
+    const d = piece("shawl_drape", drape, m, 0.035);
+    d.position.y = 0.7;
+    g.add(d);
+    const end = piece("shawl_end", roundedBox(0.36, 0.7, 0.08, 0.06), m, 0.03);
+    end.position.set(0.32, 0.36, 0.78);
+    end.rotation.set(-0.22, 0, 0.1);
+    g.add(end);
+    rig.torso.add(g);
+    extras.shawl = g;
+  }
+  // monsoon raincoat hood, pulled up over the head
+  {
+    const g = new THREE.Group();
+    g.name = "rain_hood";
+    const m = toon("#F2C230", "rain_hood");
+    g.add(piece("rain_hood_shell", lathe([[1.24, 0.5], [1.26, 0.85], [1.14, 1.25], [0.72, 1.6], [0, 1.68]]), m, 0.045));
+    const rim = new THREE.TorusGeometry(1.25, 0.08, 10, 56);
+    rim.rotateX(Math.PI / 2);
+    const r = piece("rain_hood_rim", rim, toon("#D9A21E", "rain_hood_rim"), 0.03);
+    r.position.y = 0.52;
+    g.add(r);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, -0.6, 0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: "#FFF3B8" }));
+    shine.name = "rain_hood_shine";
+    shine.scale.setScalar(1.28);
+    g.add(shine);
+    rig.head.add(g);
+    extras.rain_hood = g;
+  }
+  // raincoat toggles down the front
+  {
+    const g = new THREE.Group();
+    g.name = "toggles";
+    const m = toon("#7A4A22", "toggle");
+    for (let k = 0; k < 3; k++) {
+      const t = piece(`toggle_${k}`, new THREE.CapsuleGeometry(0.035, 0.12, 4, 10).rotateZ(Math.PI / 2), m, 0.012);
+      const y = 0.62 - k * 0.2;
+      t.position.set(0, y, 0.8 * (0.98 - Math.max(0, y - 0.2) * 0.12) + 0.03);
+      g.add(t);
+    }
+    rig.torso.add(g);
+    extras.toggles = g;
+  }
+  // flannel shirt collar
+  {
+    const g = new THREE.Group();
+    g.name = "flannel_collar";
+    const m = toon("#9E2E28", "flannel_collar");
+    for (const sd of [-1, 1]) {
+      const flap = piece(`collar_${sd < 0 ? "L" : "R"}`, new THREE.ConeGeometry(0.17, 0.32, 3).rotateZ(Math.PI).scale(1, 1, 0.25), m, 0.02);
+      flap.position.set(sd * 0.17, 0.74, 0.66);
+      flap.rotation.set(-0.5, 0, sd * 0.35);
+      g.add(flap);
+    }
+    rig.torso.add(g);
+    extras.flannel_collar = g;
+  }
+  // café apron with the logo, tied at the neck
+  {
+    const g = new THREE.Group();
+    g.name = "apron";
+    const m = toon("#6B4A35", "apron");
+    const front = new THREE.CylinderGeometry(0.99, 0.99, 0.62, 40, 1, true, -0.55, 1.1);
+    const f = piece("apron_front", front, m, 0.02);
+    f.scale.set(0.84 * 1.015, 1, 0.8 * 1.03);
+    f.position.y = 0.22;
+    g.add(f);
+    const bib = piece("apron_bib", roundedBox(0.5, 0.3, 0.03, 0.05), m, 0.02);
+    bib.position.set(0, 0.6, 0.73);
+    bib.rotation.x = -0.32;
+    g.add(bib);
+    const logo = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), new THREE.MeshBasicMaterial({ map: logoCanvasTex("#6B4A35") }));
+    logo.name = "apron_logo";
+    logo.position.set(0, 0.6, 0.77);
+    logo.rotation.x = -0.32;
+    g.add(logo);
+    for (const sd of [-1, 1]) {
+      const strap = piece("apron_strap", new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), m, 0.01);
+      strap.position.set(sd * 0.27, 0.8, 0.58);
+      strap.rotation.set(-0.7, 0, sd * 0.35);
+      g.add(strap);
+    }
+    rig.torso.add(g);
+    extras.apron = g;
+  }
+  // barista flat cap with a short peak
+  {
+    const g = new THREE.Group();
+    g.name = "barista_cap";
+    const m = toon("#6B4A35", "barista_cap");
+    g.add(piece("barista_crown", lathe([[1.12, 0.92], [1.05, 1.2], [0.7, 1.4], [0, 1.44]]), m));
+    const peak = new THREE.CylinderGeometry(0.62, 0.62, 0.05, 32, 1, false, -Math.PI / 2, Math.PI);
+    peak.scale(1, 1, 0.8);
+    const pk = piece("barista_peak", peak, m, 0.02);
+    pk.position.set(0, 0.97, 0.72);
+    pk.rotation.x = 0.22;
+    g.add(pk);
+    rig.head.add(g);
+    extras.barista_cap = g;
+    hatLogo(g, "#6B4A35", [0, 1.18, 1.0], -0.5, 0.3);
+  }
+  // biker jacket details: a zip, lapels and a belt line
+  {
+    const g = new THREE.Group();
+    g.name = "jacket";
+    const metal = toon("#C9CED6", "zip");
+    const zip = piece("jacket_zip", new THREE.CylinderGeometry(0.018, 0.018, 0.62, 8), metal, 0.01);
+    zip.position.set(0.08, 0.38, 0.8);
+    zip.rotation.x = -0.12;
+    g.add(zip);
+    const pull = piece("jacket_pull", roundedBox(0.05, 0.1, 0.02, 0.01), metal, 0.008);
+    pull.position.set(0.08, 0.6, 0.79);
+    g.add(pull);
+    const lapelM = toon("#3A373D", "lapel");
+    for (const sd of [-1, 1]) {
+      const lapel = piece("jacket_lapel", new THREE.ConeGeometry(0.2, 0.4, 3).rotateZ(Math.PI).scale(1, 1, 0.22), lapelM, 0.02);
+      lapel.position.set(sd * 0.2, 0.66, 0.68);
+      lapel.rotation.set(-0.45, 0, sd * 0.3);
+      g.add(lapel);
+    }
+    rig.torso.add(g);
+    extras.jacket = g;
+  }
+  // riding goggles pushed up on the forehead
+  {
+    const g = new THREE.Group();
+    g.name = "goggles";
+    const strap = new THREE.TorusGeometry(1.2, 0.06, 8, 64);
+    strap.rotateX(Math.PI / 2);
+    const st = piece("goggle_strap", strap, toon("#3A2A22", "goggle_strap"), 0.02);
+    st.position.y = 0.5;
+    st.rotation.x = -0.18;
+    g.add(st);
+    for (const sd of [-1, 1]) {
+      const lens = new THREE.Group();
+      lens.name = `goggle_${sd < 0 ? "L" : "R"}`;
+      lens.add(piece("goggle_rim", new THREE.TorusGeometry(0.19, 0.06, 10, 28), toon("#8A6A3A", "goggle_rim"), 0.02));
+      const glass = new THREE.Mesh(new THREE.CircleGeometry(0.17, 28), new THREE.MeshBasicMaterial({ color: "#7FB6D8" }));
+      glass.name = "goggle_glass";
+      glass.position.z = 0.02;
+      lens.add(glass);
+      const glint = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+      glint.name = "goggle_glint";
+      glint.position.set(-0.06, 0.06, 0.03);
+      lens.add(glint);
+      placeOnHead(lens, sd * 0.3, 0.55, 0.06);
+      g.add(lens);
+    }
+    rig.head.add(g);
+    extras.goggles = g;
+  }
+
 
   for (const e of Object.values(extras)) e.visible = false;
   return extras;
 }
 
-export type VibeyPropName = "laptop" | "book" | "mug" | "map" | "camera" | "coconut" | "paint" | "diploma" | "bedtime";
+export type VibeyPropName = "laptop" | "book" | "mug" | "map" | "camera" | "coconut" | "paint" | "diploma" | "bedtime" | "marshmallow";
 
 /** Props live on the torso, in front of the hands that hold them. */
 export function buildProps(rig: VibeyRig) {
@@ -526,6 +734,23 @@ export function buildProps(rig: VibeyRig) {
     g.add(star);
     props.bedtime = g;
   }
+  {
+    // a toasted marshmallow on a long stick
+    const g = new THREE.Group();
+    g.name = "prop_marshmallow";
+    const stick = piece("stick", new THREE.CylinderGeometry(0.025, 0.03, 1.1, 8), toon("#8A5A35", "stick"), 0.012);
+    stick.position.y = 0.45;
+    g.add(stick);
+    const mm = piece("marshmallow", new THREE.CylinderGeometry(0.15, 0.15, 0.22, 20), toon("#FBF1E4", "marshmallow"), 0.02);
+    mm.position.y = 0.98;
+    g.add(mm);
+    const toast = piece("marshmallow_toast", new THREE.CylinderGeometry(0.152, 0.152, 0.07, 20), toon("#C98A4B", "marshmallow_toast"), 0.0);
+    toast.position.y = 1.08;
+    g.add(toast);
+    g.position.set(0.62, 0.56, 0.78);
+    g.rotation.set(0.85, 0, -0.35);
+    props.marshmallow = g;
+  }
   for (const p of Object.values(props)) {
     p.visible = false;
     rig.torso.add(p);
@@ -533,7 +758,7 @@ export function buildProps(rig: VibeyRig) {
   return props;
 }
 
-const HATS = new Set(["beanie"]);
+const HATS = new Set(["beanie", "kullu_topi", "rain_hood", "barista_cap"]);
 
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
