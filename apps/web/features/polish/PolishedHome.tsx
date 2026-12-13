@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { ClubHome } from "@/features/club/ClubHome";
+import { VibeyCheers } from "@/features/vibey3d/moments";
 import { PolishContext } from "./polish";
 
 /** the live Home, every feature the same, with the Vibers Connect polish switched on */
@@ -26,6 +27,7 @@ export function Polished({ children }: { children: ReactNode }) {
     <PolishContext.Provider value={true}>
       <div className="vc-polish">
         {children}
+        <VibeyCheers />
       </div>
     </PolishContext.Provider>
   );

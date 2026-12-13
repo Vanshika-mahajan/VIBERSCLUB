@@ -5,7 +5,8 @@ import { usePolish } from "@/features/polish/polish";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, Empty, PageHeader, SampleBadge, toast } from "@/components/ui";
+import { Avatar, PageHeader, SampleBadge, toast } from "@/components/ui";
+import { VibeyEmpty as Empty } from "@/features/vibey3d/moments";
 import { FlagSheet } from "@/features/trust/FlagSheet";
 import { VerifiedBadge } from "@/features/trust/bits";
 import { WhoJoins } from "@/features/trust/WhoJoins";

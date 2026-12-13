@@ -5,7 +5,8 @@ import { usePolish } from "@/features/polish/polish";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Cover, Empty, PageHeader, SampleBadge } from "@/components/ui";
+import { Cover, PageHeader, SampleBadge } from "@/components/ui";
+import { VibeyEmpty as Empty, VibeyFinding } from "@/features/vibey3d/moments";
 import type { Viber } from "@/features/discover/types";
 import { isoDay, overlapDays, parseDay, rangeLabel, stayOf } from "@/lib/demo/dates";
 import { starterFor, type Starter } from "@/lib/demo/journey";
@@ -135,7 +136,9 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
             ))}
           </div>
         </div>
-        {!today ? null : onDates.length === 0 ? (
+        {!today ? null : (
+          <VibeyFinding watch={`${me.dateFrom ?? ""}|${me.dateTo ?? ""}`}>
+        {onDates.length === 0 ? (
           <Empty>Nobody on these dates yet. Try wider dates.</Empty>
         ) : (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
@@ -156,6 +159,8 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
               Show all {onDates.length}
             </button>
           </div>
+        )}
+          </VibeyFinding>
         )}
       </section>
             ) },
@@ -219,7 +224,9 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
             ))}
           </div>
         </div>
-        {!today ? null : onDates.length === 0 ? (
+        {!today ? null : (
+          <VibeyFinding watch={`${me.dateFrom ?? ""}|${me.dateTo ?? ""}`}>
+        {onDates.length === 0 ? (
           <Empty>Nobody on these dates yet. Try wider dates.</Empty>
         ) : (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
@@ -240,6 +247,8 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
               Show all {onDates.length}
             </button>
           </div>
+        )}
+          </VibeyFinding>
         )}
       </section>
       <section aria-labelledby="in-plans" className="mt-14">
