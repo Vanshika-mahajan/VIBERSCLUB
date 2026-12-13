@@ -266,14 +266,14 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
 
   // the curl: a soft-serve tuft rising from the crown and tipping over to the right
   const curl = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.12, 0.92, 0.45),
-    new THREE.Vector3(0.15, 1.06, 0.44),
-    new THREE.Vector3(0.23, 1.16, 0.42),
-    new THREE.Vector3(0.34, 1.17, 0.4),
-    new THREE.Vector3(0.41, 1.1, 0.39),
-    new THREE.Vector3(0.42, 1.02, 0.38),
+    new THREE.Vector3(0.02, 0.86, 0.38),
+    new THREE.Vector3(0.05, 1.05, 0.38),
+    new THREE.Vector3(0.12, 1.2, 0.37),
+    new THREE.Vector3(0.24, 1.27, 0.35),
+    new THREE.Vector3(0.35, 1.23, 0.34),
+    new THREE.Vector3(0.39, 1.13, 0.34),
   ]);
-  head.add(part("curl", sweep(curl, (t) => 0.15 * Math.cos(t * Math.PI * 0.5) ** 0.8 + 0.035, 48, 18), cream, 0.035));
+  head.add(part("curl", sweep(curl, (t) => 0.03 + 0.16 * (1 - t) ** 1.2, 48, 18), cream, 0.035));
 
   // eyes: tall black ovals
   const eyesOpen = new THREE.Group();
@@ -410,8 +410,8 @@ function buildHeadphones() {
     cup.scale.setScalar(1.12);
     faceMesh.position.x = s * 0.16;
     cup.add(faceMesh);
-    cup.position.set(s * 1.18, -0.12, 0.08);
-    cup.rotation.y = -s * 0.8;
+    cup.position.set(s * 1.16, -0.12, 0.14);
+    cup.rotation.y = -s * 1.0;
     hp.add(cup);
   }
   return hp;
@@ -434,7 +434,7 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   const cuff = part("cuff", cuffGeo, toon(VIBEY_COLORS.maroonDark, "cuff"), 0.02);
   cuff.position.y = -0.3;
   elbow.add(cuff);
-  const hand = new THREE.SphereGeometry(0.165, 28, 20);
+  const hand = new THREE.SphereGeometry(0.18, 28, 20);
   hand.scale(1, 0.95, 0.9);
   const handMesh = part("hand", hand, cream, 0.035);
   handMesh.position.y = -0.42;
@@ -451,9 +451,9 @@ function buildLeg(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   leg.add(part("leg", shin, cream, 0.035));
   // the maroon shoe/sole: a squashed disc at the bottom that shows when sitting
   const sole = new THREE.SphereGeometry(0.27, 28, 16);
-  sole.scale(1, 0.32, 1.08);
+  sole.scale(1.02, 0.42, 1.1);
   const soleMesh = part("sole", sole, toon(VIBEY_COLORS.maroonDark, "shoe"), 0.035);
-  soleMesh.position.set(0, -0.42, 0.04);
+  soleMesh.position.set(0, -0.4, 0.04);
   leg.add(soleMesh);
   return leg;
 }
@@ -514,9 +514,9 @@ export function buildVibey(): VibeyRig {
   const stringMat = toon(VIBEY_COLORS.string, "drawstring");
   for (const s of [-1, 1]) {
     const str = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(s * 0.17, 0.62, 0.72),
-      new THREE.Vector3(s * 0.18, 0.46, 0.78),
-      new THREE.Vector3(s * 0.185, 0.3, 0.81),
+      new THREE.Vector3(s * 0.14, 0.5, 0.8),
+      new THREE.Vector3(s * 0.15, 0.36, 0.83),
+      new THREE.Vector3(s * 0.155, 0.22, 0.85),
     ]);
     const g = sweep(str, (t) => (t > 0.85 ? 0.055 : 0.034), 24, 10);
     torso.add(part(`drawstring_${s < 0 ? "L" : "R"}`, g, stringMat, 0.018));
@@ -529,16 +529,30 @@ export function buildVibey(): VibeyRig {
     return new THREE.Vector3(r * Math.sin(u), y, 0.8 * r * Math.cos(u) + 0.012);
   };
   const pocket = new THREE.CatmullRomCurve3([
-    surf(-0.82, -0.02),
-    surf(-0.55, 0.3),
-    surf(-0.3, 0.36),
-    surf(0.3, 0.36),
-    surf(0.55, 0.3),
-    surf(0.82, -0.02),
+    surf(-0.9, -0.04),
+    surf(-0.62, 0.22),
+    surf(-0.45, 0.38),
+    surf(-0.2, 0.4),
+    surf(0.2, 0.4),
+    surf(0.45, 0.38),
+    surf(0.62, 0.22),
+    surf(0.9, -0.04),
   ]);
-  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.02, 60, 8), lineMat());
+  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.022, 80, 8), lineMat());
   pocketLine.name = "pocket_seam";
   torso.add(pocketLine);
+
+  // the front of the hood: a soft roll that dips into a V where the drawstrings come out
+  const collarPts: THREE.Vector3[] = [];
+  for (let k = 0; k <= 20; k++) {
+    const u = -1 + (2 * k) / 20; // -1..1 across the front
+    const ang = u * 1.35;
+    const r = 0.8;
+    const dip = 0.24 * (1 - Math.min(1, Math.abs(u) * 1.5));
+    collarPts.push(new THREE.Vector3(Math.sin(ang) * r, 0.68 - dip, Math.cos(ang) * r * 0.9 + 0.04));
+  }
+  const collar = part("hood_front", sweep(new THREE.CatmullRomCurve3(collarPts), () => 0.11, 60, 14), maroon, 0.03);
+  torso.add(collar);
 
   // arms
   const { arm: armL, elbow: elbowL } = buildArm(-1, maroon, cream);
