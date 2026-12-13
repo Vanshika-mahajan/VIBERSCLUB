@@ -30,8 +30,8 @@ export type VibeyRig = {
   head: THREE.Group;
   armL: THREE.Group;
   armR: THREE.Group;
-  elbowL: THREE.Group;
-  elbowR: THREE.Group;
+  elbowL: THREE.Object3D;
+  elbowR: THREE.Object3D;
   legL: THREE.Group;
   legR: THREE.Group;
   eyesOpen: THREE.Group;
@@ -520,18 +520,51 @@ function buildHeadphones() {
   return hp;
 }
 
+const ELBOW_Y = -0.44;
+
+/** Weights each sleeve vertex between the upper arm (0) and the forearm (1), blending round the elbow. */
+function skinSleeve(geo: THREE.BufferGeometry) {
+  const pos = geo.getAttribute("position");
+  const idx: number[] = [];
+  const w: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const t = THREE.MathUtils.smoothstep(-pos.getY(i), -ELBOW_Y - 0.13, -ELBOW_Y + 0.13);
+    idx.push(0, 1, 0, 0);
+    w.push(1 - t, t, 0, 0);
+  }
+  geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(idx, 4));
+  geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(w, 4));
+  return geo;
+}
+
 function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, trim: THREE.Material) {
   const arm = new THREE.Group();
   arm.name = side < 0 ? "arm_L" : "arm_R";
-  const upper = new THREE.CapsuleGeometry(0.21, 0.3, 8, 20);
-  upper.translate(0, -0.24, 0);
-  arm.add(part("sleeve_upper", upper, maroon, 0.035));
-  const elbow = new THREE.Group();
+  // the sleeve is one soft tube that bends at the elbow (skinned to two bones),
+  // so there is no seam or crossing outline where the upper arm meets the forearm
+  const shoulderBone = new THREE.Bone();
+  shoulderBone.name = side < 0 ? "upperarm_L" : "upperarm_R";
+  arm.add(shoulderBone);
+  const elbow = new THREE.Bone();
   elbow.name = side < 0 ? "elbow_L" : "elbow_R";
-  elbow.position.y = -0.44;
-  const lower = new THREE.CapsuleGeometry(0.2, 0.14, 8, 20);
-  lower.translate(0, -0.12, 0);
-  elbow.add(part("sleeve_lower", lower, maroon, 0.035));
+  elbow.position.y = ELBOW_Y;
+  shoulderBone.add(elbow);
+  const sleeveGeo = lathe([
+    [0.2, -0.76],
+    [0.205, -0.6],
+    [0.21, ELBOW_Y],
+    [0.215, -0.25],
+    [0.21, -0.08],
+    [0.17, 0.04],
+    [0.09, 0.1],
+    [0, 0.115],
+  ], 32);
+  const skeleton = new THREE.Skeleton([shoulderBone, elbow]);
+  const sleeveMesh = new THREE.SkinnedMesh(skinSleeve(sleeveGeo), maroon);
+  sleeveMesh.name = "sleeve";
+  const hullMesh = new THREE.SkinnedMesh(skinSleeve(hullGeometry(sleeveGeo, 0.035 * 2.1)), lineMat());
+  hullMesh.name = "sleeve_outline";
+  arm.add(sleeveMesh, hullMesh);
   const cuffGeo = new THREE.TorusGeometry(0.165, 0.06, 10, 24);
   cuffGeo.rotateX(Math.PI / 2);
   const cuff = part("cuff", cuffGeo, trim, 0.02);
@@ -542,8 +575,11 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, t
   const handMesh = part("hand", hand, cream, 0.035);
   handMesh.position.y = -0.42;
   elbow.add(handMesh);
-  arm.add(elbow);
-  return { arm, elbow, hand: handMesh };
+  const bind = () => {
+    sleeveMesh.bind(skeleton);
+    hullMesh.bind(skeleton);
+  };
+  return { arm, elbow, hand: handMesh, bind };
 }
 
 function buildLeg(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
@@ -669,10 +705,10 @@ export function buildVibey(): VibeyRig {
   for (const o of torso.children) o.scale.x *= BODY_SLIM;
 
   // arms
-  const { arm: armL, elbow: elbowL, hand: handL } = buildArm(-1, sleeve, cream, trim);
-  const { arm: armR, elbow: elbowR, hand: handR } = buildArm(1, sleeve, cream, trim);
-  armL.position.set(-0.9, 0.52, 0.08);
-  armR.position.set(0.9, 0.52, 0.08);
+  const { arm: armL, elbow: elbowL, hand: handL, bind: bindL } = buildArm(-1, sleeve, cream, trim);
+  const { arm: armR, elbow: elbowR, hand: handR, bind: bindR } = buildArm(1, sleeve, cream, trim);
+  armL.position.set(-0.8, 0.48, 0.08);
+  armR.position.set(0.8, 0.48, 0.08);
   torso.add(armL, armR);
 
   // head
@@ -692,6 +728,11 @@ export function buildVibey(): VibeyRig {
   shadow.scale.set(1.4, 0.8, 1);
   shadow.position.y = 0.002;
   root.add(shadow);
+
+  // bind the sleeves in the rest pose, once everything is placed
+  root.updateMatrixWorld(true);
+  bindL();
+  bindR();
 
   return {
     root,
