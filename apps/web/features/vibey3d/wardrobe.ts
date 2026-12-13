@@ -197,7 +197,6 @@ export type VibeyOutfitName =
   | "cozy"
   | "winter"
   | "kullu"
-  | "raincoat"
   | "campfire"
   | "cafe"
   | "biker";
@@ -219,7 +218,6 @@ export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   hoodie: { label: "Maroon hoodie", cloth: "#B24747", trim: "#8E2E2F", strings: true, pocket: true, hood: true, extras: [] },
   cozy: { label: "Cozy sweater", cloth: "#FFFFFF", trim: "#E2D2BA", map: () => knit("#F3E6D3", "#E2CFB4"), strings: false, pocket: false, hood: true, extras: [] },
   kullu: { label: "Kullu cap", cloth: "#B24747", trim: "#8E2E2F", strings: false, pocket: true, hood: false, extras: ["kullu_topi", "shawl"] },
-  raincoat: { label: "Monsoon raincoat", cloth: "#F2C230", trim: "#D9A21E", strings: false, pocket: true, hood: false, extras: ["rain_hood", "toggles"] },
   campfire: { label: "Campfire", cloth: "#FFFFFF", trim: "#7E2420", map: () => plaid("#C23B32", "#2A1B1B"), strings: false, pocket: false, hood: false, extras: ["flannel_collar"] },
   cafe: { label: "Café host", cloth: "#F2ECE1", trim: "#D8CDBB", strings: false, pocket: false, hood: false, extras: ["apron", "barista_cap"] },
   biker: { label: "Biker", cloth: "#2E2B30", trim: "#1C1A1E", strings: false, pocket: false, hood: false, extras: ["jacket", "goggles"] },
@@ -319,38 +317,6 @@ function buildExtras(rig: VibeyRig) {
     g.add(end);
     rig.torso.add(g);
     extras.shawl = g;
-  }
-  // monsoon raincoat hood, pulled up over the head
-  {
-    const g = new THREE.Group();
-    g.name = "rain_hood";
-    const m = toon("#F2C230", "rain_hood");
-    g.add(piece("rain_hood_shell", lathe([[1.24, 0.5], [1.26, 0.85], [1.14, 1.25], [0.72, 1.6], [0, 1.68]]), m, 0.045));
-    const rim = new THREE.TorusGeometry(1.25, 0.08, 10, 56);
-    rim.rotateX(Math.PI / 2);
-    const r = piece("rain_hood_rim", rim, toon("#D9A21E", "rain_hood_rim"), 0.03);
-    r.position.y = 0.52;
-    g.add(r);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, -0.6, 0.5, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: "#FFF3B8" }));
-    shine.name = "rain_hood_shine";
-    shine.scale.setScalar(1.28);
-    g.add(shine);
-    rig.head.add(g);
-    extras.rain_hood = g;
-  }
-  // raincoat toggles down the front
-  {
-    const g = new THREE.Group();
-    g.name = "toggles";
-    const m = toon("#7A4A22", "toggle");
-    for (let k = 0; k < 3; k++) {
-      const t = piece(`toggle_${k}`, new THREE.CapsuleGeometry(0.035, 0.12, 4, 10).rotateZ(Math.PI / 2), m, 0.012);
-      const y = 0.62 - k * 0.2;
-      t.position.set(0, y, 0.8 * (0.98 - Math.max(0, y - 0.2) * 0.12) + 0.03);
-      g.add(t);
-    }
-    rig.torso.add(g);
-    extras.toggles = g;
   }
   // flannel shirt collar
   {
@@ -758,7 +724,7 @@ export function buildProps(rig: VibeyRig) {
   return props;
 }
 
-const HATS = new Set(["beanie", "kullu_topi", "rain_hood", "barista_cap"]);
+const HATS = new Set(["beanie", "kullu_topi", "barista_cap"]);
 
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
