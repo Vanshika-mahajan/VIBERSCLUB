@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { LockIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { ProfileLists } from "@/features/profile/ProfileLists";
-import { Chapters, Checks, MainAction, OptionSwitcher, SAMPLE, ViewAs, useProfile } from "./shared";
+import { Chapters, Checks, MainAction, OptionSwitcher, SAMPLE, useProfile } from "./shared";
 import s from "./profileV2.module.css";
 
 /**
@@ -55,7 +55,6 @@ export function ProfileV2() {
               </Link>
             )}
           </div>
-          <ViewAs p={p} />
         </div>
       </header>
 
