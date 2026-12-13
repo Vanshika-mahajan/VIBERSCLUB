@@ -26,24 +26,6 @@
   object-fit: cover;
   object-position: 50% 40%;
 }
-.issue {
-  position: absolute;
-  top: 0;
-  left: calc(var(--main-ml) + var(--main-pl));
-  display: flex;
-  background: var(--ink);
-  color: var(--paper);
-  font: 600 11px/1 var(--font-sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.issue span {
-  padding: 0.7rem 0.9rem;
-  border-right: 1px solid rgba(247, 242, 232, 0.22);
-}
-.issue span:last-child {
-  border-right: 0;
-}
 
 /* ---------- masthead ---------- */
 .mast {
@@ -663,20 +645,4 @@ a.rowTitle:hover {
   font: 500 0.75rem/1 var(--font-sans);
   color: rgba(42, 27, 19, 0.75);
   vertical-align: middle;
-}
-
-/* the cover label fits one line on phones: the wordmark is already in the top line */
-.issue span {
-  white-space: nowrap;
-}
-@media (max-width: 599px) {
-  .issue span:first-child {
-    display: none;
-  }
-  .issue {
-    letter-spacing: 0.1em;
-  }
-  .issue span {
-    padding: 0.6rem 0.6rem;
-  }
 }

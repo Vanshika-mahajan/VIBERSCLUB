@@ -21,15 +21,10 @@ export function ProfileV2() {
   return (
     <article className={s.page} aria-labelledby="pv2-name">
       {p.polish && <OptionSwitcher current="A" />}
-      {/* the cover: a full-bleed photo with the issue line */}
+      {/* the cover: a full-bleed photo */}
       <div className={`${s.cover} vc-bleed`} data-tone="dark">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed demo photo */}
         <img src={SAMPLE.photos[0]} alt="" className={s.coverImg} />
-        <p className={s.issue}>
-          <span>Vibers Club</span>
-          <span>Viber since {SAMPLE.since}</span>
-          <span>In Manali {SAMPLE.arrives} – {SAMPLE.leaves}</span>
-        </p>
       </div>
 
       {/* masthead: portrait, name, where and when, one action */}
