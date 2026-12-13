@@ -520,7 +520,7 @@ function buildHeadphones() {
   return hp;
 }
 
-const ELBOW_Y = -0.4;
+const ELBOW_Y = -0.34;
 
 /** Weights each sleeve vertex between the upper arm (0) and the forearm (1), blending round the elbow. */
 function skinSleeve(geo: THREE.BufferGeometry) {
@@ -550,10 +550,10 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   elbow.position.y = ELBOW_Y;
   shoulderBone.add(elbow);
   const sleeveGeo = lathe([
-    [0.2, -0.68],
-    [0.215, -0.55],
+    [0.2, -0.6],
+    [0.215, -0.48],
     [0.235, ELBOW_Y],
-    [0.26, -0.2],
+    [0.26, -0.17],
     [0.27, -0.05],
     [0.23, 0.08],
     [0.13, 0.15],
@@ -569,7 +569,7 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   const hand = new THREE.SphereGeometry(0.225, 28, 20);
   hand.scale(1, 0.92, 0.88);
   const handMesh = part("hand", hand, cream, 0.035);
-  handMesh.position.y = -0.36;
+  handMesh.position.y = -0.33;
   elbow.add(handMesh);
   const bind = () => {
     sleeveMesh.bind(skeleton);

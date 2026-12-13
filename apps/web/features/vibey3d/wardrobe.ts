@@ -119,35 +119,6 @@ const knit = (base: string, rib: string) =>
     }
   }, [10, 3]);
 
-const floral = () =>
-  canvasTex(256, (c, s) => {
-    c.fillStyle = "#F2884B";
-    c.fillRect(0, 0, s, s);
-    const flower = (x: number, y: number, r: number, col: string) => {
-      c.fillStyle = col;
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2;
-        c.beginPath();
-        c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.fillStyle = "#F7C948";
-      c.beginPath();
-      c.arc(x, y, r * 0.55, 0, Math.PI * 2);
-      c.fill();
-    };
-    c.fillStyle = "#5E9E5A";
-    for (const [x, y] of [[60, 120], [190, 40], [200, 200]]) {
-      c.beginPath();
-      c.ellipse(x, y, 22, 9, 0.7, 0, Math.PI * 2);
-      c.fill();
-    }
-    flower(40, 50, 18, "#FFF6EC");
-    flower(150, 110, 22, "#FFF6EC");
-    flower(90, 200, 16, "#FBD3C1");
-    flower(230, 160, 14, "#FFF6EC");
-  }, [4, 2]);
-
 const plaid = (a: string, b: string) =>
   canvasTex(128, (c, s) => {
     c.fillStyle = a;
@@ -201,14 +172,8 @@ function logoCanvasTex(bg: string) {
 
 export type VibeyOutfitName =
   | "hoodie"
-  | "explorer"
-  | "beach"
   | "cozy"
-  | "winter"
-  | "artist"
-  | "graduate"
-  | "bear"
-  | "bedtime";
+  | "winter";
 
 type OutfitSpec = {
   label: string;
@@ -225,38 +190,14 @@ type OutfitSpec = {
 
 export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   hoodie: { label: "Maroon hoodie", cloth: "#B24747", trim: "#8E2E2F", strings: true, pocket: true, hood: true, extras: [] },
-  explorer: { label: "Explorer", cloth: "#E8D9B8", trim: "#C9B48C", strings: false, pocket: false, hood: false, extras: ["bucket_hat", "satchel", "shirt_collar"] },
-  beach: { label: "Beach", cloth: "#FFFFFF", trim: "#D96A33", map: floral, strings: false, pocket: false, hood: false, extras: ["sunglasses", "shirt_collar"] },
   cozy: { label: "Cozy sweater", cloth: "#FFFFFF", trim: "#E2D2BA", map: () => knit("#F3E6D3", "#E2CFB4"), strings: false, pocket: false, hood: true, extras: [] },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
-  artist: { label: "Artist", cloth: "#5B7FB5", sleeve: "#F2C94C", trim: "#3F5F8F", strings: false, pocket: false, hood: false, extras: ["beret", "overall_straps", "shirt_collar"] },
-  graduate: { label: "Graduate", cloth: "#2A2730", trim: "#D9A93A", strings: false, pocket: false, hood: false, extras: ["mortarboard", "shirt_collar"] },
-  bear: { label: "Bear hoodie", cloth: "#F3E3C8", trim: "#E2CBA4", strings: false, pocket: true, hood: true, extras: ["bear_hood"] },
-  bedtime: { label: "Bedtime", cloth: "#B9A6D9", trim: "#9C87C2", strings: false, pocket: false, hood: true, extras: ["nightcap"] },
 };
 
 // ---------- building the extras and props ----------
 
 function buildExtras(rig: VibeyRig) {
   const extras: Record<string, THREE.Object3D> = {};
-
-  // explorer bucket hat, over the headphones band
-  {
-    const hatMat = toon("#EFE2C6", "hat");
-    const g = new THREE.Group();
-    g.name = "bucket_hat";
-    g.add(piece("hat_crown", lathe([[1.06, 0.92], [1.02, 1.18], [0.9, 1.46], [0.6, 1.6], [0, 1.62]]), hatMat));
-    g.add(piece("hat_brim", lathe([[1.0, 0.9], [1.3, 0.8], [1.52, 0.74], [1.5, 0.78], [1.3, 0.86], [1.0, 0.98]]), hatMat));
-    const bandGeo = new THREE.TorusGeometry(1.03, 0.07, 10, 48);
-    bandGeo.rotateX(Math.PI / 2);
-    const hb = piece("hat_band", bandGeo, toon("#8A5A35", "hat_band"), 0.02);
-    hb.position.y = 1.02;
-    g.add(hb);
-    g.rotation.x = -0.1;
-    g.position.set(0, -0.14, -0.04);
-    rig.head.add(g);
-    extras.bucket_hat = g;
-  }
 
   // winter beanie with a pompom
   {
@@ -276,74 +217,6 @@ function buildExtras(rig: VibeyRig) {
     extras.beanie = g;
   }
 
-
-  // sunglasses pushed up on the head (beach)
-  {
-    const g = new THREE.Group();
-    g.name = "sunglasses";
-    const m = toon("#1C1717", "sunglasses");
-    for (const s of [-1, 1]) {
-      const lens = piece(`lens_${s < 0 ? "L" : "R"}`, roundedBox(0.4, 0.26, 0.05, 0.1), m, 0.02);
-      lens.position.set(s * 0.25, 0, 0);
-      lens.rotation.y = s * 0.18;
-      g.add(lens);
-    }
-    const bridge = piece("bridge", new THREE.CylinderGeometry(0.025, 0.025, 0.16, 8).rotateZ(Math.PI / 2), m, 0.01);
-    bridge.position.y = 0.06;
-    g.add(bridge);
-    g.position.set(0, 0.62, 0.86);
-    g.rotation.x = -0.75;
-    rig.head.add(g);
-    extras.sunglasses = g;
-  }
-
-  // a shirt collar for explorer and beach
-  {
-    const g = new THREE.Group();
-    g.name = "shirt_collar";
-    const m = rig.dress.trim;
-    for (const s of [-1, 1]) {
-      const shape = new THREE.Shape();
-      shape.moveTo(0, 0);
-      shape.lineTo(s * 0.42, 0.06);
-      shape.lineTo(s * 0.16, -0.32);
-      shape.lineTo(0, 0);
-      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
-      const flap = piece(`collar_${s < 0 ? "L" : "R"}`, geo, m, 0.02);
-      flap.position.set(0, 0.8, 0.62);
-      flap.rotation.x = -0.35;
-      g.add(flap);
-    }
-    rig.torso.add(g);
-    extras.shirt_collar = g;
-  }
-
-  // explorer satchel: strap over the right shoulder, bag on the left hip
-  {
-    const g = new THREE.Group();
-    g.name = "satchel";
-    const brown = toon("#8A5A35", "satchel");
-    const strap = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.62, 0.78, -0.2),
-      new THREE.Vector3(0.6, 0.8, 0.35),
-      new THREE.Vector3(0.2, 0.55, 0.82),
-      new THREE.Vector3(-0.45, 0.2, 0.85),
-      new THREE.Vector3(-0.85, 0.05, 0.55),
-    ]);
-    g.add(piece("strap", new THREE.TubeGeometry(strap, 40, 0.045, 8), brown, 0.02));
-    const bag = piece("bag", roundedBox(0.5, 0.42, 0.2, 0.08), brown, 0.03);
-    bag.position.set(-0.95, -0.02, 0.5);
-    bag.rotation.y = -0.9;
-    g.add(bag);
-    const logoTex = logoCanvasTex("#8A5A35");
-    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), new THREE.MeshBasicMaterial({ map: logoTex }));
-    badge.name = "bag_logo";
-    badge.position.set(-0.86, 0.0, 0.62);
-    badge.rotation.y = -0.9;
-    g.add(badge);
-    rig.torso.add(g);
-    extras.satchel = g;
-  }
 
   // winter scarf
   {
@@ -378,141 +251,8 @@ function buildExtras(rig: VibeyRig) {
     m.rotation.x = tilt;
     parent.add(m);
   };
-  hatLogo(extras.bucket_hat, "#EFE2C6", [0, 1.3, 0.985], -0.42);
   hatLogo(extras.beanie, "#9A3A3B", [0, 0.84, 1.315], -0.1);
 
-  // artist beret, tilted
-  {
-    const g = new THREE.Group();
-    g.name = "beret";
-    const m = toon("#B84444", "beret");
-    const top = new THREE.SphereGeometry(1, 40, 20);
-    top.scale(1.12, 0.34, 1.05);
-    const b = piece("beret_top", top, m, 0.04);
-    b.position.y = 1.08;
-    g.add(b);
-    const nub = piece("beret_nub", new THREE.CapsuleGeometry(0.05, 0.08, 4, 8), m, 0.02);
-    nub.position.y = 1.44;
-    g.add(nub);
-    g.rotation.z = 0.22;
-    g.position.x = 0.12;
-    rig.head.add(g);
-    extras.beret = g;
-  }
-  // overall straps with buttons and a bib pocket with the logo
-  {
-    const g = new THREE.Group();
-    g.name = "overall_straps";
-    const m = rig.dress.trim;
-    for (const s of [-1, 1]) {
-      const strap = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * 0.38, 0.4, 0.86),
-        new THREE.Vector3(s * 0.45, 0.68, 0.66),
-        new THREE.Vector3(s * 0.48, 0.82, 0.2),
-      ]);
-      g.add(piece(`strap_${s < 0 ? "L" : "R"}`, new THREE.TubeGeometry(strap, 16, 0.06, 8), m, 0.02));
-      const btn = piece(`button_${s < 0 ? "L" : "R"}`, new THREE.SphereGeometry(0.06, 12, 8), toon("#F2C94C", "button"), 0.015);
-      btn.position.set(s * 0.38, 0.4, 0.9);
-      g.add(btn);
-    }
-    const tex = logoCanvasTex("#4E6FA3");
-    const pocket = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ map: tex }));
-    pocket.name = "bib_pocket";
-    pocket.position.set(0, 0.22, 0.875);
-    pocket.rotation.x = -0.12;
-    g.add(pocket);
-    rig.torso.add(g);
-    extras.overall_straps = g;
-  }
-  // graduation cap: a skull cap, a flat board and a gold tassel
-  {
-    const g = new THREE.Group();
-    g.name = "mortarboard";
-    const black = toon("#22202A", "mortarboard");
-    g.add(piece("grad_cap", lathe([[1.08, 0.92], [1.02, 1.2], [0.8, 1.36], [0, 1.4]]), black));
-    const board = piece("grad_board", new THREE.BoxGeometry(2.0, 0.08, 2.0), black, 0.03);
-    board.position.y = 1.42;
-    board.rotation.y = Math.PI / 4;
-    board.rotation.x = -0.08;
-    g.add(board);
-    const gold = toon("#E0B23C", "tassel");
-    const btn = piece("grad_button", new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), gold, 0.015);
-    btn.position.y = 1.48;
-    g.add(btn);
-    const cord = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 1.48, 0),
-      new THREE.Vector3(-0.7, 1.46, 0.55),
-      new THREE.Vector3(-0.9, 1.3, 0.75),
-      new THREE.Vector3(-0.92, 1.0, 0.78),
-    ]);
-    g.add(piece("grad_cord", new THREE.TubeGeometry(cord, 20, 0.025, 6), gold, 0.012));
-    const tassel = piece("grad_tassel", new THREE.ConeGeometry(0.09, 0.3, 10), gold, 0.015);
-    tassel.position.set(-0.92, 0.88, 0.78);
-    g.add(tassel);
-    rig.head.add(g);
-    extras.mortarboard = g;
-  }
-  // bear hood with round ears, worn up
-  {
-    const g = new THREE.Group();
-    g.name = "bear_hood";
-    const m = toon("#F3E3C8", "bear_hood");
-    g.add(piece("bear_hood_shell", lathe([[1.19, 0.74], [1.17, 1.0], [1.05, 1.3], [0.7, 1.56], [0, 1.63]]), m, 0.045));
-    const rim = new THREE.TorusGeometry(1.17, 0.13, 12, 56);
-    rim.rotateX(Math.PI / 2);
-    const r = piece("bear_hood_rim", rim, toon("#E2CBA4", "bear_hood_rim"), 0.035);
-    r.position.y = 0.78;
-    g.add(r);
-    for (const s of [-1, 1]) {
-      const ear = piece(`bear_ear_${s < 0 ? "L" : "R"}`, new THREE.SphereGeometry(0.3, 24, 16).scale(1, 1, 0.6), m, 0.035);
-      ear.position.set(s * 0.8, 1.52, 0.05);
-      g.add(ear);
-      const inner = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), toon("#E9C6A8", "bear_ear_inner"));
-      inner.name = `bear_ear_inner_${s < 0 ? "L" : "R"}`;
-      inner.position.set(s * 0.8, 1.52, 0.24);
-      g.add(inner);
-    }
-    rig.head.add(g);
-    extras.bear_hood = g;
-  }
-  // bedtime nightcap, flopping over with a pompom
-  {
-    const g = new THREE.Group();
-    g.name = "nightcap";
-    const m = toon("#B9A6D9", "nightcap");
-    g.add(piece("nightcap_base", lathe([[1.16, 0.78], [1.12, 1.05], [0.95, 1.3], [0.6, 1.45], [0, 1.48]]), m, 0.04));
-    const tip = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.1, 1.35, 0),
-      new THREE.Vector3(0.45, 1.65, -0.05),
-      new THREE.Vector3(0.95, 1.6, 0),
-      new THREE.Vector3(1.25, 1.25, 0.1),
-    ]);
-    const tipGeo = new THREE.TubeGeometry(tip, 30, 0.3, 16);
-    // taper the tube toward its end
-    const tp = tipGeo.getAttribute("position");
-    const frames = tip.computeFrenetFrames(30, false);
-    for (let i = 0; i <= 30; i++) {
-      const c = tip.getPointAt(i / 30);
-      const k = 1 - (i / 30) * 0.8;
-      for (let j = 0; j <= 16; j++) {
-        const idx = i * 17 + j;
-        tp.setXYZ(idx, c.x + (tp.getX(idx) - c.x) * k, c.y + (tp.getY(idx) - c.y) * k, c.z + (tp.getZ(idx) - c.z) * k);
-      }
-    }
-    void frames;
-    tipGeo.computeVertexNormals();
-    g.add(piece("nightcap_tip", tipGeo, m, 0.03));
-    const cuffGeo = new THREE.TorusGeometry(1.15, 0.12, 12, 48);
-    cuffGeo.rotateX(Math.PI / 2);
-    const cuff = piece("nightcap_cuff", cuffGeo, toon("#FBF4EA", "nightcap_cuff"), 0.035);
-    cuff.position.y = 0.82;
-    g.add(cuff);
-    const pom = piece("nightcap_pompom", new THREE.SphereGeometry(0.2, 20, 14), toon("#FBF4EA", "nightcap_pompom"), 0.035);
-    pom.position.set(1.28, 1.15, 0.12);
-    g.add(pom);
-    rig.head.add(g);
-    extras.nightcap = g;
-  }
 
   for (const e of Object.values(extras)) e.visible = false;
   return extras;
@@ -546,7 +286,7 @@ export function buildProps(rig: VibeyRig) {
     g.add(lid);
     // the lid faces Vibey, so its back (with the logo) faces us
     g.rotation.y = Math.PI;
-    g.position.set(0, -0.08, 1.12);
+    g.position.set(0, -0.01, 0.98);
     props.laptop = g;
   }
   {
@@ -572,7 +312,7 @@ export function buildProps(rig: VibeyRig) {
     g.add(logo);
     // open towards Vibey's face; the cover with the logo faces us
     g.rotation.set(-0.55, Math.PI, 0);
-    g.position.set(0, 0.32, 0.98);
+    g.position.set(0, 0.37, 0.84);
     props.book = g;
   }
   {
@@ -593,7 +333,7 @@ export function buildProps(rig: VibeyRig) {
     g.add(handle);
     g.rotation.y = -Math.PI / 2 + 0.3;
     g.scale.setScalar(1.35);
-    g.position.set(0, 0.46, 0.96);
+    g.position.set(0, 0.48, 0.86);
     props.mug = g;
   }
   {
@@ -609,7 +349,7 @@ export function buildProps(rig: VibeyRig) {
       g.add(panel);
     }
     g.rotation.set(-0.25, 0, 0);
-    g.position.set(0, 0.46, 0.98);
+    g.position.set(0, 0.48, 0.86);
     props.map = g;
   }
   {
@@ -627,7 +367,7 @@ export function buildProps(rig: VibeyRig) {
     glass.name = "camera_glass";
     glass.position.z = 0.275;
     g.add(glass);
-    g.position.set(0, 0.48, 0.98);
+    g.position.set(0, 0.5, 0.86);
     props.camera = g;
   }
   {
@@ -648,14 +388,14 @@ export function buildProps(rig: VibeyRig) {
     umbrella.position.set(-0.08, 0.34, 0.02);
     umbrella.rotation.z = 0.4;
     g.add(umbrella);
-    g.position.set(0, 0.42, 0.98);
+    g.position.set(0, 0.44, 0.88);
     props.coconut = g;
   }
   {
     const g = new THREE.Group();
     g.name = "prop_paint";
     const palette = piece("palette", new THREE.CylinderGeometry(0.32, 0.32, 0.04, 32).scale(1, 1, 0.75).rotateX(Math.PI / 2), toon("#E8C99A", "palette"), 0.02);
-    palette.position.set(-0.7, 0.32, 0.9);
+    palette.position.set(-0.69, 0.35, 0.83);
     palette.rotation.set(-0.2, 0.3, 0.2);
     g.add(palette);
     ["#E2524A", "#F2C94C", "#4F86C6", "#5E9E5A", "#B37ACF"].forEach((c, k) => {
@@ -671,7 +411,7 @@ export function buildProps(rig: VibeyRig) {
     const tip = piece("brush_tip", new THREE.ConeGeometry(0.045, 0.14, 10), toon("#B37ACF", "brush_tip"), 0.012);
     tip.position.y = 0.34;
     brush.add(tip);
-    brush.position.set(1.43, 1.0, 0.72);
+    brush.position.set(1.22, 0.93, 0.53);
     brush.rotation.z = 0.2;
     g.add(brush);
     props.paint = g;
@@ -683,7 +423,7 @@ export function buildProps(rig: VibeyRig) {
     g.add(scroll);
     const ribbon = piece("ribbon", new THREE.TorusGeometry(0.085, 0.025, 8, 20).rotateX(Math.PI / 2), toon("#D6403A", "ribbon"), 0.01);
     g.add(ribbon);
-    g.position.set(1.43, 0.95, 0.72);
+    g.position.set(1.22, 0.88, 0.53);
     g.rotation.z = -0.5;
     props.diploma = g;
   }
@@ -719,7 +459,7 @@ export function buildProps(rig: VibeyRig) {
     const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 });
     starGeo.translate(0, 0, -0.06);
     const star = piece("star_plush", starGeo, toon("#F7D24A", "star"), 0.025);
-    star.position.set(0.42, 0.38, 0.95);
+    star.position.set(0.46, 0.44, 0.81);
     star.rotation.z = -0.2;
     for (const sx of [-1, 1]) {
       const e = new THREE.Mesh(new THREE.CircleGeometry(0.025, 10), new THREE.MeshBasicMaterial({ color: LINE }));
@@ -737,7 +477,7 @@ export function buildProps(rig: VibeyRig) {
   return props;
 }
 
-const HATS = new Set(["bucket_hat", "beanie", "beret", "mortarboard", "bear_hood", "nightcap"]);
+const HATS = new Set(["beanie"]);
 
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
