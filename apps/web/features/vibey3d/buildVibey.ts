@@ -537,7 +537,7 @@ function skinSleeve(geo: THREE.BufferGeometry) {
   return geo;
 }
 
-function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, trim: THREE.Material) {
+function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   const arm = new THREE.Group();
   arm.name = side < 0 ? "arm_L" : "arm_R";
   // the sleeve is one soft tube that bends at the elbow (skinned to two bones),
@@ -550,14 +550,14 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, t
   elbow.position.y = ELBOW_Y;
   shoulderBone.add(elbow);
   const sleeveGeo = lathe([
-    [0.2, -0.7],
-    [0.205, -0.55],
-    [0.21, ELBOW_Y],
-    [0.215, -0.22],
-    [0.21, -0.07],
-    [0.17, 0.04],
-    [0.09, 0.1],
-    [0, 0.115],
+    [0.2, -0.68],
+    [0.215, -0.55],
+    [0.235, ELBOW_Y],
+    [0.26, -0.2],
+    [0.27, -0.05],
+    [0.23, 0.08],
+    [0.13, 0.15],
+    [0, 0.17],
   ], 32);
   const skeleton = new THREE.Skeleton([shoulderBone, elbow]);
   const sleeveMesh = new THREE.SkinnedMesh(skinSleeve(sleeveGeo), maroon);
@@ -565,15 +565,11 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, t
   const hullMesh = new THREE.SkinnedMesh(skinSleeve(hullGeometry(sleeveGeo, 0.035 * 2.1)), lineMat());
   hullMesh.name = "sleeve_outline";
   arm.add(sleeveMesh, hullMesh);
-  const cuffGeo = new THREE.TorusGeometry(0.165, 0.06, 10, 24);
-  cuffGeo.rotateX(Math.PI / 2);
-  const cuff = part("cuff", cuffGeo, trim, 0.02);
-  cuff.position.y = -0.27;
-  elbow.add(cuff);
-  const hand = new THREE.SphereGeometry(0.2, 28, 20);
-  hand.scale(1, 0.95, 0.9);
+  // a round mitten that grows out of the sleeve end, as on the stickers
+  const hand = new THREE.SphereGeometry(0.225, 28, 20);
+  hand.scale(1, 0.92, 0.88);
   const handMesh = part("hand", hand, cream, 0.035);
-  handMesh.position.y = -0.38;
+  handMesh.position.y = -0.36;
   elbow.add(handMesh);
   const bind = () => {
     sleeveMesh.bind(skeleton);
@@ -626,18 +622,18 @@ export function buildVibey(): VibeyRig {
   hips.add(torso);
   const bodyGeo = lathe([
     [0.0, -0.1],
-    [0.92, -0.1],
-    [1.06, 0.04],
-    [1.07, 0.24],
-    [0.99, 0.5],
-    [0.82, 0.7],
-    [0.55, 0.84],
+    [0.84, -0.1],
+    [0.95, 0.0],
+    [0.98, 0.2],
+    [0.96, 0.44],
+    [0.86, 0.66],
+    [0.58, 0.84],
     [0.0, 0.88],
   ]);
   bodyGeo.scale(1, 1, 0.8);
   torso.add(part("hoodie", bodyGeo, maroon, 0.04));
 
-  const hemGeo = new THREE.TorusGeometry(0.98, 0.09, 12, 48);
+  const hemGeo = new THREE.TorusGeometry(0.9, 0.07, 12, 48);
   hemGeo.rotateX(Math.PI / 2);
   hemGeo.scale(1, 1, 0.8);
   const hem = part("hem", hemGeo, trim, 0.025);
@@ -671,7 +667,7 @@ export function buildVibey(): VibeyRig {
   // pocket seam: a line on the front of the hoodie
   const surf = (u: number, y: number) => {
     // radius of the lathe at height y (rough), front side at angle u
-    const r = y < 0.24 ? 1.07 : 1.07 - (y - 0.24) * 0.32;
+    const r = y < 0.2 ? 0.98 : 0.98 - (y - 0.2) * 0.09;
     return new THREE.Vector3(r * Math.sin(u), y, 0.8 * r * Math.cos(u) + 0.012);
   };
   const pocket = new THREE.CatmullRomCurve3([
@@ -705,10 +701,10 @@ export function buildVibey(): VibeyRig {
   for (const o of torso.children) o.scale.x *= BODY_SLIM;
 
   // arms
-  const { arm: armL, elbow: elbowL, hand: handL, bind: bindL } = buildArm(-1, sleeve, cream, trim);
-  const { arm: armR, elbow: elbowR, hand: handR, bind: bindR } = buildArm(1, sleeve, cream, trim);
-  armL.position.set(-0.8, 0.48, 0.08);
-  armR.position.set(0.8, 0.48, 0.08);
+  const { arm: armL, elbow: elbowL, hand: handL, bind: bindL } = buildArm(-1, sleeve, cream);
+  const { arm: armR, elbow: elbowR, hand: handR, bind: bindR } = buildArm(1, sleeve, cream);
+  armL.position.set(-0.72, 0.56, 0.06);
+  armR.position.set(0.72, 0.56, 0.06);
   torso.add(armL, armR);
 
   // head
