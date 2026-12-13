@@ -40,6 +40,7 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Round 19 (ARPIT: one outfit for date night): Date night = navy blazer with lapels over a white shirt front, red bow tie, red pocket square, two gold buttons. 8 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
 - Round 20 (ARPIT: summer outfits): Summer tee (blue and white stripes, sunglasses pushed up on the head), Straw hat (teal floral camp shirt with collar, straw hat with red ribbon), Linen kurta (white linen, mandarin collar, buttoned placket). 11 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
 - Round 21 (ARPIT: summer outfits do not look like summer): they had full-length sleeves. Added short sleeves (sleeve texture = cloth at the shoulder, hem, bare cream arm); tee now coral and white stripes, kurta mint linen. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 22 (ARPIT): summer outfits dropped (tee, straw hat, kurta and the short-sleeve option reverted). 8 outfits x 16 poses.
 - Next: ARPIT's verdict on the look; then where Vibey lives on the site, and more poses or props (laptop, coffee, map) from the sheets.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro

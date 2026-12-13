@@ -133,43 +133,6 @@ const plaid = (a: string, b: string) =>
     c.fillRect(100, 0, 6, s);
   }, [6, 2]);
 
-const stripes = (a: string, b: string) =>
-  canvasTex(64, (c, s) => {
-    c.fillStyle = a;
-    c.fillRect(0, 0, s, s);
-    c.fillStyle = b;
-    c.fillRect(0, 0, s, s / 2);
-  }, [1, 7]);
-
-const floral = () =>
-  canvasTex(256, (c, s) => {
-    c.fillStyle = "#4FA3A5";
-    c.fillRect(0, 0, s, s);
-    const flower = (x: number, y: number, r: number, col: string) => {
-      c.fillStyle = col;
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2;
-        c.beginPath();
-        c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.fillStyle = "#F7C948";
-      c.beginPath();
-      c.arc(x, y, r * 0.55, 0, Math.PI * 2);
-      c.fill();
-    };
-    c.fillStyle = "#2F7A5A";
-    for (const [x, y] of [[60, 120], [190, 40], [200, 200]]) {
-      c.beginPath();
-      c.ellipse(x, y, 24, 10, 0.7, 0, Math.PI * 2);
-      c.fill();
-    }
-    flower(40, 50, 18, "#FFF6EC");
-    flower(150, 110, 22, "#F2884B");
-    flower(90, 200, 16, "#FFF6EC");
-    flower(230, 160, 14, "#F2884B");
-  }, [4, 2]);
-
 // the Kullu weave: rows of bright diamonds between stripes
 const kullu = (bg: string) =>
   canvasTex(128, (c, s) => {
@@ -237,10 +200,7 @@ export type VibeyOutfitName =
   | "campfire"
   | "cafe"
   | "biker"
-  | "date"
-  | "tee"
-  | "straw"
-  | "kurta";
+  | "date";
 
 type OutfitSpec = {
   label: string;
@@ -253,8 +213,6 @@ type OutfitSpec = {
   pocket: boolean;
   hood: boolean;
   extras: string[];
-  /** short sleeves: the sleeve shows this colour at the shoulder, then bare arm */
-  shortSleeve?: string;
 };
 
 export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
@@ -265,9 +223,6 @@ export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   cafe: { label: "Café host", cloth: "#F2ECE1", trim: "#D8CDBB", strings: false, pocket: false, hood: false, extras: ["apron", "barista_cap"] },
   biker: { label: "Biker", cloth: "#2E2B30", trim: "#1C1A1E", strings: false, pocket: false, hood: false, extras: ["jacket", "goggles"] },
   date: { label: "Date night", cloth: "#2C3550", trim: "#1E2538", strings: false, pocket: false, hood: false, extras: ["blazer"] },
-  tee: { label: "Summer tee", cloth: "#FFFFFF", trim: "#F2884B", map: () => stripes("#FFF8EC", "#F2884B"), strings: false, pocket: false, hood: false, extras: ["sunglasses"], shortSleeve: "#F2884B" },
-  straw: { label: "Straw hat", cloth: "#FFFFFF", trim: "#2F7A5A", map: floral, strings: false, pocket: false, hood: false, extras: ["straw_hat", "shirt_collar"], shortSleeve: "#4FA3A5" },
-  kurta: { label: "Linen kurta", cloth: "#BFE0D3", trim: "#93C3B0", strings: false, pocket: false, hood: false, extras: ["kurta"], shortSleeve: "#BFE0D3" },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
 };
 
@@ -484,88 +439,6 @@ function buildExtras(rig: VibeyRig) {
     }
     rig.torso.add(g);
     extras.blazer = g;
-  }
-  // summer sunglasses pushed up on the head
-  {
-    const g = new THREE.Group();
-    g.name = "sunglasses";
-    const frame = toon("#1E1C22", "sunglasses");
-    for (const sd of [-1, 1]) {
-      const lens = new THREE.Group();
-      lens.name = `shade_${sd < 0 ? "L" : "R"}`;
-      lens.add(piece("shade_lens", new THREE.CylinderGeometry(0.2, 0.2, 0.04, 28).rotateX(Math.PI / 2).scale(1.15, 0.85, 1), frame, 0.015));
-      const glint = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12), new THREE.MeshBasicMaterial({ color: "#5A5F6A" }));
-      glint.name = "shade_glint";
-      glint.position.set(-0.07, 0.05, 0.025);
-      lens.add(glint);
-      placeOnHead(lens, sd * 0.3, 0.62, 0.04);
-      g.add(lens);
-    }
-    const bridge = new THREE.Group();
-    bridge.name = "shade_bridge";
-    bridge.add(piece("shade_bridge_bar", new THREE.CylinderGeometry(0.025, 0.025, 0.2, 8).rotateZ(Math.PI / 2), frame, 0.01));
-    placeOnHead(bridge, 0, 0.66, 0.05);
-    g.add(bridge);
-    rig.head.add(g);
-    extras.sunglasses = g;
-  }
-  // straw sun hat with a red ribbon
-  {
-    const g = new THREE.Group();
-    g.name = "straw_hat";
-    const m = toon("#E6C98A", "straw");
-    g.add(piece("straw_crown", lathe([[1.08, 0.9], [1.04, 1.18], [0.9, 1.42], [0.55, 1.52], [0, 1.54]]), m));
-    g.add(piece("straw_brim", lathe([[1.0, 0.86], [1.35, 0.8], [1.68, 0.74], [1.66, 0.79], [1.34, 0.88], [1.0, 1.0]]), m));
-    const ribbonGeo = new THREE.TorusGeometry(1.06, 0.075, 10, 48);
-    ribbonGeo.rotateX(Math.PI / 2);
-    const rb = piece("straw_ribbon", ribbonGeo, toon("#E2524A", "straw_ribbon"), 0.02);
-    rb.position.y = 1.0;
-    g.add(rb);
-    g.rotation.x = -0.1;
-    g.position.set(0, -0.14, -0.04);
-    rig.head.add(g);
-    extras.straw_hat = g;
-    hatLogo(g, "#E6C98A", [0, 1.3, 0.985], -0.42);
-  }
-  // a camp collar for the summer shirt
-  {
-    const g = new THREE.Group();
-    g.name = "shirt_collar";
-    const m = toon("#3E8E8F", "shirt_collar");
-    for (const sd of [-1, 1]) {
-      const flap = piece(`shirt_collar_${sd < 0 ? "L" : "R"}`, new THREE.ConeGeometry(0.2, 0.34, 3).rotateZ(Math.PI).scale(1, 1, 0.25), m, 0.02);
-      flap.position.set(sd * 0.2, 0.73, 0.66);
-      flap.rotation.set(-0.5, 0, sd * 0.4);
-      g.add(flap);
-    }
-    rig.torso.add(g);
-    extras.shirt_collar = g;
-  }
-  // linen kurta: a mandarin collar and a buttoned placket
-  {
-    const g = new THREE.Group();
-    g.name = "kurta";
-    const m = toon("#93C3B0", "kurta_trim");
-    const collar = new THREE.TorusGeometry(0.56, 0.06, 10, 40, Math.PI * 1.6);
-    collar.rotateX(Math.PI / 2);
-    collar.rotateY(-Math.PI * 0.3);
-    const c = piece("kurta_collar", collar, m, 0.02);
-    c.scale.set(1.05, 1, 0.95);
-    c.position.y = 0.8;
-    g.add(c);
-    const placket = piece("kurta_placket", roundedBox(0.14, 0.5, 0.03, 0.03), m, 0.015);
-    placket.position.set(0, 0.52, 0.76);
-    placket.rotation.x = -0.25;
-    g.add(placket);
-    const btn = toon("#B8A47E", "kurta_button");
-    for (let k = 0; k < 3; k++) {
-      const b = piece("kurta_button", new THREE.SphereGeometry(0.028, 10, 8), btn, 0.008);
-      b.position.set(0, 0.7 - k * 0.14, 0.81 - k * 0.0);
-      b.position.z = 0.73 + k * 0.035 + 0.03;
-      g.add(b);
-    }
-    rig.torso.add(g);
-    extras.kurta = g;
   }
   // riding goggles pushed up on the forehead
   {
@@ -893,31 +766,12 @@ export function buildProps(rig: VibeyRig) {
   return props;
 }
 
-const HATS = new Set(["beanie", "kullu_topi", "barista_cap", "straw_hat"]);
-
-/** A sleeve texture for short sleeves: cloth at the shoulder, a hem, then bare cream arm. */
-function shortSleeveTex(cloth: string, hem: string) {
-  if (typeof document === "undefined") return null;
-  const cv = document.createElement("canvas");
-  cv.width = 4;
-  cv.height = 128;
-  const c = cv.getContext("2d")!;
-  c.fillStyle = "#FDEFE6";
-  c.fillRect(0, 0, 4, 128);
-  c.fillStyle = cloth;
-  c.fillRect(0, 0, 4, 58);
-  c.fillStyle = hem;
-  c.fillRect(0, 54, 4, 6);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+const HATS = new Set(["beanie", "kullu_topi", "barista_cap"]);
 
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
   const extras = buildExtras(rig);
   const maps = new Map<VibeyOutfitName, THREE.Texture | null>();
-  const shorts = new Map<VibeyOutfitName, THREE.Texture | null>();
   return (name: VibeyOutfitName) => {
     const o = OUTFITS[name];
     if (!maps.has(name)) maps.set(name, o.map?.() ?? null);
@@ -925,14 +779,8 @@ export function buildWardrobe(rig: VibeyRig) {
     rig.dress.cloth.map = map;
     rig.dress.cloth.color.set(map ? "#FFFFFF" : o.cloth);
     rig.dress.cloth.needsUpdate = true;
-    if (o.shortSleeve) {
-      if (!shorts.has(name)) shorts.set(name, shortSleeveTex(o.shortSleeve, o.trim));
-      rig.dress.sleeve.map = shorts.get(name) ?? null;
-      rig.dress.sleeve.color.set(rig.dress.sleeve.map ? "#FFFFFF" : o.shortSleeve);
-    } else {
-      rig.dress.sleeve.map = o.sleeve ? null : map;
-      rig.dress.sleeve.color.set(o.sleeve ?? (map ? "#FFFFFF" : o.cloth));
-    }
+    rig.dress.sleeve.map = o.sleeve ? null : map;
+    rig.dress.sleeve.color.set(o.sleeve ?? (map ? "#FFFFFF" : o.cloth));
     rig.dress.sleeve.needsUpdate = true;
     rig.dress.trim.color.set(o.trim);
     for (const s of rig.dress.strings) s.visible = o.strings;
