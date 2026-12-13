@@ -26,6 +26,7 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Round 5 (ARPIT: black outlines, cuter): near-black bolder outlines, bigger eyes set lower with two sparkles each, mouth and blush lower and pinker, head 10% bigger on the same body, camera refit.
 - Round 6 (ARPIT: hair not an antenna, hoodie should fit): the hair is now a soft teardrop dollop on the crown leaning right with one swirl stroke; the hoodie is rounder and as wide as the head, with a bigger hem and sleeves set into it.
 - Round 7 (ARPIT: different clothes and poses): `wardrobe.ts` adds six outfits from the second sticker sheet (maroon hoodie, explorer with bucket hat and satchel, beach floral shirt with sunglasses, cozy knit sweater, winter knit with beanie and plaid scarf, black hoodie with cap) and props; new poses Laptop, Reading, Coffee, Map, Sleepy (closed eyes). The .glb is exported per outfit with all ten pose clips (props switch by scale); six files in project files `vibey-3d/glb/`. Tests: typecheck clean, Playwright 4/4.
+- Round 8 (ARPIT: those are headphones, not ears): each cup now has a red bezel round a smaller cream face, a dark ear cushion against the head, and a yoke fork with a stem up to the band; cups turn more to the side; under hats the band hides but sliders and yokes stay.
 - Next: ARPIT's verdict on the look; then where Vibey lives on the site, and more poses or props (laptop, coffee, map) from the sheets.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro

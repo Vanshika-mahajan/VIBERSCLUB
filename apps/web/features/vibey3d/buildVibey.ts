@@ -476,7 +476,7 @@ function buildHeadphones() {
     for (let i = 0; i < pos.count; i++) {
       uv.setXY(i, 0.5 + (pos.getX(i) / rimR) * 0.5 * (s < 0 ? -1 : 1) * -1, 0.5 + (pos.getZ(i) / rimR) * 0.5 * s);
     }
-    faceGeo.scale(0.44 / rimR, 1.15, 0.44 / rimR);
+    faceGeo.scale(0.38 / rimR, 1.0, 0.38 / rimR);
     faceGeo.rotateZ(-s * Math.PI / 2);
     faceGeo.rotateX(Math.PI / 2 * -s);
     const faceMesh = part("cup_face", faceGeo, face, 0.03);
@@ -490,8 +490,29 @@ function buildHeadphones() {
     cup.add(rimShine);
     faceMesh.position.x = s * 0.16;
     cup.add(faceMesh);
+    // a red bezel round the cream face, so the cup reads as hardware, not an ear
+    const bezelGeo = new THREE.TorusGeometry(0.42, 0.065, 12, 40);
+    bezelGeo.rotateY(Math.PI / 2);
+    const bezel = part("cup_bezel", bezelGeo, band, 0.022);
+    bezel.position.x = s * 0.17;
+    cup.add(bezel);
+    // the dark ear cushion between the cup and the head
+    const cushionGeo = new THREE.TorusGeometry(0.36, 0.12, 12, 40);
+    cushionGeo.rotateY(Math.PI / 2);
+    const cushion = part("cup_cushion", cushionGeo, toon("#5A1C1D", "cushion"), 0.022);
+    cushion.position.x = -s * 0.2;
+    cup.add(cushion);
+    // the yoke: a fork that holds the cup from above and rises into the slider
+    const forkGeo = new THREE.TorusGeometry(0.6, 0.045, 8, 32, Math.PI * 0.7);
+    forkGeo.rotateZ(Math.PI * 0.15);
+    forkGeo.rotateY(Math.PI / 2);
+    const fork = part("cup_yoke", forkGeo, band, 0.018);
+    cup.add(fork);
+    const stem = part("cup_stem", new THREE.CapsuleGeometry(0.05, 0.16, 4, 10), band, 0.018);
+    stem.position.y = 0.66;
+    cup.add(stem);
     cup.position.set(s * 1.16, -0.12, 0.14);
-    cup.rotation.y = -s * 1.0;
+    cup.rotation.y = -s * 0.7;
     hp.add(cup);
   }
   return hp;
@@ -687,7 +708,7 @@ export function buildVibey(): VibeyRig {
       pocket: pocketLine,
       hood: [hood, collar],
       band: (h.head.getObjectByName("headphones")?.children ?? []).filter(
-        (c) => c.name.startsWith("band") || c.name.startsWith("slider_"),
+        (c) => c.name.startsWith("band"),
       ),
       tuft: h.tuft,
       hands: [handL, handR],
