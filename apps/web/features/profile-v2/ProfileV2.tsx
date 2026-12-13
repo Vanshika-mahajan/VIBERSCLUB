@@ -27,8 +27,8 @@ export function ProfileV2() {
         <img src={SAMPLE.photos[0]} alt="" className={s.coverImg} />
         <p className={s.issue}>
           <span>Vibers Club</span>
-          <span>Member feature</span>
-          <span>No. {SAMPLE.memberNo}</span>
+          <span>Viber since {SAMPLE.since}</span>
+          <span>In Manali {SAMPLE.arrives} – {SAMPLE.leaves}</span>
         </p>
       </div>
 

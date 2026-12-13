@@ -664,3 +664,19 @@ a.rowTitle:hover {
   color: rgba(42, 27, 19, 0.75);
   vertical-align: middle;
 }
+
+/* the cover label fits one line on phones: the wordmark is already in the top line */
+.issue span {
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .issue span:first-child {
+    display: none;
+  }
+  .issue {
+    letter-spacing: 0.1em;
+  }
+  .issue span {
+    padding: 0.6rem 0.6rem;
+  }
+}
