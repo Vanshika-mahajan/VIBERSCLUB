@@ -199,7 +199,8 @@ export type VibeyOutfitName =
   | "kullu"
   | "campfire"
   | "cafe"
-  | "biker";
+  | "biker"
+  | "date";
 
 type OutfitSpec = {
   label: string;
@@ -221,6 +222,7 @@ export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   campfire: { label: "Campfire", cloth: "#FFFFFF", trim: "#7E2420", map: () => plaid("#C23B32", "#2A1B1B"), strings: false, pocket: false, hood: false, extras: ["flannel_collar"] },
   cafe: { label: "Café host", cloth: "#F2ECE1", trim: "#D8CDBB", strings: false, pocket: false, hood: false, extras: ["apron", "barista_cap"] },
   biker: { label: "Biker", cloth: "#2E2B30", trim: "#1C1A1E", strings: false, pocket: false, hood: false, extras: ["jacket", "goggles"] },
+  date: { label: "Date night", cloth: "#2C3550", trim: "#1E2538", strings: false, pocket: false, hood: false, extras: ["blazer"] },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
 };
 
@@ -397,6 +399,46 @@ function buildExtras(rig: VibeyRig) {
     }
     rig.torso.add(g);
     extras.jacket = g;
+  }
+  // date night: white shirt front, lapels, a red bow tie and a pocket square
+  {
+    const g = new THREE.Group();
+    g.name = "blazer";
+    const shirt = piece("shirt_front", new THREE.ConeGeometry(0.4, 0.5, 3).rotateZ(Math.PI).scale(1, 1, 0.2), toon("#FBF7F0", "shirt"), 0.02);
+    shirt.position.set(0, 0.6, 0.7);
+    shirt.rotation.x = -0.38;
+    g.add(shirt);
+    const lapelM = toon("#232B44", "blazer_lapel");
+    for (const sd of [-1, 1]) {
+      const lapel = piece("blazer_lapel", new THREE.ConeGeometry(0.18, 0.5, 3).rotateZ(Math.PI).scale(1, 1, 0.22), lapelM, 0.02);
+      lapel.position.set(sd * 0.32, 0.55, 0.69);
+      lapel.rotation.set(-0.4, 0, sd * 0.45);
+      g.add(lapel);
+    }
+    const red = toon("#C8323A", "bow_tie");
+    const bow = new THREE.Group();
+    bow.name = "bow_tie";
+    for (const sd of [-1, 1]) {
+      const wing = piece("bow_wing", new THREE.ConeGeometry(0.1, 0.18, 4).rotateZ((sd * Math.PI) / 2).scale(1, 1, 0.45), red, 0.015);
+      wing.position.x = sd * 0.09;
+      bow.add(wing);
+    }
+    bow.add(piece("bow_knot", new THREE.SphereGeometry(0.05, 12, 10), red, 0.012));
+    bow.position.set(0, 0.76, 0.66);
+    bow.rotation.x = -0.45;
+    g.add(bow);
+    const square = piece("pocket_square", new THREE.ConeGeometry(0.08, 0.1, 3).scale(1, 1, 0.3), red, 0.012);
+    square.position.set(0.42, 0.5, 0.7);
+    square.rotation.set(-0.3, 0.45, 0);
+    g.add(square);
+    const btnM = toon("#C9A96E", "blazer_button");
+    for (let k = 0; k < 2; k++) {
+      const b = piece("blazer_button", new THREE.SphereGeometry(0.035, 10, 8), btnM, 0.01);
+      b.position.set(0.02, 0.26 - k * 0.16, 0.81);
+      g.add(b);
+    }
+    rig.torso.add(g);
+    extras.blazer = g;
   }
   // riding goggles pushed up on the forehead
   {
