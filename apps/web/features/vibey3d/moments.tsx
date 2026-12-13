@@ -4,14 +4,11 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Empty } from "@/components/ui";
 import { useInPreview } from "@/features/polish/polish";
-import { useDemo } from "@/lib/demo/store";
-import { usePlansState } from "@/lib/demo/plans";
 
 /*
- * Vibey's three moments on the site (ARPIT, 2026-12-13, ideas 1, 2 and 4), on /preview only:
+ * Vibey's three moments on the site (ARPIT, 2026-12-13, ideas 1 and 2; the corner cheer was removed: "i dont want vibey here"), on /preview only:
  *   loading  - he reads the map while Discover finds Vibers on your dates
  *   empty    - sleepy, in the Cozy sweater, beside a nudge
- *   success  - a cheer when a connection says yes or you get into a plan
  * Calm on purpose: he moves only when something happens. three.js loads only when he shows.
  */
 
@@ -73,46 +70,6 @@ export function VibeyFinding({ watch, children }: { watch: string; children: Rea
         <span className="block font-display text-lg font-bold text-ink">Checking the map…</span>
         Finding Vibers on your dates.
       </p>
-    </div>
-  );
-}
-
-type Cheer = { id: number; line: string };
-
-/** watches connections and plans; on /preview a small Vibey cheers in the corner when one lands */
-export function VibeyCheers() {
-  const preview = useInPreview();
-  const connected = useDemo((s) => Object.values(s.connections).filter((c) => c === "connected").length);
-  const joined = usePlansState().joined.length;
-  const last = useRef<{ connected: number; joined: number } | null>(null);
-  const [cheer, setCheer] = useState<Cheer | null>(null);
-
-  useEffect(() => {
-    const prev = last.current;
-    last.current = { connected, joined };
-    if (!preview || !prev) return;
-    let line = "";
-    if (connected > prev.connected) line = "You're connected. Say hi first.";
-    else if (joined > prev.joined) line = "You're in. See you there.";
-    if (!line) return;
-    setCheer({ id: Date.now(), line });
-  }, [preview, connected, joined]);
-
-  useEffect(() => {
-    if (!cheer) return;
-    const t = setTimeout(() => setCheer(null), 3600);
-    return () => clearTimeout(t);
-  }, [cheer]);
-
-  if (!preview || !cheer) return null;
-  return (
-    <div
-      key={cheer.id}
-      role="status"
-      className="fixed right-4 bottom-20 z-50 flex items-center gap-2 border border-ink bg-ivory py-1 pr-5 pl-1 md:right-8 md:bottom-8"
-    >
-      <Mini pose="cheer" size={88} />
-      <p className="font-display text-base font-bold text-ink">{cheer.line}</p>
     </div>
   );
 }

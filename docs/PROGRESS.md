@@ -43,7 +43,8 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Round 22 (ARPIT): summer outfits dropped (tee, straw hat, kurta and the short-sleeve option reverted). 8 outfits x 16 poses.
 - Round 23 (ARPIT picked ideas 1, 2, 4): Vibey's moments on the site, /preview ONLY (live /home unchanged, gated by `useInPreview`). `features/vibey3d/VibeyMini.tsx` = small calm 3D Vibey (one pose, breathes and blinks, draws only on screen, still with reduced motion, three.js lazy-loaded); `features/vibey3d/moments.tsx`: `VibeyFinding` (Map pose, "Checking the map…", 1.4 s when Here when you are comes into view and when your dates change; the API call goes here later), `VibeyEmpty` (Sleepy in the Cozy sweater, "Quiet here." over the existing nudge; Discover and Quick plans empty screens), `VibeyCheers` (corner card with Cheer, "You're connected. Say hi first." / "You're in. See you there.", 3.6 s; mounted in `Polished`).
 - Tests: typecheck + eslint clean; Playwright vibey3d + sweep (/home, /preview*, /vibey-3d) 24 passed; Vitest all passed. Checked on screen: map loading, sleepy empty plan list, cheer after Connect.
-- Next: ARPIT's verdict on /preview; then decide which moments go live.
+- Round 24 (ARPIT, "i dont want vibey here"): the corner cheer card is removed (it also fired when the saved demo state loaded, over the Home opening). Loading map + sleepy empty screens stay on /preview.
+- Next: ARPIT wants a more premium use of Vibey; ideas offered.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
 
