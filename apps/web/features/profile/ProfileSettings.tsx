@@ -7,7 +7,7 @@ import { hashtag, interpret } from "@/features/discover/interpret";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useSound } from "@/lib/sound";
 import { areas, categories, intents, interests, type AreaId, type IntentId } from "@/lib/taxonomy";
-import { usePolish } from "@/features/polish/polish";
+import { useInPreview } from "@/features/polish/polish";
 
 const MAX_INTERESTS = 12;
 
@@ -18,7 +18,7 @@ export function ProfileSettings() {
   const me = useDemo((s) => s.me);
   // null = not edited yet, so the box shows the saved vibe
   const [draft, setDraft] = useState<string | null>(null);
-  const polish = usePolish();
+  const inPreview = useInPreview();
   const vibe = draft ?? me.vibe;
   const thought = useMemo(() => interpret(vibe), [vibe]);
   const fresh = thought.interests.filter((i) => !me.interests.includes(i));
@@ -42,7 +42,7 @@ export function ProfileSettings() {
 
   return (
     <div className="max-w-5xl">
-      <Link href={polish ? "/preview/profile" : "/profile"} className="link mb-4 inline-flex text-sm">
+      <Link href={inPreview ? "/preview/profile" : "/profile"} className="link mb-4 inline-flex text-sm">
         ← Back to your profile
       </Link>
       <PageHeader kicker="Settings" title="Your profile">

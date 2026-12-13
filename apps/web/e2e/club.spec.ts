@@ -13,9 +13,11 @@ test("home is one page: the hero, then what used to be Today", async ({
     "Spaces for curious people.",
   );
   await expect(page.getByRole("listbox")).toHaveCount(0);
+  // the chapters are tabs; since the polish went live (2026-12-13) the end of a chapter is the
+  // Vibers Connect-style footer rather than headed tiles
+  const tabs = page.getByRole("tablist", { name: "Chapters of Home" });
   for (const name of ["Vibers like you", "This week", "Day plans"])
-    // (chapter V, Discover, has its own "Vibers like you" further down)
-    await expect(page.getByRole("heading", { name, level: 2 }).first()).toBeVisible();
+    await expect(tabs.getByRole("tab", { name: new RegExp(name) })).toBeAttached();
   await page.getByRole("button", { name: /Ignite the vibe/ }).click();
   await expect(page.getByRole("dialog", { name: "Ignite the vibe" })).toBeVisible();
 });

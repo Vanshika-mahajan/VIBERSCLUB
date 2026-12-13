@@ -24,7 +24,11 @@ const ART: Record<VibeyScene, { src: string; alt: string }> = {
   camp: { src: "camp", alt: "Vibey holding a glowing lantern" },
 };
 
+/** ARPIT, 2026-12-13: "remove the Vibey". One switch turns him off everywhere; flip it to bring him back. */
+export const SHOW_VIBEY = false;
+
 export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScene; says?: string; size?: number; className?: string }) {
+  if (!SHOW_VIBEY) return null;
   return (
     <figure className={`${s.vibey} ${className ?? ""}`} style={{ width: size }}>
       <div className={`${s.stage} ${s[scene]}`}>
@@ -77,7 +81,7 @@ export function Vibey({ scene, says, size = 190, className }: { scene: VibeyScen
  */
 export function Perched({ tab, side = "right", children }: { tab: HomeTabId; side?: "left" | "right"; children: ReactNode }) {
   const polish = usePolish();
-  if (!polish) return <>{children}</>;
+  if (!polish || !SHOW_VIBEY) return <>{children}</>;
   const v = chapterVoice[tab];
   return (
     <div className={`${s.perched} ${side === "left" ? s.onLeft : ""}`}>

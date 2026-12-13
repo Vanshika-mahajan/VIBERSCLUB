@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext } from "react";
 
 /**
@@ -9,6 +10,12 @@ import { createContext, useContext } from "react";
  */
 export const PolishContext = createContext(false);
 export const usePolish = () => useContext(PolishContext);
+
+/**
+ * The polish went live on 2026-12-13 (ARPIT: "push preview to home"), so links pick /preview or
+ * the live route by where you are, not by the polish flag.
+ */
+export const useInPreview = () => (usePathname() ?? "").startsWith("/preview");
 
 /**
  * Each chapter's voice, after vibersconnect.com: a tiny eyebrow and a punchy tagline over the clip,
