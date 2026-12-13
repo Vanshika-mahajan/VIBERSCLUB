@@ -520,7 +520,7 @@ function buildHeadphones() {
   return hp;
 }
 
-const ELBOW_Y = -0.44;
+const ELBOW_Y = -0.4;
 
 /** Weights each sleeve vertex between the upper arm (0) and the forearm (1), blending round the elbow. */
 function skinSleeve(geo: THREE.BufferGeometry) {
@@ -528,7 +528,7 @@ function skinSleeve(geo: THREE.BufferGeometry) {
   const idx: number[] = [];
   const w: number[] = [];
   for (let i = 0; i < pos.count; i++) {
-    const t = THREE.MathUtils.smoothstep(-pos.getY(i), -ELBOW_Y - 0.13, -ELBOW_Y + 0.13);
+    const t = THREE.MathUtils.smoothstep(-pos.getY(i), -ELBOW_Y - 0.11, -ELBOW_Y + 0.11);
     idx.push(0, 1, 0, 0);
     w.push(1 - t, t, 0, 0);
   }
@@ -550,11 +550,11 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, t
   elbow.position.y = ELBOW_Y;
   shoulderBone.add(elbow);
   const sleeveGeo = lathe([
-    [0.2, -0.76],
-    [0.205, -0.6],
+    [0.2, -0.7],
+    [0.205, -0.55],
     [0.21, ELBOW_Y],
-    [0.215, -0.25],
-    [0.21, -0.08],
+    [0.215, -0.22],
+    [0.21, -0.07],
     [0.17, 0.04],
     [0.09, 0.1],
     [0, 0.115],
@@ -568,12 +568,12 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, t
   const cuffGeo = new THREE.TorusGeometry(0.165, 0.06, 10, 24);
   cuffGeo.rotateX(Math.PI / 2);
   const cuff = part("cuff", cuffGeo, trim, 0.02);
-  cuff.position.y = -0.3;
+  cuff.position.y = -0.27;
   elbow.add(cuff);
   const hand = new THREE.SphereGeometry(0.2, 28, 20);
   hand.scale(1, 0.95, 0.9);
   const handMesh = part("hand", hand, cream, 0.035);
-  handMesh.position.y = -0.42;
+  handMesh.position.y = -0.38;
   elbow.add(handMesh);
   const bind = () => {
     sleeveMesh.bind(skeleton);
