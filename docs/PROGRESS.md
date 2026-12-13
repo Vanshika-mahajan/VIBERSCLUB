@@ -22,6 +22,7 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Known: arms are stubby like the stickers, so raised arms stay below the big ear cups (no arms straight over the head). Glb materials come out as standard (lit) materials; for the toon look, swap to MeshToonMaterial after loading.
 - Round 2 (same day): ARPIT said it didn't look like Vibey. Matched to the sticker side by side: sticker colours (hoodie #B24747, headphones #CF595A, line #350901), a rounder bun-shaped head, cups set outside the head and turned toward the viewer, band arched over the head with a thin inner band, smaller soft-serve curl in front of the band, bigger eyes with the mouth at eye level, bigger blush, chubbier hoodie, cream legs with thin dark soles, hands at the pocket. Tests rerun: typecheck clean, Playwright 4/4.
 - Round 3 (ARPIT chose to keep tuning): swirl curl like the sticker, hood front with a V, hands tucked into slanted pocket openings, cups turned further toward the viewer, taller shoes.
+- Round 4 (ARPIT: "getting closer, add more definition"): heavier sticker-weight outlines, stronger soft shading, glossy stripe on the band and cup rims, a thick hood roll with a V, sleeves that show outside the body, longer drawstrings, camera at eye level.
 - Next: ARPIT's verdict on the look; then where Vibey lives on the site, and more poses or props (laptop, coffee, map) from the sheets.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro

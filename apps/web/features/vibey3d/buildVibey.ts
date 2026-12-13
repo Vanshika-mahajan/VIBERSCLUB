@@ -47,7 +47,7 @@ let gradient: THREE.DataTexture | null = null;
 function toonGradient() {
   if (gradient) return gradient;
   // three tones: shadow, mid, lit. Soft like the sticker shading.
-  const data = new Uint8Array([214, 214, 214, 255, 240, 240, 240, 255, 255, 255, 255, 255]);
+  const data = new Uint8Array([186, 186, 186, 255, 226, 226, 226, 255, 255, 255, 255, 255]);
   gradient = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
   gradient.minFilter = THREE.NearestFilter;
   gradient.magFilter = THREE.NearestFilter;
@@ -106,7 +106,7 @@ function part(name: string, geo: THREE.BufferGeometry, mat: THREE.Material, outl
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = name;
   if (outline > 0) {
-    const hull = new THREE.Mesh(hullGeometry(geo, outline), lineMat());
+    const hull = new THREE.Mesh(hullGeometry(geo, outline * 1.45), lineMat());
     hull.name = `${name}_outline`;
     mesh.add(hull);
   }
@@ -371,6 +371,17 @@ function buildHeadphones() {
   innerMesh.position.z = -0.22;
   hp.add(innerMesh);
 
+  // the glossy stripe along the top of the band, as in the sticker
+  const shine = new THREE.MeshBasicMaterial({ color: "#F6A49C" });
+  shine.name = "shine";
+  const stripe = new THREE.Mesh(
+    sweep(arc(1.235, 1.075, 0.24, 0), (t) => 0.028 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.12) / 0.76))) + 0.001, 80, 8),
+    shine,
+  );
+  stripe.name = "band_shine";
+  stripe.position.z = -0.22 + 0.13;
+  hp.add(stripe);
+
   // sliders where the band meets the cups
   for (const s of [-1, 1]) {
     const slider = part(`slider_${s < 0 ? "L" : "R"}`, new THREE.CapsuleGeometry(0.13, 0.12, 6, 16), band, 0.03);
@@ -408,6 +419,13 @@ function buildHeadphones() {
     faceGeo.rotateX(Math.PI / 2 * -s);
     const faceMesh = part("cup_face", faceGeo, face, 0.03);
     cup.scale.setScalar(1.12);
+    // a highlight arc on the cup rim, upper left
+    const rimShine = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.022, 6, 32, 1.1), shine);
+    rimShine.name = "cup_shine";
+    rimShine.rotation.y = Math.PI / 2;
+    rimShine.rotation.x = s < 0 ? 1.7 : 0.4;
+    rimShine.position.x = s * 0.13;
+    cup.add(rimShine);
     faceMesh.position.x = s * 0.16;
     cup.add(faceMesh);
     cup.position.set(s * 1.16, -0.12, 0.14);
@@ -514,9 +532,9 @@ export function buildVibey(): VibeyRig {
   const stringMat = toon(VIBEY_COLORS.string, "drawstring");
   for (const s of [-1, 1]) {
     const str = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(s * 0.14, 0.5, 0.8),
-      new THREE.Vector3(s * 0.15, 0.36, 0.83),
-      new THREE.Vector3(s * 0.155, 0.22, 0.85),
+      new THREE.Vector3(s * 0.15, 0.58, 0.9),
+      new THREE.Vector3(s * 0.16, 0.43, 0.87),
+      new THREE.Vector3(s * 0.165, 0.28, 0.84),
     ]);
     const g = sweep(str, (t) => (t > 0.85 ? 0.055 : 0.034), 24, 10);
     torso.add(part(`drawstring_${s < 0 ? "L" : "R"}`, g, stringMat, 0.018));
@@ -538,7 +556,7 @@ export function buildVibey(): VibeyRig {
     surf(0.62, 0.22),
     surf(0.9, -0.04),
   ]);
-  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.022, 80, 8), lineMat());
+  const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.03, 80, 8), lineMat());
   pocketLine.name = "pocket_seam";
   torso.add(pocketLine);
 
@@ -547,23 +565,23 @@ export function buildVibey(): VibeyRig {
   for (let k = 0; k <= 20; k++) {
     const u = -1 + (2 * k) / 20; // -1..1 across the front
     const ang = u * 1.35;
-    const r = 0.8;
-    const dip = 0.24 * (1 - Math.min(1, Math.abs(u) * 1.5));
-    collarPts.push(new THREE.Vector3(Math.sin(ang) * r, 0.68 - dip, Math.cos(ang) * r * 0.9 + 0.04));
+    const r = 0.78;
+    const dip = 0.26 * (1 - Math.min(1, Math.abs(u) * 1.5));
+    collarPts.push(new THREE.Vector3(Math.sin(ang) * r, 0.78 - dip, Math.cos(ang) * r * 0.9 + 0.04));
   }
-  const collar = part("hood_front", sweep(new THREE.CatmullRomCurve3(collarPts), () => 0.11, 60, 14), maroon, 0.03);
+  const collar = part("hood_front", sweep(new THREE.CatmullRomCurve3(collarPts), () => 0.15, 60, 14), maroon, 0.04);
   torso.add(collar);
 
   // arms
   const { arm: armL, elbow: elbowL } = buildArm(-1, maroon, cream);
   const { arm: armR, elbow: elbowR } = buildArm(1, maroon, cream);
-  armL.position.set(-0.8, 0.56, 0.05);
-  armR.position.set(0.8, 0.56, 0.05);
+  armL.position.set(-0.92, 0.55, 0.08);
+  armR.position.set(0.92, 0.55, 0.08);
   torso.add(armL, armR);
 
   // head
   const h = buildHead();
-  h.head.position.set(0, 1.5, 0.06);
+  h.head.position.set(0, 1.58, 0.04);
   torso.add(h.head);
 
   // soft shadow on the ground
