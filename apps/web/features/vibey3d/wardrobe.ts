@@ -253,6 +253,8 @@ type OutfitSpec = {
   pocket: boolean;
   hood: boolean;
   extras: string[];
+  /** short sleeves: the sleeve shows this colour at the shoulder, then bare arm */
+  shortSleeve?: string;
 };
 
 export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
@@ -263,9 +265,9 @@ export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   cafe: { label: "Café host", cloth: "#F2ECE1", trim: "#D8CDBB", strings: false, pocket: false, hood: false, extras: ["apron", "barista_cap"] },
   biker: { label: "Biker", cloth: "#2E2B30", trim: "#1C1A1E", strings: false, pocket: false, hood: false, extras: ["jacket", "goggles"] },
   date: { label: "Date night", cloth: "#2C3550", trim: "#1E2538", strings: false, pocket: false, hood: false, extras: ["blazer"] },
-  tee: { label: "Summer tee", cloth: "#FFFFFF", trim: "#2E6FA8", map: () => stripes("#FBF7F0", "#5B9BD5"), strings: false, pocket: false, hood: false, extras: ["sunglasses"] },
-  straw: { label: "Straw hat", cloth: "#FFFFFF", trim: "#2F7A5A", map: floral, strings: false, pocket: false, hood: false, extras: ["straw_hat", "shirt_collar"] },
-  kurta: { label: "Linen kurta", cloth: "#F6F1E6", trim: "#E4DCCB", strings: false, pocket: false, hood: false, extras: ["kurta"] },
+  tee: { label: "Summer tee", cloth: "#FFFFFF", trim: "#F2884B", map: () => stripes("#FFF8EC", "#F2884B"), strings: false, pocket: false, hood: false, extras: ["sunglasses"], shortSleeve: "#F2884B" },
+  straw: { label: "Straw hat", cloth: "#FFFFFF", trim: "#2F7A5A", map: floral, strings: false, pocket: false, hood: false, extras: ["straw_hat", "shirt_collar"], shortSleeve: "#4FA3A5" },
+  kurta: { label: "Linen kurta", cloth: "#BFE0D3", trim: "#93C3B0", strings: false, pocket: false, hood: false, extras: ["kurta"], shortSleeve: "#BFE0D3" },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
 };
 
@@ -543,7 +545,7 @@ function buildExtras(rig: VibeyRig) {
   {
     const g = new THREE.Group();
     g.name = "kurta";
-    const m = toon("#EDE5D4", "kurta_trim");
+    const m = toon("#93C3B0", "kurta_trim");
     const collar = new THREE.TorusGeometry(0.56, 0.06, 10, 40, Math.PI * 1.6);
     collar.rotateX(Math.PI / 2);
     collar.rotateY(-Math.PI * 0.3);
@@ -893,10 +895,29 @@ export function buildProps(rig: VibeyRig) {
 
 const HATS = new Set(["beanie", "kullu_topi", "barista_cap", "straw_hat"]);
 
+/** A sleeve texture for short sleeves: cloth at the shoulder, a hem, then bare cream arm. */
+function shortSleeveTex(cloth: string, hem: string) {
+  if (typeof document === "undefined") return null;
+  const cv = document.createElement("canvas");
+  cv.width = 4;
+  cv.height = 128;
+  const c = cv.getContext("2d")!;
+  c.fillStyle = "#FDEFE6";
+  c.fillRect(0, 0, 4, 128);
+  c.fillStyle = cloth;
+  c.fillRect(0, 0, 4, 58);
+  c.fillStyle = hem;
+  c.fillRect(0, 54, 4, 6);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
   const extras = buildExtras(rig);
   const maps = new Map<VibeyOutfitName, THREE.Texture | null>();
+  const shorts = new Map<VibeyOutfitName, THREE.Texture | null>();
   return (name: VibeyOutfitName) => {
     const o = OUTFITS[name];
     if (!maps.has(name)) maps.set(name, o.map?.() ?? null);
@@ -904,8 +925,14 @@ export function buildWardrobe(rig: VibeyRig) {
     rig.dress.cloth.map = map;
     rig.dress.cloth.color.set(map ? "#FFFFFF" : o.cloth);
     rig.dress.cloth.needsUpdate = true;
-    rig.dress.sleeve.map = o.sleeve ? null : map;
-    rig.dress.sleeve.color.set(o.sleeve ?? (map ? "#FFFFFF" : o.cloth));
+    if (o.shortSleeve) {
+      if (!shorts.has(name)) shorts.set(name, shortSleeveTex(o.shortSleeve, o.trim));
+      rig.dress.sleeve.map = shorts.get(name) ?? null;
+      rig.dress.sleeve.color.set(rig.dress.sleeve.map ? "#FFFFFF" : o.shortSleeve);
+    } else {
+      rig.dress.sleeve.map = o.sleeve ? null : map;
+      rig.dress.sleeve.color.set(o.sleeve ?? (map ? "#FFFFFF" : o.cloth));
+    }
     rig.dress.sleeve.needsUpdate = true;
     rig.dress.trim.color.set(o.trim);
     for (const s of rig.dress.strings) s.visible = o.strings;
