@@ -311,8 +311,9 @@ export function buildProps(rig: VibeyRig) {
     logo.rotation.y = Math.PI;
     g.add(logo);
     // open towards Vibey's face; the cover with the logo faces us
-    g.rotation.set(-0.55, Math.PI, 0);
-    g.position.set(0, 0.37, 0.84);
+    g.rotation.set(-0.35, Math.PI, 0);
+    g.scale.setScalar(1.15);
+    g.position.set(0, 0.6, 0.9);
     props.book = g;
   }
   {
@@ -342,14 +343,14 @@ export function buildProps(rig: VibeyRig) {
     const tex = logoOn("#F6EBD3");
     const paper = toon(tex ? "#FFFFFF" : "#F6EBD3", "map", tex);
     const plain = toon("#F6EBD3", "map_side");
-    for (const [i, x] of [-0.34, 0, 0.34].entries()) {
-      const panel = piece(`map_panel_${i}`, roundedBox(0.34, 0.5, 0.02, 0.01), i === 1 ? paper : plain, 0.015);
+    for (const [i, x] of [-0.42, 0, 0.42].entries()) {
+      const panel = piece(`map_panel_${i}`, roundedBox(0.42, 0.6, 0.02, 0.01), i === 1 ? paper : plain, 0.015);
       panel.position.set(x, 0, Math.abs(x) * -0.3);
       panel.rotation.y = x === 0 ? 0 : -Math.sign(x) * 0.3;
       g.add(panel);
     }
-    g.rotation.set(-0.25, 0, 0);
-    g.position.set(0, 0.48, 0.86);
+    g.rotation.set(-0.2, 0, 0);
+    g.position.set(0, 0.66, 0.9);
     props.map = g;
   }
   {
@@ -394,37 +395,41 @@ export function buildProps(rig: VibeyRig) {
   {
     const g = new THREE.Group();
     g.name = "prop_paint";
-    const palette = piece("palette", new THREE.CylinderGeometry(0.32, 0.32, 0.04, 32).scale(1, 1, 0.75).rotateX(Math.PI / 2), toon("#E8C99A", "palette"), 0.02);
-    palette.position.set(-0.69, 0.35, 0.83);
-    palette.rotation.set(-0.2, 0.3, 0.2);
+    const palette = piece("palette", new THREE.CylinderGeometry(0.4, 0.4, 0.04, 32).scale(1, 1, 0.75).rotateX(Math.PI / 2), toon("#E8C99A", "palette"), 0.02);
+    palette.position.set(-0.92, 0.4, 0.74);
+    palette.rotation.set(-0.15, 0.35, 0.25);
     g.add(palette);
     ["#E2524A", "#F2C94C", "#4F86C6", "#5E9E5A", "#B37ACF"].forEach((c, k) => {
-      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.05, 14), new THREE.MeshBasicMaterial({ color: c }));
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.06, 14), new THREE.MeshBasicMaterial({ color: c }));
       dot.name = "paint_dot";
       const a = -0.6 + k * 0.5;
-      dot.position.set(Math.cos(a) * 0.19, Math.sin(a) * 0.14, 0.025);
+      dot.position.set(Math.cos(a) * 0.24, Math.sin(a) * 0.17, 0.025);
       palette.add(dot);
     });
     const brush = new THREE.Group();
     brush.name = "brush";
-    brush.add(piece("brush_handle", new THREE.CylinderGeometry(0.025, 0.035, 0.55, 10), toon("#8A5A35", "brush"), 0.012));
-    const tip = piece("brush_tip", new THREE.ConeGeometry(0.045, 0.14, 10), toon("#B37ACF", "brush_tip"), 0.012);
-    tip.position.y = 0.34;
+    brush.add(piece("brush_handle", new THREE.CylinderGeometry(0.035, 0.045, 0.72, 10), toon("#8A5A35", "brush"), 0.012));
+    const ferrule = piece("brush_ferrule", new THREE.CylinderGeometry(0.05, 0.04, 0.1, 10), toon("#C9CED6", "brush_ferrule"), 0.012);
+    ferrule.position.y = 0.41;
+    brush.add(ferrule);
+    const tip = piece("brush_tip", new THREE.ConeGeometry(0.06, 0.18, 10), toon("#E2524A", "brush_tip"), 0.012);
+    tip.position.y = 0.55;
     brush.add(tip);
-    brush.position.set(1.22, 0.93, 0.53);
-    brush.rotation.z = 0.2;
+    brush.position.set(1.24, 0.86, 0.44);
+    brush.rotation.set(0.2, 0, -0.45);
     g.add(brush);
     props.paint = g;
   }
   {
     const g = new THREE.Group();
     g.name = "prop_diploma";
-    const scroll = piece("scroll", new THREE.CylinderGeometry(0.08, 0.08, 0.6, 16), toon("#FBF4E8", "scroll"), 0.015);
+    const scroll = piece("scroll", new THREE.CylinderGeometry(0.1, 0.1, 0.82, 18), toon("#FBF4E8", "scroll"), 0.015);
     g.add(scroll);
-    const ribbon = piece("ribbon", new THREE.TorusGeometry(0.085, 0.025, 8, 20).rotateX(Math.PI / 2), toon("#D6403A", "ribbon"), 0.01);
+    const ribbon = piece("ribbon", new THREE.TorusGeometry(0.105, 0.03, 8, 20).rotateX(Math.PI / 2), toon("#D6403A", "ribbon"), 0.01);
     g.add(ribbon);
-    g.position.set(1.22, 0.88, 0.53);
-    g.rotation.z = -0.5;
+    g.position.set(1.2, 0.98, 0.42);
+    g.rotation.set(0.25, 0, -0.6);
+    g.scale.setScalar(1.25);
     props.diploma = g;
   }
   {
@@ -445,13 +450,13 @@ export function buildProps(rig: VibeyRig) {
       }
     }, [4, 2]);
     const blanketGeo = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2);
-    blanketGeo.scale(1.3, 0.42, 0.75);
+    blanketGeo.scale(1.25, 0.5, 0.9);
     const blanket = piece("blanket", blanketGeo, toon(starTex ? "#FFFFFF" : "#B9A6D9", "blanket", starTex), 0.035);
-    blanket.position.set(0, -0.12, 0.85);
+    blanket.position.set(0, -0.08, 0.72);
     g.add(blanket);
     const starShape = new THREE.Shape();
     for (let k = 0; k <= 10; k++) {
-      const r = k % 2 ? 0.13 : 0.3;
+      const r = k % 2 ? 0.16 : 0.36;
       const a = (k / 10) * Math.PI * 2 + Math.PI / 2;
       if (k) starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       else starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
@@ -459,8 +464,8 @@ export function buildProps(rig: VibeyRig) {
     const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 });
     starGeo.translate(0, 0, -0.06);
     const star = piece("star_plush", starGeo, toon("#F7D24A", "star"), 0.025);
-    star.position.set(0.46, 0.44, 0.81);
-    star.rotation.z = -0.2;
+    star.position.set(0, 0.52, 0.86);
+    star.rotation.set(-0.1, 0, 0.15);
     for (const sx of [-1, 1]) {
       const e = new THREE.Mesh(new THREE.CircleGeometry(0.025, 10), new THREE.MeshBasicMaterial({ color: LINE }));
       e.name = "star_eye";
