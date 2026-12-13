@@ -14,6 +14,14 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-13 (5:35 PM IST): Vibey in 3D, as a review page
+
+- What: a posable 3D Vibey built from the Vibers Connect sticker sheets (ARPIT's uploads): wide cream head with the curl, maroon headphones with cream cups and the "v∞" logo, maroon hoodie with drawstrings and pocket, cream hands and legs with maroon soles. Toon shading plus inverted-hull outlines for the drawn look.
+- Where: `features/vibey3d/` (`buildVibey.ts` model with named joints, `poses.ts` poses hello, wave, cheer, sit, think plus breathing, blinks and sway, `exportGlb.ts` .glb with one looping clip per pose, `VibeyViewer.tsx`), review route `/vibey-3d` (not linked; no existing page changed). Also in project files `vibey-3d/` (standalone HTML and `vibey.glb`, ~2 MB).
+- Tests: typecheck clean; lint 0 errors (4 old warnings in film tools); Vitest 131/131; Playwright `e2e/vibey3d.spec.ts` and the sweep for `/vibey-3d`, phone and desktop, 4/4 passed. The .glb was loaded back with GLTFLoader and its clips play.
+- Known: arms are stubby like the stickers, so raised arms stay below the big ear cups (no arms straight over the head). Glb materials come out as standard (lit) materials; for the toon look, swap to MeshToonMaterial after loading.
+- Next: ARPIT's verdict on the look; then where Vibey lives on the site, and more poses or props (laptop, coffee, map) from the sheets.
+
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
 
 ARPIT chose "Open Home first, keep intro aside" after the UX review found the intro (about 10.6 MB before Home) stood between visitors and the club.

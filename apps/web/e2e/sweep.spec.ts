@@ -26,6 +26,7 @@ const routes = [
   "/home-v2",
   "/home-v2/vibers/lena-fischer",
   "/palette-preview",
+  "/vibey-3d",
 ];
 
 test.beforeEach(async ({ page }) => {
