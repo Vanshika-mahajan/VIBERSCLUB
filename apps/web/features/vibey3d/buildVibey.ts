@@ -523,21 +523,21 @@ function buildHeadphones() {
 function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material, trim: THREE.Material) {
   const arm = new THREE.Group();
   arm.name = side < 0 ? "arm_L" : "arm_R";
-  const upper = new THREE.CapsuleGeometry(0.19, 0.3, 8, 20);
+  const upper = new THREE.CapsuleGeometry(0.21, 0.3, 8, 20);
   upper.translate(0, -0.24, 0);
   arm.add(part("sleeve_upper", upper, maroon, 0.035));
   const elbow = new THREE.Group();
   elbow.name = side < 0 ? "elbow_L" : "elbow_R";
   elbow.position.y = -0.44;
-  const lower = new THREE.CapsuleGeometry(0.185, 0.14, 8, 20);
+  const lower = new THREE.CapsuleGeometry(0.2, 0.14, 8, 20);
   lower.translate(0, -0.12, 0);
   elbow.add(part("sleeve_lower", lower, maroon, 0.035));
-  const cuffGeo = new THREE.TorusGeometry(0.15, 0.06, 10, 24);
+  const cuffGeo = new THREE.TorusGeometry(0.165, 0.06, 10, 24);
   cuffGeo.rotateX(Math.PI / 2);
   const cuff = part("cuff", cuffGeo, trim, 0.02);
   cuff.position.y = -0.3;
   elbow.add(cuff);
-  const hand = new THREE.SphereGeometry(0.18, 28, 20);
+  const hand = new THREE.SphereGeometry(0.2, 28, 20);
   hand.scale(1, 0.95, 0.9);
   const handMesh = part("hand", hand, cream, 0.035);
   handMesh.position.y = -0.42;
@@ -560,6 +560,8 @@ function buildLeg(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   leg.add(soleMesh);
   return leg;
 }
+
+const BODY_SLIM = 0.84;
 
 export function buildVibey(): VibeyRig {
   const root = new THREE.Group();
@@ -661,6 +663,10 @@ export function buildVibey(): VibeyRig {
   }
   const collar = part("hood_front", sweep(new THREE.CatmullRomCurve3(collarPts), () => 0.15, 60, 14), maroon, 0.04);
   torso.add(collar);
+
+  // the hoodie is a little narrower than the head, so the arms hang from its shoulders
+  // instead of sinking into its sides (sticker proportions)
+  for (const o of torso.children) o.scale.x *= BODY_SLIM;
 
   // arms
   const { arm: armL, elbow: elbowL, hand: handL } = buildArm(-1, sleeve, cream, trim);

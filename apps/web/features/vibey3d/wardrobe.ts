@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { placeOnHead, type VibeyRig } from "./buildVibey";
+import { type VibeyRig } from "./buildVibey";
 
 // ---------- small helpers (kept local so buildVibey stays readable) ----------
 
@@ -205,11 +205,9 @@ export type VibeyOutfitName =
   | "beach"
   | "cozy"
   | "winter"
-  | "night"
   | "artist"
   | "graduate"
   | "bear"
-  | "spa"
   | "bedtime";
 
 type OutfitSpec = {
@@ -231,11 +229,9 @@ export const OUTFITS: Record<VibeyOutfitName, OutfitSpec> = {
   beach: { label: "Beach", cloth: "#FFFFFF", trim: "#D96A33", map: floral, strings: false, pocket: false, hood: false, extras: ["sunglasses", "shirt_collar"] },
   cozy: { label: "Cozy sweater", cloth: "#FFFFFF", trim: "#E2D2BA", map: () => knit("#F3E6D3", "#E2CFB4"), strings: false, pocket: false, hood: true, extras: [] },
   winter: { label: "Winter", cloth: "#FFFFFF", trim: "#8E2E2F", map: () => knit("#B24747", "#9A3A3B"), strings: false, pocket: false, hood: false, extras: ["beanie", "scarf"] },
-  night: { label: "Black hoodie", cloth: "#2E2B33", trim: "#1E1C22", strings: true, pocket: true, hood: true, extras: ["cap"] },
   artist: { label: "Artist", cloth: "#5B7FB5", sleeve: "#F2C94C", trim: "#3F5F8F", strings: false, pocket: false, hood: false, extras: ["beret", "overall_straps", "shirt_collar"] },
   graduate: { label: "Graduate", cloth: "#2A2730", trim: "#D9A93A", strings: false, pocket: false, hood: false, extras: ["mortarboard", "shirt_collar"] },
   bear: { label: "Bear hoodie", cloth: "#F3E3C8", trim: "#E2CBA4", strings: false, pocket: true, hood: true, extras: ["bear_hood"] },
-  spa: { label: "Spa day", cloth: "#FBF8F3", trim: "#E9E1D3", strings: false, pocket: false, hood: false, extras: ["towel", "shirt_collar", "cucumbers"] },
   bedtime: { label: "Bedtime", cloth: "#B9A6D9", trim: "#9C87C2", strings: false, pocket: false, hood: true, extras: ["nightcap"] },
 };
 
@@ -280,21 +276,6 @@ function buildExtras(rig: VibeyRig) {
     extras.beanie = g;
   }
 
-  // a black cap for the night look
-  {
-    const g = new THREE.Group();
-    g.name = "cap";
-    const m = toon("#2E2B33", "cap");
-    g.add(piece("cap_crown", lathe([[1.1, 0.95], [0.98, 1.3], [0.65, 1.56], [0, 1.6]]), m));
-    const peak = new THREE.CylinderGeometry(0.8, 0.8, 0.06, 32, 1, false, -Math.PI / 2, Math.PI);
-    peak.scale(1, 1, 0.85);
-    const pk = piece("cap_peak", peak, m, 0.03);
-    pk.position.set(0, 0.94, 0.6);
-    pk.rotation.x = 0.28;
-    g.add(pk);
-    rig.head.add(g);
-    extras.cap = g;
-  }
 
   // sunglasses pushed up on the head (beach)
   {
@@ -399,7 +380,6 @@ function buildExtras(rig: VibeyRig) {
   };
   hatLogo(extras.bucket_hat, "#EFE2C6", [0, 1.3, 0.985], -0.42);
   hatLogo(extras.beanie, "#9A3A3B", [0, 0.84, 1.315], -0.1);
-  hatLogo(extras.cap, "#2E2B33", [0, 1.26, 0.92], -0.55, 0.32);
 
   // artist beret, tilted
   {
@@ -494,50 +474,6 @@ function buildExtras(rig: VibeyRig) {
     }
     rig.head.add(g);
     extras.bear_hood = g;
-  }
-  // spa towel wrapped round the head
-  {
-    const g = new THREE.Group();
-    g.name = "towel";
-    const m = toon("#FFFDF8", "towel");
-    g.add(piece("towel_wrap", lathe([[1.19, 0.76], [1.2, 1.0], [1.08, 1.32], [0.72, 1.6], [0, 1.68]]), m, 0.045));
-    for (let k = 0; k < 3; k++) {
-      const fold = new THREE.TorusGeometry(1.12 - k * 0.2, 0.08, 8, 40, Math.PI * 1.1);
-      const f = piece(`towel_fold_${k}`, fold, m, 0.02);
-      f.rotation.set(Math.PI / 2 - 0.5, 0, 0.4 + k * 0.6);
-      f.position.y = 1.08 + k * 0.2;
-      g.add(f);
-    }
-    rig.head.add(g);
-    extras.towel = g;
-  }
-  // cucumber slices over the eyes
-  {
-    const g = new THREE.Group();
-    g.name = "cucumbers";
-    const rind = toon("#5E9A4A", "cucumber_rind");
-    const flesh = toon("#CFE6A0", "cucumber");
-    for (const s of [-1, 1]) {
-      const slice = new THREE.Group();
-      slice.name = `cucumber_${s < 0 ? "L" : "R"}`;
-      const d = piece("cucumber_disc", new THREE.CylinderGeometry(0.2, 0.2, 0.05, 28).rotateX(Math.PI / 2), rind, 0.02);
-      slice.add(d);
-      const f = new THREE.Mesh(new THREE.CircleGeometry(0.17, 28), flesh);
-      f.name = "cucumber_face";
-      f.position.z = 0.027;
-      slice.add(f);
-      for (let k = 0; k < 6; k++) {
-        const seed = new THREE.Mesh(new THREE.CircleGeometry(0.018, 8), toon("#9CC46E", "cucumber_seed"));
-        seed.name = "cucumber_seed";
-        const a = (k / 6) * Math.PI * 2;
-        seed.position.set(Math.cos(a) * 0.08, Math.sin(a) * 0.08, 0.03);
-        slice.add(seed);
-      }
-      placeOnHead(slice, s * 0.42, -0.17, 0.05);
-      g.add(slice);
-    }
-    rig.head.add(g);
-    extras.cucumbers = g;
   }
   // bedtime nightcap, flopping over with a pompom
   {
@@ -801,7 +737,7 @@ export function buildProps(rig: VibeyRig) {
   return props;
 }
 
-const HATS = new Set(["bucket_hat", "beanie", "cap", "beret", "mortarboard", "bear_hood", "towel", "nightcap"]);
+const HATS = new Set(["bucket_hat", "beanie", "beret", "mortarboard", "bear_hood", "nightcap"]);
 
 /** Dresses Vibey. Returns a function that switches outfits. */
 export function buildWardrobe(rig: VibeyRig) {
