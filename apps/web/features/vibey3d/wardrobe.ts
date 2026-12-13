@@ -302,7 +302,7 @@ export function buildProps(rig: VibeyRig) {
       const p = piece("book_page", roundedBox(0.38, 0.52, 0.03, 0.02), page, 0.015);
       p.position.set(s * 0.22, 0, 0.035);
       half.add(c, p);
-      half.rotation.y = -s * 0.35;
+      half.rotation.y = -s * 0.22;
       g.add(half);
     }
     const logo = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), new THREE.MeshBasicMaterial({ map: logoOn("#5B3A8C") }));
@@ -311,9 +311,9 @@ export function buildProps(rig: VibeyRig) {
     logo.rotation.y = Math.PI;
     g.add(logo);
     // open towards Vibey's face; the cover with the logo faces us
-    g.rotation.set(-0.35, Math.PI, 0);
-    g.scale.setScalar(1.15);
-    g.position.set(0, 0.6, 0.9);
+    g.rotation.set(-0.15, Math.PI, 0);
+    g.scale.setScalar(1.1);
+    g.position.set(0, 0.46, 1.0);
     props.book = g;
   }
   {
@@ -340,17 +340,68 @@ export function buildProps(rig: VibeyRig) {
   {
     const g = new THREE.Group();
     g.name = "prop_map";
-    const tex = logoOn("#F6EBD3");
-    const paper = toon(tex ? "#FFFFFF" : "#F6EBD3", "map", tex);
     const plain = toon("#F6EBD3", "map_side");
+    // a little trail map drawn across the three panels: hills, a lake, a dashed path and a red pin
+    const drawPanel = (i: number) =>
+      canvasTex(128, (c, sz) => {
+        c.fillStyle = "#F6EBD3";
+        c.fillRect(0, 0, sz, sz);
+        c.lineWidth = 5;
+        if (i === 0) {
+          c.fillStyle = "#A9C98A";
+          c.beginPath();
+          c.ellipse(46, 40, 34, 22, 0.3, 0, Math.PI * 2);
+          c.fill();
+        }
+        if (i === 2) {
+          c.fillStyle = "#8EBBDD";
+          c.beginPath();
+          c.ellipse(70, 92, 36, 20, -0.2, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#9C8B7A";
+          c.beginPath();
+          c.moveTo(40, 52);
+          c.lineTo(68, 12);
+          c.lineTo(96, 52);
+          c.fill();
+        }
+        c.strokeStyle = "#B24747";
+        c.setLineDash([10, 8]);
+        c.beginPath();
+        const y0 = [100, 70, 40][i];
+        const y1 = [70, 40, 30][i];
+        c.moveTo(0, y0);
+        c.quadraticCurveTo(sz / 2, (y0 + y1) / 2 + 20, sz, y1);
+        c.stroke();
+        if (i === 1) {
+          c.setLineDash([]);
+          c.fillStyle = "#E2524A";
+          c.beginPath();
+          c.arc(64, 44, 12, Math.PI, 0);
+          c.lineTo(64, 72);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#FBF4E8";
+          c.beginPath();
+          c.arc(64, 44, 5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }, [1, 1]);
     for (const [i, x] of [-0.42, 0, 0.42].entries()) {
-      const panel = piece(`map_panel_${i}`, roundedBox(0.42, 0.6, 0.02, 0.01), i === 1 ? paper : plain, 0.015);
-      panel.position.set(x, 0, Math.abs(x) * -0.3);
-      panel.rotation.y = x === 0 ? 0 : -Math.sign(x) * 0.3;
+      const panel = piece(`map_panel_${i}`, roundedBox(0.42, 0.6, 0.02, 0.01), plain, 0.015);
+      panel.position.set(x, 0, Math.abs(x) * -0.18);
+      panel.rotation.y = x === 0 ? 0 : -Math.sign(x) * 0.18;
+      const tex = drawPanel(i);
+      if (tex) {
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.56), new THREE.MeshBasicMaterial({ map: tex }));
+        face.name = `map_face_${i}`;
+        face.position.z = 0.024;
+        panel.add(face);
+      }
       g.add(panel);
     }
-    g.rotation.set(-0.2, 0, 0);
-    g.position.set(0, 0.66, 0.9);
+    g.rotation.set(0.12, 0, 0);
+    g.position.set(0, 0.6, 1.02);
     props.map = g;
   }
   {
@@ -358,8 +409,8 @@ export function buildProps(rig: VibeyRig) {
     g.name = "prop_camera";
     const body = piece("camera_body", roundedBox(0.66, 0.42, 0.26, 0.07), toon("#B7A6E0", "camera"), 0.025);
     g.add(body);
-    const top = piece("camera_top", roundedBox(0.66, 0.1, 0.26, 0.03), toon("#3A3540", "camera_top"), 0.02);
-    top.position.y = 0.2;
+    const top = piece("camera_top", roundedBox(0.7, 0.1, 0.3, 0.03), toon("#3A3540", "camera_top"), 0.02);
+    top.position.y = 0.23;
     g.add(top);
     const lens = piece("camera_lens", new THREE.CylinderGeometry(0.15, 0.16, 0.16, 28).rotateX(Math.PI / 2), toon("#3A3540", "lens"), 0.02);
     lens.position.z = 0.19;
@@ -368,7 +419,7 @@ export function buildProps(rig: VibeyRig) {
     glass.name = "camera_glass";
     glass.position.z = 0.275;
     g.add(glass);
-    g.position.set(0, 0.5, 0.86);
+    g.position.set(0, 0.5, 0.93);
     props.camera = g;
   }
   {
