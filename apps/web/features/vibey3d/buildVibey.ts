@@ -13,13 +13,13 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export const VIBEY_COLORS = {
-  cream: "#FCEFDF",
-  maroon: "#8E2F2E",
-  maroonDark: "#6F2223",
-  band: "#A23B39",
-  line: "#3A1A12",
-  blush: "#F5B3AE",
-  string: "#FFF8EE",
+  cream: "#FDEFE6",
+  maroon: "#B24747",
+  maroonDark: "#8E2E2F",
+  band: "#CF595A",
+  line: "#350901",
+  blush: "#FBC3BC",
+  string: "#FFF8F2",
 };
 
 export type VibeyRig = {
@@ -47,7 +47,7 @@ let gradient: THREE.DataTexture | null = null;
 function toonGradient() {
   if (gradient) return gradient;
   // three tones: shadow, mid, lit. Soft like the sticker shading.
-  const data = new Uint8Array([196, 196, 196, 255, 232, 232, 232, 255, 255, 255, 255, 255]);
+  const data = new Uint8Array([214, 214, 214, 255, 240, 240, 240, 255, 255, 255, 255, 255]);
   gradient = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
   gradient.minFilter = THREE.NearestFilter;
   gradient.magFilter = THREE.NearestFilter;
@@ -161,17 +161,36 @@ function lathe(points: [number, number][], segs = 48) {
   return new THREE.LatheGeometry(pts, segs);
 }
 
-// ---------- the head ellipsoid, for placing the face on its surface ----------
+// ---------- the head: a wide mochi dome, round on top and flatter underneath ----------
 
-const HEAD = { a: 1.12, b: 0.94, c: 1.0 };
+export const HEAD = { w: 1.12, top: 1.1, bottom: 0.72, d: 1.0 };
 
+function skullGeometry() {
+  const g = new THREE.SphereGeometry(1, 72, 56);
+  const pos = g.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    // lower half squashed into a soft, wide base, like the sticker's bun shape
+    const ny = y >= 0 ? y * HEAD.top : y * HEAD.bottom;
+    const widen = y < 0 ? 1 + 0.05 * Math.sin(-y * Math.PI) : 1;
+    pos.setXYZ(i, x * HEAD.w * widen, ny, z * HEAD.d * widen);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+let skullForRays: THREE.Mesh | null = null;
+const ray = new THREE.Raycaster();
 /** Point on the front of the head at (x, y), plus the surface normal there. */
 function onHead(x: number, y: number, lift = 0) {
-  const { a, b, c } = HEAD;
-  const zz = 1 - (x / a) ** 2 - (y / b) ** 2;
-  const z = c * Math.sqrt(Math.max(zz, 0.0001));
-  const normal = new THREE.Vector3(x / (a * a), y / (b * b), z / (c * c)).normalize();
-  return { pos: new THREE.Vector3(x, y, z).addScaledVector(normal, lift), normal };
+  skullForRays ??= new THREE.Mesh(skullGeometry(), new THREE.MeshBasicMaterial({ side: THREE.FrontSide }));
+  ray.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1));
+  const hit = ray.intersectObject(skullForRays)[0];
+  const pos = hit ? hit.point.clone() : new THREE.Vector3(x, y, 0.8);
+  const normal = hit?.face ? hit.face.normal.clone().normalize() : new THREE.Vector3(0, 0, 1);
+  return { pos: pos.addScaledVector(normal, lift), normal };
 }
 
 /** A curve drawn on the face: 2D points (x, y) laid onto the head surface. */
@@ -243,31 +262,30 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   head.name = "head";
 
   const cream = toon(VIBEY_COLORS.cream, "cream");
-  const skullGeo = new THREE.SphereGeometry(1, 64, 48);
-  skullGeo.scale(HEAD.a, HEAD.b, HEAD.c);
-  head.add(part("skull", skullGeo, cream, 0.045));
+  head.add(part("skull", skullGeometry(), cream, 0.045));
 
   // the curl: a soft-serve tuft rising from the crown and tipping over to the right
   const curl = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.02, 0.8, 0.22),
-    new THREE.Vector3(0.02, 1.0, 0.22),
-    new THREE.Vector3(0.12, 1.12, 0.2),
-    new THREE.Vector3(0.26, 1.12, 0.18),
-    new THREE.Vector3(0.33, 1.03, 0.16),
+    new THREE.Vector3(0.12, 0.92, 0.45),
+    new THREE.Vector3(0.15, 1.06, 0.44),
+    new THREE.Vector3(0.23, 1.16, 0.42),
+    new THREE.Vector3(0.34, 1.17, 0.4),
+    new THREE.Vector3(0.41, 1.1, 0.39),
+    new THREE.Vector3(0.42, 1.02, 0.38),
   ]);
-  head.add(part("curl", sweep(curl, (t) => 0.2 * (1 - t) ** 0.9 + 0.025, 48, 18), cream, 0.04));
+  head.add(part("curl", sweep(curl, (t) => 0.15 * Math.cos(t * Math.PI * 0.5) ** 0.8 + 0.035, 48, 18), cream, 0.035));
 
   // eyes: tall black ovals
   const eyesOpen = new THREE.Group();
   eyesOpen.name = "eyes_open";
-  const eyeGeo = new THREE.SphereGeometry(0.085, 24, 16);
-  eyeGeo.scale(0.9, 1.2, 0.35);
+  const eyeGeo = new THREE.SphereGeometry(0.115, 24, 16);
+  eyeGeo.scale(0.82, 1.12, 0.35);
   const eyeMat = new THREE.MeshBasicMaterial({ color: "#1E1210" });
   eyeMat.name = "eye";
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(eyeGeo, eyeMat);
     eye.name = s < 0 ? "eye_L" : "eye_R";
-    placeOnHead(eye, s * 0.4, -0.06, 0.0);
+    placeOnHead(eye, s * 0.44, -0.12, 0.0);
     eyesOpen.add(eye);
   }
   head.add(eyesOpen);
@@ -278,9 +296,9 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   for (const s of [-1, 1]) {
     eyesHappy.add(
       faceLine(`eye_happy_${s < 0 ? "L" : "R"}`, [
-        [s * 0.4 - 0.1, -0.09],
-        [s * 0.4, 0.0],
-        [s * 0.4 + 0.1, -0.09],
+        [s * 0.44 - 0.1, -0.15],
+        [s * 0.44, -0.06],
+        [s * 0.44 + 0.1, -0.15],
       ], 0.026),
     );
   }
@@ -289,14 +307,14 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
 
   // the ":3" mouth
   const mouthCat = faceLine("mouth_cat", [
-    [-0.12, -0.17],
-    [-0.09, -0.215],
-    [-0.04, -0.215],
-    [0, -0.18],
-    [0.04, -0.215],
-    [0.09, -0.215],
-    [0.12, -0.17],
-  ], 0.02);
+    [-0.15, -0.09],
+    [-0.12, -0.15],
+    [-0.05, -0.155],
+    [0, -0.11],
+    [0.05, -0.155],
+    [0.12, -0.15],
+    [0.15, -0.09],
+  ], 0.022);
   head.add(mouthCat);
 
   // an open smile for cheering
@@ -308,7 +326,7 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   smileShape.lineTo(-0.09, 0);
   const smile = new THREE.Mesh(new THREE.ShapeGeometry(smileShape, 16), new THREE.MeshBasicMaterial({ color: "#4A1C18" }));
   smile.name = "smile";
-  placeOnHead(smile, 0, -0.16, 0.012);
+  placeOnHead(smile, 0, -0.1, 0.012);
   mouthOpen.add(smile);
   mouthOpen.visible = false;
   head.add(mouthOpen);
@@ -317,9 +335,10 @@ function buildHead(): Omit<VibeyRig, "root" | "hips" | "torso" | "armL" | "armR"
   const blushMat = new THREE.MeshBasicMaterial({ color: VIBEY_COLORS.blush, transparent: true, opacity: 0.85, depthWrite: false });
   blushMat.name = "blush";
   for (const s of [-1, 1]) {
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.13, 32), blushMat);
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.17, 32), blushMat);
     blush.name = s < 0 ? "blush_L" : "blush_R";
-    placeOnHead(blush, s * 0.64, -0.2, 0.018);
+    blush.scale.set(1.1, 0.9, 1);
+    placeOnHead(blush, s * 0.68, -0.27, 0.03);
     head.add(blush);
   }
 
@@ -331,23 +350,32 @@ function buildHeadphones() {
   const hp = new THREE.Group();
   hp.name = "headphones";
   const band = toon(VIBEY_COLORS.band, "headphone_band");
-  const housing = toon(VIBEY_COLORS.maroon, "headphone_cup");
   const face = toon(VIBEY_COLORS.cream, "headphone_face", logoTexture());
 
-  // band over the top, flat and wide
-  const bandGeo = new THREE.TorusGeometry(1, 0.1, 18, 80, Math.PI * 0.86);
-  bandGeo.rotateZ(Math.PI * 0.07);
-  bandGeo.scale(1.25, 1.1, 1.9);
-  const bandMesh = part("band", bandGeo, band, 0.035);
-  bandMesh.position.set(0, -0.02, -0.12);
-  hp.add(bandMesh);
+  // the band arcs over the head with a gap, a chunky outer band and a thin inner one
+  const arc = (rx: number, ry: number, y0: number, z: number) =>
+    new THREE.CatmullRomCurve3(
+      Array.from({ length: 25 }, (_, k) => {
+        const a = Math.PI * (0.03 + 0.94 * (k / 24));
+        return new THREE.Vector3(-Math.cos(a) * rx, y0 + Math.sin(a) * ry, z);
+      }),
+    );
+  const outer = sweep(arc(1.24, 1.08, 0.24, 0), () => 0.115, 80, 16);
+  outer.scale(1, 1, 1.45);
+  const outerMesh = part("band", outer, band, 0.035);
+  outerMesh.position.z = -0.22;
+  hp.add(outerMesh);
+  const inner = sweep(arc(1.08, 0.9, 0.24, 0), () => 0.05, 80, 10);
+  inner.scale(1, 1, 1.6);
+  const innerMesh = part("band_inner", inner, band, 0.025);
+  innerMesh.position.z = -0.22;
+  hp.add(innerMesh);
 
   // sliders where the band meets the cups
   for (const s of [-1, 1]) {
-    const slider = part(`slider_${s < 0 ? "L" : "R"}`, new THREE.CapsuleGeometry(0.11, 0.16, 6, 16), housing, 0.03);
+    const slider = part(`slider_${s < 0 ? "L" : "R"}`, new THREE.CapsuleGeometry(0.13, 0.12, 6, 16), band, 0.03);
     slider.position.set(s * 1.2, 0.3, -0.12);
-    slider.rotation.z = s * 0.25;
-    slider.scale.set(1, 1, 1.5);
+    slider.scale.set(1, 1, 1.4);
     hp.add(slider);
   }
 
@@ -356,36 +384,34 @@ function buildHeadphones() {
     cup.name = s < 0 ? "earcup_L" : "earcup_R";
     // a rounded puck along the x axis
     const puck = lathe([
-      [0.0, -0.2],
-      [0.5, -0.2],
-      [0.6, -0.14],
-      [0.62, 0.0],
-      [0.58, 0.14],
-      [0.5, 0.19],
-      [0.0, 0.19],
+      [0.0, -0.18],
+      [0.4, -0.18],
+      [0.5, -0.12],
+      [0.53, 0.0],
+      [0.5, 0.12],
+      [0.42, 0.17],
+      [0.0, 0.17],
     ]);
     puck.rotateZ(-s * Math.PI / 2);
-    cup.add(part("cup", puck, housing, 0.035));
-    // the cream outer face, gently domed, with the logo facing out
-    const faceGeo = new THREE.SphereGeometry(0.5, 48, 16, 0, Math.PI * 2, 0, 0.55);
-    faceGeo.translate(0, -0.5 * Math.cos(0.55), 0);
-    faceGeo.scale(1, 0.9, 1);
-    // planar uv from x/z so the logo is not stretched round the dome
+    cup.add(part("cup", puck, band, 0.035));
+    // the cream outer face, domed, with the logo facing out
+    const faceGeo = new THREE.SphereGeometry(0.5, 48, 16, 0, Math.PI * 2, 0, 0.75);
+    faceGeo.translate(0, -0.5 * Math.cos(0.75), 0);
     const uv = faceGeo.getAttribute("uv");
     const pos = faceGeo.getAttribute("position");
-    const rimR = 0.5 * Math.sin(0.55);
+    const rimR = 0.5 * Math.sin(0.75);
     for (let i = 0; i < pos.count; i++) {
       uv.setXY(i, 0.5 + (pos.getX(i) / rimR) * 0.5 * (s < 0 ? -1 : 1) * -1, 0.5 + (pos.getZ(i) / rimR) * 0.5 * s);
     }
-    faceGeo.scale(0.48 / rimR, 1, 0.48 / rimR);
+    faceGeo.scale(0.44 / rimR, 1.15, 0.44 / rimR);
     faceGeo.rotateZ(-s * Math.PI / 2);
-    // as the dome turns sideways its +z becomes the logo's up; rotate so the logo reads upright
     faceGeo.rotateX(Math.PI / 2 * -s);
-    const faceMesh = part("cup_face", faceGeo, face, 0);
-    faceMesh.position.x = s * 0.17;
+    const faceMesh = part("cup_face", faceGeo, face, 0.03);
+    cup.scale.setScalar(1.12);
+    faceMesh.position.x = s * 0.16;
     cup.add(faceMesh);
-    cup.position.set(s * 1.1, -0.08, 0.1);
-    cup.rotation.y = -s * 0.55;
+    cup.position.set(s * 1.18, -0.12, 0.08);
+    cup.rotation.y = -s * 0.8;
     hp.add(cup);
   }
   return hp;
@@ -408,7 +434,7 @@ function buildArm(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   const cuff = part("cuff", cuffGeo, toon(VIBEY_COLORS.maroonDark, "cuff"), 0.02);
   cuff.position.y = -0.3;
   elbow.add(cuff);
-  const hand = new THREE.SphereGeometry(0.19, 28, 20);
+  const hand = new THREE.SphereGeometry(0.165, 28, 20);
   hand.scale(1, 0.95, 0.9);
   const handMesh = part("hand", hand, cream, 0.035);
   handMesh.position.y = -0.42;
@@ -425,9 +451,9 @@ function buildLeg(side: -1 | 1, maroon: THREE.Material, cream: THREE.Material) {
   leg.add(part("leg", shin, cream, 0.035));
   // the maroon shoe/sole: a squashed disc at the bottom that shows when sitting
   const sole = new THREE.SphereGeometry(0.27, 28, 16);
-  sole.scale(1, 0.45, 1.08);
-  const soleMesh = part("sole", sole, maroon, 0.035);
-  soleMesh.position.set(0, -0.4, 0.04);
+  sole.scale(1, 0.32, 1.08);
+  const soleMesh = part("sole", sole, toon(VIBEY_COLORS.maroonDark, "shoe"), 0.035);
+  soleMesh.position.set(0, -0.42, 0.04);
   leg.add(soleMesh);
   return leg;
 }
@@ -441,14 +467,14 @@ export function buildVibey(): VibeyRig {
 
   const hips = new THREE.Group();
   hips.name = "hips";
-  hips.position.y = 0.5;
+  hips.position.y = 0.54;
   root.add(hips);
 
   // legs hang from the hips
   const legL = buildLeg(-1, maroon, cream);
   const legR = buildLeg(1, maroon, cream);
-  legL.position.set(-0.33, 0.02, 0);
-  legR.position.set(0.33, 0.02, 0);
+  legL.position.set(-0.4, 0.02, 0);
+  legR.position.set(0.4, 0.02, 0);
   hips.add(legL, legR);
 
   // the hoodie
@@ -456,59 +482,59 @@ export function buildVibey(): VibeyRig {
   torso.name = "torso";
   hips.add(torso);
   const bodyGeo = lathe([
-    [0.0, -0.12],
-    [0.66, -0.12],
-    [0.82, 0.0],
-    [0.84, 0.3],
-    [0.76, 0.62],
-    [0.6, 0.86],
-    [0.38, 0.98],
-    [0.0, 1.0],
+    [0.0, -0.1],
+    [0.84, -0.1],
+    [0.98, 0.04],
+    [1.0, 0.3],
+    [0.93, 0.55],
+    [0.74, 0.76],
+    [0.45, 0.86],
+    [0.0, 0.88],
   ]);
-  bodyGeo.scale(1, 1, 0.82);
+  bodyGeo.scale(1, 1, 0.8);
   torso.add(part("hoodie", bodyGeo, maroon, 0.04));
 
-  const hemGeo = new THREE.TorusGeometry(0.74, 0.08, 12, 48);
+  const hemGeo = new THREE.TorusGeometry(0.9, 0.08, 12, 48);
   hemGeo.rotateX(Math.PI / 2);
-  hemGeo.scale(1, 1, 0.82);
+  hemGeo.scale(1, 1, 0.8);
   const hem = part("hem", hemGeo, toon(VIBEY_COLORS.maroonDark, "hem"), 0.025);
   hem.position.y = -0.06;
   torso.add(hem);
 
   // the hood, a thick collar round the neck
-  const hoodGeo = new THREE.TorusGeometry(0.56, 0.2, 16, 48);
+  const hoodGeo = new THREE.TorusGeometry(0.66, 0.25, 16, 48);
   hoodGeo.rotateX(Math.PI / 2);
-  hoodGeo.scale(1.05, 1, 0.85);
+  hoodGeo.scale(1.12, 1, 0.9);
   const hood = part("hood", hoodGeo, maroon, 0.035);
-  hood.position.set(0, 0.86, -0.04);
-  hood.rotation.x = -0.18;
+  hood.position.set(0, 0.8, -0.02);
+  hood.rotation.x = 0.5;
   torso.add(hood);
 
   // drawstrings
   const stringMat = toon(VIBEY_COLORS.string, "drawstring");
   for (const s of [-1, 1]) {
     const str = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(s * 0.14, 0.86, 0.56),
-      new THREE.Vector3(s * 0.15, 0.72, 0.64),
-      new THREE.Vector3(s * 0.155, 0.6, 0.67),
+      new THREE.Vector3(s * 0.17, 0.62, 0.72),
+      new THREE.Vector3(s * 0.18, 0.46, 0.78),
+      new THREE.Vector3(s * 0.185, 0.3, 0.81),
     ]);
-    const g = sweep(str, (t) => (t > 0.82 ? 0.05 : 0.032), 24, 10);
+    const g = sweep(str, (t) => (t > 0.85 ? 0.055 : 0.034), 24, 10);
     torso.add(part(`drawstring_${s < 0 ? "L" : "R"}`, g, stringMat, 0.018));
   }
 
   // pocket seam: a line on the front of the hoodie
   const surf = (u: number, y: number) => {
     // radius of the lathe at height y (rough), front side at angle u
-    const r = y < 0.3 ? 0.84 : 0.84 - (y - 0.3) * 0.25;
-    return new THREE.Vector3(r * Math.sin(u), y, 0.82 * r * Math.cos(u) + 0.012);
+    const r = y < 0.3 ? 1.0 : 1.0 - (y - 0.3) * 0.3;
+    return new THREE.Vector3(r * Math.sin(u), y, 0.8 * r * Math.cos(u) + 0.012);
   };
   const pocket = new THREE.CatmullRomCurve3([
-    surf(-0.75, 0.05),
-    surf(-0.62, 0.3),
-    surf(-0.3, 0.42),
-    surf(0.3, 0.42),
-    surf(0.62, 0.3),
-    surf(0.75, 0.05),
+    surf(-0.82, -0.02),
+    surf(-0.55, 0.3),
+    surf(-0.3, 0.36),
+    surf(0.3, 0.36),
+    surf(0.55, 0.3),
+    surf(0.82, -0.02),
   ]);
   const pocketLine = new THREE.Mesh(sweep(pocket, () => 0.02, 60, 8), lineMat());
   pocketLine.name = "pocket_seam";
@@ -517,13 +543,13 @@ export function buildVibey(): VibeyRig {
   // arms
   const { arm: armL, elbow: elbowL } = buildArm(-1, maroon, cream);
   const { arm: armR, elbow: elbowR } = buildArm(1, maroon, cream);
-  armL.position.set(-0.6, 0.74, 0.08);
-  armR.position.set(0.6, 0.74, 0.08);
+  armL.position.set(-0.8, 0.56, 0.05);
+  armR.position.set(0.8, 0.56, 0.05);
   torso.add(armL, armR);
 
   // head
   const h = buildHead();
-  h.head.position.set(0, 1.62, 0.04);
+  h.head.position.set(0, 1.5, 0.06);
   torso.add(h.head);
 
   // soft shadow on the ground
@@ -533,7 +559,7 @@ export function buildVibey(): VibeyRig {
   );
   shadow.name = "shadow";
   shadow.rotation.x = -Math.PI / 2;
-  shadow.scale.set(1.25, 0.75, 1);
+  shadow.scale.set(1.4, 0.8, 1);
   shadow.position.y = 0.002;
   root.add(shadow);
 

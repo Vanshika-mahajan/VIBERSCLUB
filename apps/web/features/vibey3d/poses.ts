@@ -27,7 +27,7 @@ export type VibeyPose = {
   pump?: boolean;
 };
 
-const STAND = { hipsY: 0.5, legL: [0, 0, 0] as Euler3, legR: [0, 0, 0] as Euler3 };
+const STAND = { hipsY: 0.54, legL: [0, 0, 0] as Euler3, legR: [0, 0, 0] as Euler3 };
 
 export const POSES = {
   hello: {
@@ -35,10 +35,10 @@ export const POSES = {
     ...STAND,
     torso: [0, 0, 0],
     head: [0.04, 0, 0],
-    armL: [-0.91, 0, 0.34],
-    armR: [-0.91, 0, -0.34],
-    elbowL: [0, 0, 0],
-    elbowR: [0, 0, 0],
+    armL: [-0.39, 0, 0.34],
+    armR: [-0.39, 0, -0.34],
+    elbowL: [-1.06, 0, 0],
+    elbowR: [-1.06, 0, 0],
     face: "cat",
   },
   wave: {
@@ -46,9 +46,9 @@ export const POSES = {
     ...STAND,
     torso: [0, 0, -0.04],
     head: [0.02, 0.1, 0.12],
-    armL: [-0.91, 0, 0.34],
-    armR: [1.1, 0, 2.27],
-    elbowL: [0, 0, 0],
+    armL: [-0.39, 0, 0.34],
+    armR: [1.08, 0, 2.3],
+    elbowL: [-1.06, 0, 0],
     elbowR: [0, 0, 0.4],
     face: "cat",
     wave: true,
@@ -58,8 +58,8 @@ export const POSES = {
     ...STAND,
     torso: [0.04, 0, 0],
     head: [-0.1, 0, 0],
-    armL: [1.03, 0, -2.25],
-    armR: [1.03, 0, 2.25],
+    armL: [1.08, 0, -2.3],
+    armR: [1.08, 0, 2.3],
     elbowL: [0, 0, -0.3],
     elbowR: [0, 0, 0.3],
     face: "happy",
@@ -84,9 +84,9 @@ export const POSES = {
     ...STAND,
     torso: [0, 0, 0],
     head: [0.08, -0.12, -0.14],
-    armL: [-0.91, 0, 0.34],
-    armR: [-1.88, 0, -0.31],
-    elbowL: [0, 0, 0],
+    armL: [-0.39, 0, 0.34],
+    armR: [-1.97, 0, -0.43],
+    elbowL: [-1.06, 0, 0],
     elbowR: [0, 0, 0],
     face: "cat",
   },
@@ -185,6 +185,6 @@ export class VibeyAnimator {
 
     // the shadow shrinks a little when Vibey bounces
     const lift = r.hips.position.y - p.hipsY;
-    r.shadow.scale.set(1.25 - lift * 1.5, 0.75 - lift, 1);
+    r.shadow.scale.set(1.4 - lift * 1.5, 0.8 - lift, 1);
   }
 }
