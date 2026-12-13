@@ -10,7 +10,7 @@ import { useDemo } from "@/lib/demo/store";
 import { areas, intents, interestById } from "@/lib/taxonomy";
 import { Albums } from "./Albums";
 import { TrustCertificate } from "@/features/trust/TrustCertificate";
-import { usePolish } from "@/features/polish/polish";
+import { useInPreview, usePolish } from "@/features/polish/polish";
 import { Vibey } from "@/features/polish/Vibey";
 import { ProfileLists } from "./ProfileLists";
 import s from "./profile.module.css";
@@ -28,6 +28,7 @@ export function ProfileHome() {
   const posts = useMemo(() => allPosts.filter((p) => p.authorId === "me"), [allPosts]);
   const [idChecked, setIdChecked] = useState(false);
   const polish = usePolish();
+  const inPreview = useInPreview();
   const connected = useMemo(() => Object.values(connections).filter((c) => c === "connected").length, [connections]);
 
   return (
@@ -37,7 +38,7 @@ export function ProfileHome() {
         <div className={s.headMain}>
           <div className={s.headTop}>
             <h1 className={`display ${s.name}`}>{me.name}</h1>
-            <Link href={polish ? "/preview/profile/settings" : "/profile/settings"} className={s.gear} aria-label="Settings">
+            <Link href={inPreview ? "/preview/profile/settings" : "/profile/settings"} className={s.gear} aria-label="Settings">
               <HugeiconsIcon icon={Settings01Icon} size={20} strokeWidth={1.8} />
             </Link>
           </div>

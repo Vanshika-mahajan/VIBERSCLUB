@@ -75,7 +75,7 @@ test("a chapter in the contents opens its tab on Home", async ({ page }) => {
 
 test("your initial opens your profile; the gear opens settings", async ({ page }) => {
   await page.goto("/home");
-  await page.getByRole("link", { name: "Your profile" }).click();
+  await page.getByRole("link", { name: "Your profile" }).first().click();
   await expect(page.getByRole("heading", { name: "Riya", level: 1 })).toBeVisible();
   // albums and posts live in chapter III, Posts (profile option A, 2026-12-13)
   await page.getByRole("tab", { name: /Posts/ }).click();

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui";
 import { events, places } from "@/lib/demo/data";
 import { Albums } from "@/features/profile/Albums";
-import { usePolish } from "@/features/polish/polish";
+import { useInPreview } from "@/features/polish/polish";
 import { viberById } from "@/lib/demo/people";
 import { useDemo } from "@/lib/demo/store";
 import { areas, intents, interestById } from "@/lib/taxonomy";
@@ -77,9 +78,11 @@ export function useProfile() {
     return going.length ? going : events.slice(0, 2);
   }, [rsvps]);
 
-  const polish = usePolish();
-  // on /preview the settings live under /preview too
-  const settingsHref = polish ? "/preview/profile/settings" : "/profile/settings";
+  // the option strip and the /preview settings show only under /preview/profile-v2
+  const inPreview = useInPreview();
+  const path = usePathname() ?? "";
+  const polish = path.startsWith("/preview/profile-v2");
+  const settingsHref = inPreview ? "/preview/profile/settings" : "/profile/settings";
   const name = me.name || "You";
   const tags = me.interests.map((id) => `#${(interestById[id]?.label ?? id).replace(/\s+/g, "")}`);
   const intentLabels = me.intents.map((id) => intents[id].label);
