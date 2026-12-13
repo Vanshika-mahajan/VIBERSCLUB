@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui";
-import { events } from "@/lib/demo/data";
+import { events, places } from "@/lib/demo/data";
+import { Albums } from "@/features/profile/Albums";
+import { usePolish } from "@/features/polish/polish";
 import { viberById } from "@/lib/demo/people";
 import { useDemo } from "@/lib/demo/store";
 import { areas, intents, interestById } from "@/lib/taxonomy";
@@ -75,6 +77,9 @@ export function useProfile() {
     return going.length ? going : events.slice(0, 2);
   }, [rsvps]);
 
+  const polish = usePolish();
+  // on /preview the settings live under /preview too
+  const settingsHref = polish ? "/preview/profile/settings" : "/profile/settings";
   const name = me.name || "You";
   const tags = me.interests.map((id) => `#${(interestById[id]?.label ?? id).replace(/\s+/g, "")}`);
   const intentLabels = me.intents.map((id) => intents[id].label);
@@ -86,7 +91,7 @@ export function useProfile() {
     { n: 3, label: "Places stayed" },
   ];
   return {
-    me, name, tags, intentLabels, where, figures, posts, connected, myEvents,
+    me, name, polish, settingsHref, tags, intentLabels, where, figures, posts, connected, myEvents,
     tab, setTab, asViber, setAsViber, idChecked, setIdChecked, asked, setAsked,
   };
 }
@@ -121,7 +126,7 @@ export function MainAction({ p, className }: { p: Profile; className?: string })
       {p.asked ? "Request sent" : `Connect with ${p.name}`}
     </button>
   ) : (
-    <Link href="/preview/profile/settings" className={cls}>
+    <Link href={p.settingsHref} className={cls}>
       Edit profile
     </Link>
   );
@@ -206,17 +211,34 @@ export function Chapters({ p, id, className }: { p: Profile; id: string; classNa
 
             {tab === "posts" && (
               <>
+                <Albums />
                 <h2 className={s.h2}>Posts</h2>
                 {posts.length ? (
-                  <ul className={s.rows}>
-                    {posts.map((p) => (
-                      <li key={p.id}>
-                        <span className={s.rowTitle}>{p.text || "A photo"}</span>
-                      </li>
-                    ))}
+                  <ul className={s.postGrid}>
+                    {posts.map((post) => {
+                      const place = places.find((x) => x.id === post.placeId);
+                      return (
+                        <li key={post.id} className={s.postTile}>
+                          {post.photoUrl ? (
+                            <figure>
+                              {/* eslint-disable-next-line @next/next/no-img-element -- a photo kept in this browser */}
+                              <img src={post.photoUrl} alt={post.text || "Your photo"} />
+                              {post.text && <figcaption>{post.text}</figcaption>}
+                            </figure>
+                          ) : (
+                            <p className={s.postText}>
+                              {post.text}
+                              {place && <span>{place.name}</span>}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className={s.empty}>Nothing posted yet. The mountains are patient.</p>
+                  <p className={s.empty}>
+                    Nothing posted yet. Tap <b>+</b> to ignite the vibe. The mountains are patient.
+                  </p>
                 )}
               </>
             )}

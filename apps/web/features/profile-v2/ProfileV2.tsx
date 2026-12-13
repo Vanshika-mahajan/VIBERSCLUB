@@ -1,13 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { LockIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
+import { ProfileLists } from "@/features/profile/ProfileLists";
 import { Chapters, Checks, MainAction, OptionSwitcher, SAMPLE, ViewAs, useProfile } from "./shared";
 import s from "./profileV2.module.css";
 
 /**
  * Option A, "The Feature" (ARPIT, 2026-12-12, from their reference mock): the profile as a magazine
  * feature about one Viber. A cover with the name set like a masthead, the vibe as a pull quote, big
- * figures, chapter tabs I to V, and an espresso members' card beside them.
+ * figures, chapter tabs I to V, and an espresso members' card beside them. ARPIT picked it for
+ * /profile on 2026-12-13; it keeps the old profile's albums, posts and private lists.
  */
 export function ProfileV2() {
   const p = useProfile();
@@ -15,7 +20,7 @@ export function ProfileV2() {
 
   return (
     <article className={s.page} aria-labelledby="pv2-name">
-      <OptionSwitcher current="A" />
+      {p.polish && <OptionSwitcher current="A" />}
       {/* the cover: a full-bleed photo with the issue line */}
       <div className={`${s.cover} vc-bleed`} data-tone="dark">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed demo photo */}
@@ -42,7 +47,14 @@ export function ProfileV2() {
           </p>
         </div>
         <div className={s.actions}>
-          <MainAction p={p} />
+          <div className={s.actionRow}>
+            <MainAction p={p} />
+            {!p.asViber && (
+              <Link href={p.settingsHref} className={s.gear} aria-label="Settings">
+                <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.8} />
+              </Link>
+            )}
+          </div>
           <ViewAs p={p} />
         </div>
       </header>
@@ -82,6 +94,19 @@ export function ProfileV2() {
           <Checks p={p} />
         </aside>
       </div>
+
+      {/* your saved things: only you see them, so they hide when viewing as a Viber */}
+      {!p.asViber && (
+        <section aria-labelledby="pv2-lists" className={s.lists}>
+          <h2 id="pv2-lists" className={s.h2}>
+            Your lists
+            <span className={s.onlyYou}>
+              <HugeiconsIcon icon={LockIcon} size={13} /> Only you can see this
+            </span>
+          </h2>
+          <ProfileLists />
+        </section>
+      )}
     </article>
   );
 }

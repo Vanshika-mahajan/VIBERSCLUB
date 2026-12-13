@@ -578,3 +578,89 @@ a.rowTitle:hover {
   text-decoration: underline;
   text-decoration-color: var(--amber);
 }
+
+/* ---------- live profile parts: settings, posts, private lists ---------- */
+.actionRow {
+  display: flex;
+  gap: 0.5rem;
+}
+.gear {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+}
+.gear:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.postGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.postTile {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #efe8da;
+}
+.postTile figure {
+  position: relative;
+  margin: 0;
+  height: 100%;
+}
+.postTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.postTile figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.4rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.postText {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  font: 700 0.95rem/1.25 var(--font-display);
+  overflow: hidden;
+}
+.postText span {
+  font: 600 0.7rem/1 var(--font-sans);
+  color: var(--sage-ink);
+}
+.panel :global(section) + .h2,
+.panel > div + .h2 {
+  margin-top: 2rem;
+}
+.lists {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--ink);
+}
+.onlyYou {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.75rem;
+  font: 500 0.75rem/1 var(--font-sans);
+  color: rgba(42, 27, 19, 0.75);
+  vertical-align: middle;
+}

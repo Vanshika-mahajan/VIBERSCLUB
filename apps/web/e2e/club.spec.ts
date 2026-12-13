@@ -208,6 +208,7 @@ const png = async (page: import("@playwright/test").Page, color: string) => {
 
 test("profile: post a photo with a caption", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "Post: ignite the vibe" }).click();
   await expect(page.getByRole("heading", { name: "IGNITE THE VIBE" })).toBeVisible();
   await page.getByRole("button", { name: "Photo", exact: true }).click();
@@ -220,6 +221,7 @@ test("profile: post a photo with a caption", async ({ page }) => {
 
 test("profile: make an album, watch it, change it", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "New", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "New album" });
   await editor.getByLabel("Name").fill("Hampta");

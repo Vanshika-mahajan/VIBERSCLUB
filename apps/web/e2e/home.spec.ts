@@ -77,6 +77,8 @@ test("your initial opens your profile; the gear opens settings", async ({ page }
   await page.goto("/home");
   await page.getByRole("link", { name: "Your profile" }).click();
   await expect(page.getByRole("heading", { name: "Riya", level: 1 })).toBeVisible();
+  // albums and posts live in chapter III, Posts (profile option A, 2026-12-13)
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await expect(page.getByRole("heading", { name: "Albums" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Posts/ })).toBeVisible();
   await expect(page.getByText("Only you can see this")).toBeVisible();
@@ -115,6 +117,7 @@ test("the + posts from anywhere: IGNITE THE VIBE", async ({ page }) => {
   await expect(page.getByText(/Posted/).first()).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await expect(page.getByText("Sunset jam at the river tonight, bring a guitar")).toBeVisible();
 });
 
