@@ -32,9 +32,6 @@
   line-height: 1.55;
   color: var(--color-ink2);
 }
-.left .sub {
-  margin-left: 0;
-}
 
 /* the promise: three columns parted by hairlines */
 .promise {

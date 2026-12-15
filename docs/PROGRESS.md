@@ -46,6 +46,7 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Round 24 (ARPIT, "i dont want vibey here"): the corner cheer card is removed (it also fired when the saved demo state loaded, over the Home opening). Loading map + sleepy empty screens stay on /preview.
 - Round 25 (ARPIT picked ideas 1 + 2 for a premium Vibey, /preview only): chapter cover portraits (`VibeyCover`/`VibeyCoverRow` in features/vibey3d/moments.tsx, covers.module.css): each chapter heading sits beside a 4:5 studio still of Vibey dressed for it with a "Plate N" caption (Your vibe hoodie, Quick plans Café host + coffee, Vibers like you Cozy + wave, This week Date night, Day plans Kullu cap + map, Events Campfire, Explore Winter + camera, Stay safe Biker); he turns slowly as the chapter scrolls. Members' card on /preview/profile: gold foil Vibey seal (`VibeySeal`, VibeyMini `gold` + `tilt`) in place of the CHECKED stamp. VibeyMini gained frame/far/look/drift/tilt/gold.
 - Tests: typecheck + eslint clean; Playwright sweep + vibey3d 26 passed; Vitest 131 passed.
+- Round 26 (ARPIT, "i only like the gold seal"): chapter cover portraits removed; the gold seal on the members card stays (/preview/profile).
 - Next: ARPIT's verdict on /preview.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro

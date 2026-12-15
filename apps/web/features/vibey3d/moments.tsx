@@ -4,9 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Empty } from "@/components/ui";
 import { useInPreview } from "@/features/polish/polish";
-import type { VibeyFrame } from "./VibeyMini";
-import type { VibeyPoseName } from "./poses";
-import type { VibeyOutfitName } from "./wardrobe";
 import c from "./covers.module.css";
 
 /*
@@ -78,41 +75,7 @@ export function VibeyFinding({ watch, children }: { watch: string; children: Rea
   );
 }
 
-/* ---------- premium uses (ARPIT, 2026-12-15: "better use of vibey ... premium") ---------- */
-
-type Plate = { pose: VibeyPoseName; outfit: VibeyOutfitName; frame?: VibeyFrame; caption: string };
-
-/** each chapter's cover portrait: Vibey dressed for that part of the trip */
-const PLATES: Record<string, Plate> = {
-  "your-vibe": { pose: "hello", outfit: "hoodie", caption: "Vibey in the maroon hoodie" },
-  plans: { pose: "coffee", outfit: "cafe", caption: "Vibey, café host, coffee in hand" },
-  "vibers-like-you": { pose: "wave", outfit: "cozy", caption: "Vibey in the cozy sweater, saying hi" },
-  "this-week": { pose: "think", outfit: "date", caption: "Vibey in date night navy" },
-  "day-plans": { pose: "map", outfit: "kullu", caption: "Vibey in a Kullu cap, reading the trail" },
-  events: { pose: "campfire", outfit: "campfire", frame: "sit", caption: "Vibey by the fire, marshmallow up" },
-  explore: { pose: "photo", outfit: "winter", caption: "Vibey in winter knits, camera ready" },
-  safe: { pose: "hello", outfit: "biker", caption: "Vibey, helmet off, home safe" },
-};
-
-/**
- * A chapter's cover portrait on /preview: a studio still of Vibey on a quiet ground, with a
- * magazine plate caption. He turns slowly as the chapter scrolls past, nothing more.
- */
-export function VibeyCover({ chapter, n }: { chapter: string; n: string }) {
-  const preview = useInPreview();
-  const plate = PLATES[chapter];
-  if (!preview || !plate) return null;
-  return (
-    <figure className={c.plate}>
-      <div className={c.studio}>
-        <Mini pose={plate.pose} outfit={plate.outfit} frame={plate.frame ?? "full"} size="100%" far={1.4} look={0.75} drift />
-      </div>
-      <figcaption className={c.caption}>
-        <span className={c.plateNo}>Plate {n}</span> {plate.caption}
-      </figcaption>
-    </figure>
-  );
-}
+/* ---------- premium use (ARPIT, 2026-12-15): only the gold seal kept; chapter cover portraits dropped ---------- */
 
 /** the gold seal on the members' card (/preview only): a foil Vibey that turns toward your pointer */
 export function VibeySeal() {
@@ -131,18 +94,6 @@ export function VibeySeal() {
         </text>
       </svg>
       <Mini pose="hello" outfit="hoodie" frame="bust" size="70%" far={1.15} tilt gold className={c.sealVibey} />
-    </div>
-  );
-}
-
-/** on /preview, a chapter heading sits beside its cover portrait; elsewhere the heading alone */
-export function VibeyCoverRow({ chapter, n, children }: { chapter: string; n: string; children: ReactNode }) {
-  const preview = useInPreview();
-  if (!preview || !PLATES[chapter]) return <>{children}</>;
-  return (
-    <div className={c.coverRow}>
-      <VibeyCover chapter={chapter} n={n} />
-      <div>{children}</div>
     </div>
   );
 }
