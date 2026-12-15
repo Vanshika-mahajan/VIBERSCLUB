@@ -6,9 +6,10 @@ import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
 import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
-import { chapterVoice, usePolish } from "@/features/polish/polish";
+import { chapterVoice, useInPreview, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
 import { SectionHead } from "@/features/polish/SectionHead";
+import { VibeyCoverRow } from "@/features/vibey3d/moments";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -242,6 +243,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);
   const voice = usePolish() ? chapterVoice[id] : undefined;
+  const inPreview = useInPreview();
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -283,7 +285,9 @@ function TabOpener({ id }: { id: HomeTabId }) {
   return (
     <>
       {opener}
-      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+      <VibeyCoverRow chapter={id} n={tab.n}>
+        <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" align={inPreview ? "left" : "center"} />
+      </VibeyCoverRow>
     </>
   );
 }

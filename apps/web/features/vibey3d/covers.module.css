@@ -1,0 +1,70 @@
+/* Vibey's cover portraits and the gold seal (/preview only) */
+
+.coverRow {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  margin: 8px auto 48px;
+}
+@media (min-width: 768px) {
+  .coverRow {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+}
+
+.plate {
+  margin: 0 auto;
+  width: min(100%, 20rem);
+}
+.studio {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--color-surface);
+  outline: 1px solid var(--color-line);
+  outline-offset: -10px;
+}
+.studio > div {
+  position: absolute;
+  inset: 0;
+}
+.caption {
+  margin-top: 0.75rem;
+  font: 500 0.8rem/1.4 var(--font-sans);
+  color: var(--color-muted);
+}
+.plateNo {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  color: var(--color-ink);
+  margin-right: 0.4rem;
+}
+
+.seal {
+  position: absolute;
+  right: 16px;
+  top: 36px;
+  width: 86px;
+  height: 86px;
+  color: #d9b45a;
+  display: grid;
+  place-items: center;
+}
+.sealRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sealRing text {
+  fill: currentColor;
+  font: 700 7px var(--font-sans);
+  letter-spacing: 0.14em;
+}
+.sealVibey {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+}

@@ -5,6 +5,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { LockIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { ProfileLists } from "@/features/profile/ProfileLists";
+import { VibeySeal } from "@/features/vibey3d/moments";
+import { useInPreview } from "@/features/polish/polish";
 import { Chapters, Checks, MainAction, OptionSwitcher, SAMPLE, useProfile } from "./shared";
 import s from "./profileV2.module.css";
 
@@ -107,8 +109,10 @@ export function ProfileV2() {
 
 /** the espresso members' card with the CHECKED stamp */
 export function MemberCard({ name, className }: { name: string; className?: string }) {
+  // /preview: a gold foil Vibey seal in place of the CHECKED stamp (ARPIT, 2026-12-15)
+  const preview = useInPreview();
   return (
-    <div className={`${s.card} ${className ?? ""}`} data-tone="dark">
+    <div className={`${s.card} ${preview ? s.sealed : ""} ${className ?? ""}`} data-tone="dark">
       <div className={s.cardTop}>
         <span className={s.cardBrand}>Vibers Club</span>
         <span className={s.cardNo}>No. {SAMPLE.memberNo}</span>
@@ -124,12 +128,14 @@ export function MemberCard({ name, className }: { name: string; className?: stri
           <dd>{SAMPLE.age}, verified</dd>
         </div>
       </dl>
+      {preview ? <VibeySeal /> : (
       <svg className={s.stamp} viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" strokeWidth="1.2" />
         <circle cx="40" cy="40" r="29" fill="none" stroke="currentColor" strokeWidth="0.8" />
         <text x="40" y="37" textAnchor="middle">CHECKED</text>
         <text x="40" y="50" textAnchor="middle">2026</text>
       </svg>
+      )}
     </div>
   );
 }
