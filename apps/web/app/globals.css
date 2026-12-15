@@ -1084,3 +1084,10 @@ html[data-polish] .vc-band {
     font-size: 1.4rem;
   }
 }
+
+/* the AI-slop pass, tried on /preview only (2026-12-15): arrows stay only on links that leave the
+   site, which use the outward arrow and not these two classes */
+[data-slop-pass="on"] .arrow,
+[data-slop-pass="on"] .vc-go {
+  display: none;
+}

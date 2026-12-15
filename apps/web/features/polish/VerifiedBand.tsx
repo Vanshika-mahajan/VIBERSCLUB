@@ -1,10 +1,13 @@
 "use client";
 
 import { VIBERS_CONNECT_URL } from "@/features/events/VibersConnect";
+import { useInPreview } from "./polish";
 import s from "./polish.module.css";
 
 /** a dark band like Vibers Connect's Elite section: why verified places matter, with a way to the stays */
 export function VerifiedBand({ onSafe }: { onSafe?: () => void }) {
+  // /preview drops the 01 to 03 numbers
+  const n = useInPreview() ? () => null : (k: string) => <span>{k}</span>;
   return (
     <section aria-labelledby="verified-title" className={`vc-bleed ${s.band}`} data-tone="dark">
       <div className={s.bandInner}>
@@ -15,13 +18,13 @@ export function VerifiedBand({ onSafe }: { onSafe?: () => void }) {
           </h2>
           <ol className={s.list}>
             <li>
-              <span>01</span> Events only at verified properties
+              {n("01")} Events only at verified properties
             </li>
             <li>
-              <span>02</span> Staff who answer for their guests
+              {n("02")} Staff who answer for their guests
             </li>
             <li>
-              <span>03</span> Raise a flag, and someone acts on it
+              {n("03")} Raise a flag, and someone acts on it
             </li>
           </ol>
           <div className={s.actions}>

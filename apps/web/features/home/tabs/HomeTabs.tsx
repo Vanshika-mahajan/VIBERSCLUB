@@ -6,7 +6,7 @@ import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
 import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
-import { chapterVoice, usePolish } from "@/features/polish/polish";
+import { chapterVoice, useCopy, useInPreview, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
 import { SectionHead } from "@/features/polish/SectionHead";
 
@@ -242,6 +242,9 @@ function TabOpener({ id }: { id: HomeTabId }) {
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);
   const voice = usePolish() ? chapterVoice[id] : undefined;
+  // /preview tries the AI-slop pass: one eyebrow per chapter (the one over the clip), plainer taglines
+  const preview = useInPreview();
+  const copy = useCopy();
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -269,7 +272,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
         <div className={t.voice}>
           <p className={t.eyebrow}>{voice.eyebrow}</p>
           <h2 className={t.voiceTitle}>{tab.label}</h2>
-          <p className={t.tagline}>{voice.tagline}</p>
+          <p className={t.tagline}>{copy(voice.tagline)}</p>
           <span className={t.scrollCue} aria-hidden="true">
             Scroll
           </span>
@@ -283,7 +286,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   return (
     <>
       {opener}
-      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+      <SectionHead eyebrow={preview ? undefined : `Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
     </>
   );
 }

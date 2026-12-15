@@ -1,7 +1,7 @@
 "use client";
 
 import { FoldParts } from "@/components/FoldParts";
-import { usePolish } from "@/features/polish/polish";
+import { useCopy, usePolish } from "@/features/polish/polish";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -39,6 +39,7 @@ type When = "all" | "today" | "tomorrow";
 /** Quick plans: small things to do together, today and tomorrow. Tap Join and the plan's chat opens. */
 export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const polish = usePolish();
+  const copy = useCopy();
   const today = useToday();
   const now = today?.getTime() ?? 0;
   const s = usePlansState();
@@ -145,8 +146,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
               .map((p) => <Approvals key={p.id} plan={p} approved={journey.approved[p.id] ?? []} />)}
         </section>
             ) }] : []),
-            { id: "near", title: "Plans near you", line: "Close enough to walk. Fun enough to go.", node: <NearbyPlans /> },
-            { id: "open", title: "Open plans", line: "Spots left. Strangers welcome.", node: (
+            { id: "near", title: "Plans near you", line: copy("Close enough to walk. Fun enough to go."), node: <NearbyPlans /> },
+            { id: "open", title: "Open plans", line: copy("Spots left. Strangers welcome."), node: (
       <section aria-labelledby="open">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <h2 id="open" className="font-display text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Open plans</h2>

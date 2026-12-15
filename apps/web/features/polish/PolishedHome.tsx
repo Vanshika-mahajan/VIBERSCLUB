@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { ClubHome } from "@/features/club/ClubHome";
 import { VibeyCheers } from "@/features/vibey3d/moments";
-import { PolishContext } from "./polish";
+import { PolishContext, useInPreview } from "./polish";
 
 /** the live Home, every feature the same, with the Vibers Connect polish switched on */
 export function PolishedHome() {
@@ -23,9 +23,11 @@ export function Polished({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.polish;
     };
   }, []);
+  // /preview tries the AI-slop pass: arrows only on links that leave the site (see globals.css)
+  const preview = useInPreview();
   return (
     <PolishContext.Provider value={true}>
-      <div className="vc-polish">
+      <div className="vc-polish" data-slop-pass={preview ? "on" : undefined}>
         {children}
         <VibeyCheers />
       </div>

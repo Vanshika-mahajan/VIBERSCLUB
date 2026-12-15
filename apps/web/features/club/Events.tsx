@@ -1,7 +1,7 @@
 "use client";
 
 import { FoldParts } from "@/components/FoldParts";
-import { usePolish } from "@/features/polish/polish";
+import { useCopy, usePolish } from "@/features/polish/polish";
 
 import { VibersConnectBand } from "@/features/events/VibersConnect";
 import Link from "next/link";
@@ -33,6 +33,7 @@ type Filter = (typeof FILTERS)[number]["id"];
 /** Events: what's on in the valley, with a one-tap join (or waitlist when it's full). */
 export function Events() {
   const polish = usePolish();
+  const copy = useCopy();
   const hosted = useDemo((st) => st.hosted);
   const rsvps = useDemo((st) => st.rsvps);
   const blocked = useDemo((st) => st.blocked);
@@ -229,7 +230,7 @@ export function Events() {
       )}
               </>
             ) },
-            { id: "verified", title: "Every event is at a verified property", line: "Real venues, staff who show up.", node: <VibersConnectBand /> },
+            { id: "verified", title: "Every event is at a verified property", line: copy("Real venues, staff who show up."), node: <VibersConnectBand /> },
           ]}
         />
       ) : (

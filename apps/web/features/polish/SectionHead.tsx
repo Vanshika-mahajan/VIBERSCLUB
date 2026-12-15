@@ -15,7 +15,7 @@ export function SectionHead({
   vibey,
   says,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   lead: string;
   soft: string;
   sub?: string;
@@ -32,7 +32,7 @@ export function SectionHead({
           <Vibey scene={vibey} says={says} />
         </div>
       )}
-      <p className={s.eyebrow}>{eyebrow}</p>
+      {eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}
       <H id={id} className={s.two}>
         {lead} <span className={s.soft}>{soft}</span>
       </H>

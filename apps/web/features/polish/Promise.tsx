@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy, useInPreview } from "./polish";
 import { SectionHead } from "./SectionHead";
 import s from "./polish.module.css";
 
@@ -11,17 +12,22 @@ const POINTS = [
 ];
 
 export function Promise() {
+  // /preview drops the 01 to 03 numbers (the chapters already count I to IX) and the word "real"
+  const preview = useInPreview();
+  const copy = useCopy();
   return (
     <section aria-labelledby="promise-title" className={s.promise}>
       <SectionHead id="promise-title" eyebrow="Our promise" lead="A trip that" soft="already feels like yours." />
       <ol className={s.points}>
         {POINTS.map((p) => (
           <li key={p.n}>
-            <span className={s.pointN} aria-hidden="true">
-              {p.n}
-            </span>
+            {!preview && (
+              <span className={s.pointN} aria-hidden="true">
+                {p.n}
+              </span>
+            )}
             <h3 className={s.pointTitle}>{p.title}</h3>
-            <p className={s.pointLine}>{p.line}</p>
+            <p className={s.pointLine}>{copy(p.line)}</p>
           </li>
         ))}
       </ol>

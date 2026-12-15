@@ -8,7 +8,7 @@ import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
 import { Section } from "@/components/ui";
 import { Chapter } from "./Chapter";
-import { usePolish } from "@/features/polish/polish";
+import { useCopy, usePolish } from "@/features/polish/polish";
 import { Promise as ClubPromise } from "@/features/polish/Promise";
 import { VerifiedBand } from "@/features/polish/VerifiedBand";
 import { EventCard } from "@/features/events/EventCard";
@@ -44,6 +44,7 @@ export function HomeSections({
 }) {
   const show = (id: HomePart) => !only || only === id;
   const polish = usePolish();
+  const copy = useCopy();
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -90,7 +91,7 @@ export function HomeSections({
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <Perched tab="your-vibe">
         <div className="grid items-start gap-5 md:grid-cols-3">
-          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="No bios. Just vibes." className="md:col-span-2">
+          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line={copy("No bios. Just vibes.")} className="md:col-span-2">
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -111,7 +112,7 @@ export function HomeSections({
             </div>
           </Card>
 
-          <Card n="2" title="Connections" id="connections" tone="ink" line="They said hi. Say yes back.">
+          <Card n="2" title="Connections" id="connections" tone="ink" line={copy("They said hi. Say yes back.")}>
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
               <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
@@ -124,7 +125,7 @@ export function HomeSections({
             </div>
           </Card>
 
-          <Card n="3" title="Your trip" id="trip" tone="sage" line="Tell us when. We'll find who." className="md:col-span-3">
+          <Card n="3" title="Your trip" id="trip" tone="sage" line={copy("Tell us when. We'll find who.")} className="md:col-span-3">
             <YourTrip />
           </Card>
         </div>

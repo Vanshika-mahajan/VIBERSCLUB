@@ -98,3 +98,26 @@ export const chapterVoice: Record<string, Voice> = {
     says: "Lantern on. Vibe safe.",
   },
 };
+
+/**
+ * The AI-slop pass, tried on /preview only (ARPIT, 2026-12-15: "try them on preview"): one natural
+ * line in place of each clipped "X. Y." line, and no "real". Keyed by the live copy, so /home keeps it.
+ */
+const PREVIEW_COPY: Record<string, string> = {
+  "Say when. Find who.": "Post a plan and see who turns up.",
+  "Seven days. Zero FOMO.": "A whole week of reasons to leave your room.",
+  "Show up. Vibe out.": "Come for the music, stay for whoever is next to you.",
+  "Roam free. Stay looked after.": "Roam as far as you like, we keep an eye out.",
+  "No bios. Just vibes.": "Skip the bio and show us your vibe.",
+  "They said hi. Say yes back.": "Someone said hi, so say it back.",
+  "Tell us when. We'll find who.": "Tell us your dates and we find your people.",
+  "Close enough to walk. Fun enough to go.": "Close enough to walk to, fun enough to bother.",
+  "Spots left. Strangers welcome.": "There is room left, and strangers are welcome.",
+  "Real venues, staff who show up.": "Proper venues, with staff who show up.",
+  "Real people, checked. No ghosts, no bots, no weird vibes.": "Every Viber is checked, so no ghosts, bots or weird vibes.",
+};
+/** the copy for this screen: the preview's rewrite on /preview, the live line everywhere else */
+export function useCopy() {
+  const preview = useInPreview();
+  return (line: string) => (preview ? (PREVIEW_COPY[line] ?? line) : line);
+}
