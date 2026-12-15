@@ -164,7 +164,13 @@ export function ReelIntro() {
           } else if (!started.current[i]) {
             started.current[i] = true;
             v.currentTime = 0;
-            void v.play().catch(() => {});
+            v.muted = true; // Safari only autoplays when the property, not just the attribute, says muted
+            void v.play().catch(() => {
+              // a browser that still refuses gets the clip on the first touch, click or key
+              const retry = () => void v.play().catch(() => {});
+              window.addEventListener("pointerdown", retry, { once: true });
+              window.addEventListener("keydown", retry, { once: true });
+            });
           }
           // a slow push all through, and a small punch-in on the hard cuts
           const punch = 1 + (quick && !sc.xf ? 0.035 : 0) * (1 - e4(clamp(lt / 0.5)));
@@ -255,6 +261,7 @@ export function ReelIntro() {
               poster={i === 0 ? "/intro-reel/valley.webp" : undefined}
               muted
               playsInline
+              autoPlay={i === 0}
               preload="auto"
               aria-hidden="true"
             />
