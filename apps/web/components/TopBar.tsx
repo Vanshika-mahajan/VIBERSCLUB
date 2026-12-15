@@ -8,6 +8,7 @@ import { Notification01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { PostButton } from "@/components/PostButton";
 import { MusicButton } from "@/components/BackgroundMusic";
+import { VibeyDenButton } from "@/features/vibey3d/pet/VibeyDen";
 import { notesFor, unseen } from "@/lib/demo/notifications";
 import { useNearby } from "@/features/trust/useNearby";
 import { useDemo, type DemoState } from "@/lib/demo/store";
@@ -39,6 +40,8 @@ export function TopBar() {
       <div className="vc-top">
         <PostButton />
         <MusicButton />
+        {/* Vibey's den, his door: /preview only until ARPIT approves (2026-12-16) */}
+        {pathname?.startsWith("/preview") && <VibeyDenButton />}
         {(pathname === "/home" || pathname === "/preview") && <Bell />}
         <Link
           href="/profile"
