@@ -14,6 +14,12 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-16 (12:20 AM IST): /intro-window is now the story reel
+
+- What changed: ARPIT wanted the intro to show what the club is, with no dates, times or counts, in a cinematic full-screen reel. `/intro-window` now plays `features/window-intro/ReelIntro.tsx`: Solo to Manali? → Vibers on your dates (name tags) → quick plans (Split the cab. Snow day? Zipline, anyone? River walk?) → Came alone. Left with a crew. → VIBERS CLUB over the paraglider → "Find your people in Manali." and Enter the club → `/home`. The clips are ARPIT's, graded and sharpened from 4K, in `public/intro-reel/` (about 28 MB). Widescreen bars on landscape screens, full screen on phones. The type-window version stays in `TypeWindowIntro.tsx`, one line away.
+- Tests: lint 0 errors; tsc passed; e2e sweep for `/intro-window` passed on phone and desktop. Unit tests not rerun (no shared code changed since 131/131 passed).
+- Known issues: the clips are heavy for slow mobile data; a lighter phone set can come later. Video rights for the Pexels clips should be checked before launch.
+
 ## 2026-12-15 (9:25 PM IST): "Type as a window" intro at /intro-window
 
 - What changed: a new intro for review at `/intro-window` (`features/window-intro/`). The screen is espresso with VIBERS CLUB cut out of it over ARPIT's snowy Manali drone clip (`public/intro-window/valley.mp4`, 10 s at 1080p). The letters open one by one, then the camera dives into the I until the valley fills the screen; "Come for the mountains. Stay for the people." and an amber "Enter the club" lead to `/home` (it also moves on by itself). Skip intro, Escape and Enter leave. `/` and `/intro` are unchanged.
