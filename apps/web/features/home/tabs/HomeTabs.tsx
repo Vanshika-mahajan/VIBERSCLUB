@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { HealthStatus } from "@/components/HealthStatus";
 import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
-import { homeTabs, isHomeTab, OPEN_TAB, type HomeTabId } from "./sections";
+import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
+import { chapterVoice, usePolish } from "@/features/polish/polish";
+import { PolishFooter } from "@/features/polish/PolishFooter";
+import { SectionHead } from "@/features/polish/SectionHead";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +24,12 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   const [active, setActive] = useState<HomeTabId>("your-vibe");
   const area = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // once the row of tabs reaches the top line, Home locks to it like an app: the page stops
+  // scrolling and only the open chapter scrolls, under the tabs (ARPIT, 2026-12-07)
+  const [locked, setLocked] = useState(false);
+  // after the wordmark unlocks, the page doesn't lock again until the tabs have left the top
+  const away = useRef(false);
 
   // bring the row of tabs to the top of the screen, under the top line
   const toTabs = useCallback((smooth = true) => {
@@ -35,6 +44,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
     (id: HomeTabId, scroll = true) => {
       setActive(id);
       history.replaceState(null, "", `#${id}`);
+      scroller.current?.scrollTo({ top: 0 });
       if (scroll) toTabs();
     },
     [toTabs],
@@ -43,7 +53,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   // a link with a chapter in the address (/home#events), and the contents asking for a chapter
   useEffect(() => {
     const fromHash = () => {
-      const id = location.hash.slice(1);
+      const id = tabFor(location.hash.slice(1));
       if (isHomeTab(id)) {
         setActive(id);
         if (id !== "your-vibe") requestAnimationFrame(() => toTabs(false));
@@ -51,7 +61,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
     };
     fromHash();
     const onOpen = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
+      const id = tabFor((e as CustomEvent<string>).detail);
       if (isHomeTab(id)) open(id);
     };
     addEventListener("hashchange", fromHash);
@@ -72,6 +82,14 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
       const top = area.current?.getBoundingClientRect().top ?? Infinity;
       // "stuck": the row is up under the top line, which then takes the paper too
       root.dataset.homeTabs = top <= TOP + 1 ? "stuck" : top < innerHeight * 0.55 ? "on" : "off";
+      // the row has reached the top line: settle the page exactly on it and lock
+      if (top > innerHeight * 0.5) away.current = false;
+      if (top <= TOP + 1 && !away.current && root.dataset.homeLock !== "on") {
+        const el = area.current;
+        if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - TOP, behavior: "auto" });
+        root.dataset.homeLock = "on";
+        setLocked(true);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);
@@ -84,8 +102,31 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
       delete root.dataset.homeTabs;
+      delete root.dataset.homeLock;
+      setLocked(false);
     };
   }, []);
+
+  // the wordmark unlocks Home and glides back up to the opening
+  useEffect(() => {
+    if (!locked) return;
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.(".vc-word")) return;
+      e.preventDefault();
+      away.current = true;
+      delete document.documentElement.dataset.homeLock;
+      setLocked(false);
+      history.replaceState(null, "", location.pathname);
+      const from = scrollY;
+      scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+      // where the browser declines a smooth scroll, jump instead
+      setTimeout(() => {
+        if (scrollY === from) scrollTo({ top: 0 });
+      }, 120);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [locked]);
 
   // the open tab stays in view in the row (on a phone the row scrolls sideways)
   useEffect(() => {
@@ -112,10 +153,11 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   };
 
   const opener = (id: HomePart | MorePart) => <TabOpener id={id} />;
+  const polish = usePolish();
   const more = homeTabs.filter((x) => x.id !== active);
 
   return (
-    <div ref={area} className={`vc-bleed ${t.area}`} data-tabs-area="">
+    <div ref={area} className={`vc-bleed ${t.area}`} data-tabs-area="" data-locked={locked ? "" : undefined}>
       <div ref={bar} className={t.bar} role="tablist" aria-label="Chapters of Home" onKeyDown={onKey}>
         {homeTabs.map((x) => (
           <button
@@ -138,52 +180,58 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
         ))}
       </div>
 
-      <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
-        {active === "plans" || active === "discover" || active === "events" || active === "explore" ? (
-          <HomeMore only={active} opener={opener} />
-        ) : (
-          <HomeSections only={active} post={post} opener={opener} />
-        )}
+      <div ref={scroller} className={t.scroller}>
+        <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
+          {active === "plans" || active === "vibers-like-you" || active === "events" || active === "explore" || active === "safe" ? (
+            <HomeMore only={active} opener={opener} />
+          ) : (
+            <HomeSections only={active} post={post} opener={opener} />
+          )}
 
-        <nav aria-label="More in the club" className={t.more}>
-          <p className="kicker">More in the club</p>
-          <ul className={t.tiles}>
-            {more.map((x) => (
-              <li key={x.id}>
-                <a
-                  href={`#${x.id}`}
-                  className={t.tile}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    open(x.id);
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a small still of the chapter's clip */}
-                  <img src={x.poster} alt="" className={t.tileImg} loading="lazy" />
-                  <span className={t.tileText}>
-                    <i aria-hidden="true">{x.n}</i>
-                    <b>{x.label}</b>
-                    <span className="arrow" aria-hidden="true">
-                      →
+          <nav aria-label="More in the club" className={t.more}>
+            <p className="kicker">More in the club</p>
+            <ul className={t.tiles}>
+              {more.map((x) => (
+                <li key={x.id}>
+                  <a
+                    href={`#${x.id}`}
+                    className={t.tile}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      open(x.id);
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small still of the chapter's clip */}
+                    <img src={x.poster} alt="" className={t.tileImg} loading="lazy" />
+                    <span className={t.tileText}>
+                      <i aria-hidden="true">{x.n}</i>
+                      <b>{x.label}</b>
+                      <span className="arrow" aria-hidden="true">
+                        →
+                      </span>
                     </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-4 text-sm text-muted">
-          <span>
-            Design preview: everyone here is a fictional sample Viber.{" "}
-            <a href="/intro" className="link">
-              Watch the intro
-            </a>
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="kicker">System status</span> <HealthStatus />
-          </span>
-        </footer>
+          {polish ? (
+            <PolishFooter onOpen={(id) => open(id)} />
+          ) : (
+          <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-4 text-sm text-muted">
+            <span>
+              Design preview: everyone here is a fictional sample Viber.{" "}
+              <a href="/intro" className="link">
+                Watch the intro
+              </a>
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="kicker">System status</span> <HealthStatus />
+            </span>
+          </footer>
+          )}
+      </div>
       </div>
     </div>
   );
@@ -193,6 +241,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
 function TabOpener({ id }: { id: HomeTabId }) {
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);
+  const voice = usePolish() ? chapterVoice[id] : undefined;
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -208,16 +257,33 @@ function TabOpener({ id }: { id: HomeTabId }) {
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  return (
+  const opener = (
     <div className={t.opener} data-tone="dark">
-      {"video" in tab && (
-        <video ref={video} className={t.video} src={tab.video} poster={tab.poster} muted loop playsInline preload="auto" aria-hidden="true" />
-      )}
+      <video ref={video} className={t.video} src={tab.video} poster={tab.poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
       <span className={t.shade} aria-hidden="true" />
       <span className={t.n} aria-hidden="true">
         {tab.n}
       </span>
-      <h2 className={t.title}>{tab.label}</h2>
+      {voice ? (
+        // the /preview polish: Vibers Connect's hero, a tiny eyebrow over a huge title and a tagline
+        <div className={t.voice}>
+          <p className={t.eyebrow}>{voice.eyebrow}</p>
+          <h2 className={t.voiceTitle}>{tab.label}</h2>
+          <p className={t.tagline}>{voice.tagline}</p>
+          <span className={t.scrollCue} aria-hidden="true">
+            Scroll
+          </span>
+        </div>
+      ) : (
+        <h2 className={t.title}>{tab.label}</h2>
+      )}
     </div>
+  );
+  if (!voice) return opener;
+  return (
+    <>
+      {opener}
+      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+    </>
   );
 }

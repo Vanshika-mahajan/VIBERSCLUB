@@ -3,8 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Avatar } from "@/components/ui";
 import { firstName, viberById } from "@/lib/demo/people";
-import { chatFor, kindLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
-import { areas } from "@/lib/taxonomy";
+import { chatFor, kindLabel, placeLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
 
 export const nameOf = (id: string) => (id === "me" ? "You" : viberById[id] ? firstName(viberById[id]) : "A Viber");
 
@@ -24,7 +23,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
   return (
     <div>
       <p className="kicker mb-2">
-        {kindLabel(plan.kind)} · {areas[plan.area].label}
+        {kindLabel(plan.kind)} · {placeLabel(plan)}
       </p>
       <h2 className="display pr-10 text-[1.8rem] leading-none">{plan.title}</h2>
       <p className="mt-2 text-sm text-ink2">

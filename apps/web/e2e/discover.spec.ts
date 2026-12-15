@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-/** Discover without swiping (ARPIT, 2026-12-07): Vibers on your dates and in your plans, one Connect button. */
+/** Discover without swiping (ARPIT, 2026-12-07): Vibers on your dates and in your plans. Connect is a small first step (2026-12-09). */
 test.beforeEach(async ({ page }) => {
   // sample portraits come from a photo CDN; keep tests independent of the network
   await page.route("**/images.pexels.com/**", (r) => r.abort());
@@ -10,15 +10,20 @@ test.beforeEach(async ({ page }) => {
 test("shows Vibers on your dates, with no Like, Pass or Save", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Vibers on your dates", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Connect with/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: / with [A-Z]/ }).first()).toBeVisible();
+  await expect(page.getByText("Every friendship here starts with something this small.")).toBeVisible();
   for (const name of ["Like", "Pass", "Save"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
 });
 
-test("Connect, then Message once they accept", async ({ page }) => {
+test("Connect (with a first chat idea), then Message once they accept", async ({ page }) => {
   // Meera is a sample Viber who accepts straight away in the demo
-  await page.getByRole("button", { name: "Connect with Meera" }).click();
-  await page.getByRole("link", { name: "Message Meera" }).click();
+  await page.getByRole("button", { name: / with Meera$/ }).first().click();
+  await page.getByRole("link", { name: "Message Meera" }).first().click();
   await expect(page).toHaveURL(/\/chats\?with=/);
+  // the chat suggests a first message; tapping one fills the box
+  const ideas = page.getByRole("group", { name: "Ideas for your first message" });
+  await ideas.getByRole("button").first().click();
+  await expect(page.getByRole("textbox", { name: /Message Meera/ })).not.toHaveValue("");
 });
 
 test("people from a plan you joined show under In your plans", async ({ page }) => {

@@ -13,9 +13,11 @@ test("home is one page: the hero, then what used to be Today", async ({
     "Spaces for curious people.",
   );
   await expect(page.getByRole("listbox")).toHaveCount(0);
+  // the chapters are tabs; since the polish went live (2026-12-13) the end of a chapter is the
+  // Vibers Connect-style footer rather than headed tiles
+  const tabs = page.getByRole("tablist", { name: "Chapters of Home" });
   for (const name of ["Vibers like you", "This week", "Day plans"])
-    // (chapter V, Discover, has its own "Vibers like you" further down)
-    await expect(page.getByRole("heading", { name, level: 2 }).first()).toBeVisible();
+    await expect(tabs.getByRole("tab", { name: new RegExp(name) })).toBeAttached();
   await page.getByRole("button", { name: /Ignite the vibe/ }).click();
   await expect(page.getByRole("dialog", { name: "Ignite the vibe" })).toBeVisible();
 });
@@ -68,14 +70,14 @@ test("community: a Viber's overview opens in place, then their full profile", as
   await overview.getByRole("link", { name: "View full profile" }).click();
   await expect(page).toHaveURL(/\/vibers\//);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  const connect = page.getByRole("button", { name: "Connect" });
+  // the full profile has a trust certificate, and Connect is a small first step (2026-12-09)
+  await expect(page.getByLabel(`Trust certificate of ${name}`)).toBeVisible();
+  const first = page.getByRole("button", { name: new RegExp(` with ${name.split(" ")[0]}$`) });
   // keep it clear of the contents strip at the foot of the screen
-  await connect.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await connect.click();
-  // liked: either waiting for them, or (when they liked you first) straight into a chat
-  await expect(
-    page.getByText(/^Waiting for /).or(page.getByRole("link", { name: "Open chat" })),
-  ).toBeVisible();
+  await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await first.click();
+  // sent: either waiting for them, or (when they accept straight away) a Message link
+  await expect(page.getByText("Requested.").or(page.getByRole("link", { name: /^Message / }))).toBeVisible();
 });
 
 test("Discover sits on the butter page like the rest of the club", async ({ page }) => {
@@ -165,6 +167,8 @@ test("itinerary: drag places onto days, reorder, move to another day, remove", a
 
 test("explore: add a place to a plan from its card", async ({ page }) => {
   await page.goto("/explore");
+  // Explore's parts start folded (ARPIT, 2026-12-09)
+  await page.getByRole("button", { name: /Places to visit/ }).click();
   await page.getByRole("combobox", { name: "Add Jogini falls to a plan" }).selectOption("new");
   await expect(page.getByText(/Jogini falls is day 1 of a new plan/)).toBeVisible();
   await page.getByRole("button", { name: "Itinerary" }).click();
@@ -206,6 +210,7 @@ const png = async (page: import("@playwright/test").Page, color: string) => {
 
 test("profile: post a photo with a caption", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "Post: ignite the vibe" }).click();
   await expect(page.getByRole("heading", { name: "IGNITE THE VIBE" })).toBeVisible();
   await page.getByRole("button", { name: "Photo", exact: true }).click();
@@ -218,6 +223,7 @@ test("profile: post a photo with a caption", async ({ page }) => {
 
 test("profile: make an album, watch it, change it", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "New", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "New album" });
   await editor.getByLabel("Name").fill("Hampta");

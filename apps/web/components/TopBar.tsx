@@ -7,7 +7,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Notification01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { PostButton } from "@/components/PostButton";
+import { MusicButton } from "@/components/BackgroundMusic";
 import { notesFor, unseen } from "@/lib/demo/notifications";
+import { useNearby } from "@/features/trust/useNearby";
 import { useDemo, type DemoState } from "@/lib/demo/store";
 
 /**
@@ -36,7 +38,8 @@ export function TopBar() {
       )}
       <div className="vc-top">
         <PostButton />
-        {pathname === "/home" && <Bell />}
+        <MusicButton />
+        {(pathname === "/home" || pathname === "/preview") && <Bell />}
         <Link
           href="/profile"
           className="vc-profile__button"
@@ -62,6 +65,7 @@ function Bell() {
   const blocked = useDemo((s) => s.blocked);
   const me = useDemo((s) => s.me);
   const seen = useDemo((s) => s.seenNotes);
+  const nearbyNotes = useNearby().notes;
   // the count depends on today's date, so it is worked out in the browser only
   const inBrowser = useSyncExternalStore(
     noop,
@@ -80,11 +84,11 @@ function Bell() {
               hosted,
               blocked,
               me,
-            } as DemoState),
+            } as DemoState).concat(nearbyNotes),
             seen,
           ).length
         : 0,
-    [inBrowser, liked, connections, rsvps, joinedAt, hosted, blocked, me, seen],
+    [inBrowser, liked, connections, rsvps, joinedAt, hosted, blocked, me, seen, nearbyNotes],
   );
   return (
     <Link

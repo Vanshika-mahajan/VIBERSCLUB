@@ -6,6 +6,27 @@
   background: var(--color-canvas);
 }
 
+/* locked (ARPIT, 2026-12-07): once the row reaches the top line the page stops scrolling, like an
+   app; the area fills the screen under the top line and only the open chapter scrolls */
+:global(html[data-home-lock="on"]),
+:global(html[data-home-lock="on"]) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.area[data-locked] {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 68px - env(safe-area-inset-top));
+}
+.area[data-locked] .scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* the row of tabs, sticking under the top line */
 .bar {
   position: sticky;
@@ -252,13 +273,83 @@
 :global(html[data-home-tabs="stuck"]) :global(.vc-band) {
   opacity: 1;
 }
-:global(html[data-home-tabs="stuck"]) :global(.vc-word),
 :global(html[data-home-tabs="stuck"]) :global(.vc-plus) {
   color: var(--color-espresso);
 }
+:global(html[data-home-tabs="stuck"]) :global(.vc-word) {
+  color: var(--logo-dark);
+}
 :global(html[data-home-tabs="stuck"]) :global(.vc-word) :global(.vc-logo) > * {
-  color: var(--color-ivory);
+  color: var(--logo-light);
 }
 :global(html[data-home-tabs="off"]) :global(.vc-contents) {
   transition: opacity 0.35s;
+}
+
+/* /preview only (Vibers Connect polish): their hero, centred: tiny eyebrow, huge uppercase title,
+   an italic tagline and a scroll cue, over a taller, evenly shaded clip */
+.opener:has(.voice) {
+  height: min(80svh, 820px);
+  margin-bottom: 72px;
+}
+.opener:has(.voice) .shade {
+  background: rgb(20 12 8 / 0.38);
+}
+.opener:has(.voice) .n {
+  display: none;
+}
+.voice {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  text-align: center;
+  color: #fbfaf8;
+  animation: rise 0.8s 0.1s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+.eyebrow {
+  margin: 0 0 18px;
+  font: 500 11px/1.2 var(--font-sans);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+}
+.voiceTitle {
+  margin: 0;
+  font: 700 clamp(2.8rem, 9vw, 8.5rem) / 0.86 var(--font-display);
+  letter-spacing: -0.045em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+}
+.tagline {
+  margin: 20px 0 0;
+  font: italic 400 clamp(1.05rem, 1.8vw, 1.5rem) / 1.3 var(--font-sans);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
+}
+.scrollCue {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font: 500 10px/1 var(--font-sans);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.scrollCue::after {
+  content: "";
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, #fbfaf8, transparent);
+}
+@media (max-width: 760px) {
+  .opener:has(.voice) {
+    height: 64svh;
+  }
 }

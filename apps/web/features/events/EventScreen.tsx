@@ -6,6 +6,8 @@ import { formatWhen, findEvent, price, viberById } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
+import { ShareEvent } from "./ShareEvent";
+import { HostReviews } from "./HostReviews";
 
 export function EventScreen({ id }: { id: string }) {
   const hosted = useDemo((s) => s.hosted);
@@ -56,7 +58,22 @@ export function EventScreen({ id }: { id: string }) {
                 {interestById[i]?.label ?? i}
               </span>
             ))}
+            {e.tags?.map((t) => (
+              <span key={t} className="chip">
+                {t}
+              </span>
+            ))}
           </div>
+          {e.photos && e.photos.length > 1 && (
+            <ul className="mt-5 grid grid-cols-3 gap-2" aria-label="More photos">
+              {e.photos.slice(1).map((src, i) => (
+                <li key={i} className="aspect-square overflow-hidden bg-sand">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- photos the host added */}
+                  <img src={src} alt={`Photo ${i + 2} of ${e.title}`} className="h-full w-full object-cover" />
+                </li>
+              ))}
+            </ul>
+          )}
           <h2 className="kicker mt-6 mb-2">Who&apos;s going</h2>
           <ul className="flex flex-wrap gap-3">
             {rsvp === "going" && !mine && (
@@ -70,6 +87,7 @@ export function EventScreen({ id }: { id: string }) {
               </li>
             ))}
           </ul>
+          {mine && today && <HostReviews e={e} today={today} />}
         </div>
         <aside className="card h-fit space-y-4 p-5" aria-label="Join this event">
           <div className="flex items-baseline justify-between">
@@ -104,6 +122,7 @@ export function EventScreen({ id }: { id: string }) {
               {full ? "Join waitlist" : "Join"}
             </button>
           )}
+          <ShareEvent e={e} />
           <div className="flex items-center gap-3 border-t border-line pt-4">
             <Avatar name={mine ? "You" : (host?.name ?? "Host")} src={host?.photoUrl} size={42} />
             <span className="text-sm">

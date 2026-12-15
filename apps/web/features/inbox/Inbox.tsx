@@ -6,6 +6,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Avatar, Empty, PageHeader } from "@/components/ui";
 import { ChatsScreen } from "@/features/chats/ChatsScreen";
 import { notesFor, type Note } from "@/lib/demo/notifications";
+import { useNearby } from "@/features/trust/useNearby";
 import { findEvent, viberById } from "@/lib/demo/people";
 import { actions, getState, useDemo } from "@/lib/demo/store";
 
@@ -38,13 +39,14 @@ export function Inbox() {
 function Notes() {
   const state = useDemo((s) => s);
   const [now] = useState(() => Date.now());
+  const near = useNearby().notes;
   // set like the pages of a magazine: the people first, then your events, then what is new for your vibe
   const notes = useMemo(() => {
     const order = (n: Note) => GROUP[n.kind][0];
-    return [...notesFor(state, now)].sort((a, b) => order(a) - order(b));
-  }, [state, now]);
+    return [...notesFor(state, now), ...near].sort((a, b) => order(a) - order(b));
+  }, [state, now, near]);
   // what is new is marked for this visit, then counted as seen
-  const [fresh] = useState(() => new Set(notesFor(getState(), now).filter((n) => !getState().seenNotes.includes(n.id)).map((n) => n.id)));
+  const [fresh] = useState(() => new Set([...notesFor(getState(), now), ...near].filter((n) => !getState().seenNotes.includes(n.id)).map((n) => n.id)));
   useEffect(() => {
     if (fresh.size) actions.markNotesSeen([...fresh]);
   }, [fresh]);
@@ -85,9 +87,10 @@ const GROUP: Record<Note["kind"], [number, string]> = {
   event: [1, "Your events"],
   group: [1, "Your events"],
   suggest: [2, "For your vibe"],
+  nearby: [1.5, "Plans near you"],
 };
 
-const LABEL: Record<Note["kind"], string> = { match: "Match", request: "Request", event: "Event", group: "Group", suggest: "For you" };
+const LABEL: Record<Note["kind"], string> = { match: "Match", request: "Request", event: "Event", group: "Group", suggest: "For you", nearby: "Near you" };
 
 function NoteMark({ note }: { note: Note }) {
   const v = note.viberId ? viberById[note.viberId] : undefined;

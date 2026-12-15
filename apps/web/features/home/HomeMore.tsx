@@ -1,6 +1,8 @@
 "use client";
 
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+import { FlagSheet } from "@/features/trust/FlagSheet";
+import { StaySafe } from "@/features/trust/StaySafe";
 import { Events } from "@/features/club/Events";
 import { CommunityFromDoor } from "@/features/club/MovedTabs";
 import s from "@/features/club/club.module.css";
@@ -14,7 +16,7 @@ import { Chapter } from "./Chapter";
  * and Explore, so the club reads as one issue you can scroll through. Each still has its own page
  * (/discover, /events, /explore) for links from elsewhere.
  */
-export type MorePart = "plans" | "discover" | "events" | "explore";
+export type MorePart = "plans" | "vibers-like-you" | "events" | "explore" | "safe";
 
 export function HomeMore({
   only,
@@ -37,13 +39,13 @@ export function HomeMore({
         </section>
       )}
 
-      {show("discover") && (
+      {show("vibers-like-you") && (
       <section
-        id="discover"
-        aria-label="Discover"
+        id="vibers-like-you"
+        aria-label="Vibers like you"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("discover", "VI", "Discover", "/home/chapter-discover.webp", 0.55)}
+        {open("vibers-like-you", "III", "Vibers like you", "/home/chapter-discover.webp", 0.55)}
         <OnYourDates inline />
         <section
           id="community"
@@ -64,7 +66,7 @@ export function HomeMore({
         aria-label="Events"
         className={`${s.club} mt-16 scroll-mt-4 md:mt-24`}
       >
-        {open("events", "VII", "Events", "/home/chapter-events.webp", 0.55)}
+        {open("events", "VI", "Events", "/home/chapter-events.webp", 0.55)}
         <Events />
       </section>
       )}
@@ -75,12 +77,29 @@ export function HomeMore({
         aria-label="Explore"
         className="mt-16 scroll-mt-4 md:mt-24"
       >
-        {open("explore", "VIII", "Explore", "/home/chapter-explore.webp", 0.4)}
+        {open("explore", "VII", "Explore", "/home/chapter-explore.webp", 0.4)}
         <Suspense>
           <ExploreHub inline />
         </Suspense>
       </section>
       )}
+      {show("safe") && (
+        <section id="safe" aria-label="Stay safe" className="mt-16 scroll-mt-4 md:mt-24">
+          {open("safe", "VIII", "Stay safe", "/home/sections/safe-trail.webp", 0.5)}
+          <SafeChapter />
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Stay safe (ARPIT, 2026-12-09): how flags work, and Raise a flag */
+function SafeChapter() {
+  const [flagging, setFlagging] = useState(false);
+  return (
+    <>
+      <StaySafe onFlag={() => setFlagging(true)} />
+      {flagging && <FlagSheet onClose={() => setFlagging(false)} />}
     </>
   );
 }

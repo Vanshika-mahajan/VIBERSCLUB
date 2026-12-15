@@ -19,6 +19,8 @@ export type DemoEvent = {
   time: string;
   durationHours: number;
   interests: string[];
+  /** hashtags the host typed in the description, besides the ones made from it (ARPIT, 2026-12-09) */
+  tags?: string[];
   capacity: number;
   /** sample Vibers already going */
   goingIds: string[];
@@ -26,6 +28,8 @@ export type DemoEvent = {
   priceInr: number;
   description: string;
   photoUrl?: string;
+  /** more photos the host added when publishing (the first one is also photoUrl, the cover) */
+  photos?: string[];
   sample: boolean;
 };
 
@@ -35,7 +39,7 @@ export const events: DemoEvent[] = [
     title: "Sunrise walk to Jogini falls",
     hostId: "jiya-kohli",
     area: "vashisht",
-    meetingPoint: "Vashisht temple square",
+    meetingPoint: "Vashisht Spring House",
     dayOffset: 1,
     time: "05:30",
     durationHours: 3,
@@ -52,7 +56,7 @@ export const events: DemoEvent[] = [
     title: "Hampta Pass, 4 days",
     hostId: "tashi",
     area: "old_manali",
-    meetingPoint: "Old Manali bridge",
+    meetingPoint: "Pine Bunk hostel",
     dayOffset: 4,
     time: "07:00",
     durationHours: 96,
@@ -68,8 +72,8 @@ export const events: DemoEvent[] = [
     id: "riverside-bonfire",
     title: "Riverside bonfire and songs",
     hostId: "kiran",
-    area: "kullu_valley",
-    meetingPoint: "Kasol riverside café",
+    area: "aleo_prini",
+    meetingPoint: "Beas river camp",
     dayOffset: 2,
     time: "19:00",
     durationHours: 3,
@@ -86,7 +90,7 @@ export const events: DemoEvent[] = [
     title: "Techno in the pines",
     hostId: "vayu",
     area: "old_manali",
-    meetingPoint: "Pinewood stage, Old Manali",
+    meetingPoint: "Pinewood stage",
     dayOffset: 5,
     time: "21:00",
     durationHours: 6,
@@ -103,7 +107,7 @@ export const events: DemoEvent[] = [
     title: "Old Manali café crawl",
     hostId: "nima-sherpa",
     area: "old_manali",
-    meetingPoint: "The Slow Pine café",
+    meetingPoint: "The Slow Pine",
     dayOffset: 0,
     time: "15:00",
     durationHours: 3,
@@ -120,7 +124,7 @@ export const events: DemoEvent[] = [
     title: "Sunday story circle",
     hostId: "narayan-joshi",
     area: "mall_road",
-    meetingPoint: "Library garden, Mall Road",
+    meetingPoint: "Library garden café",
     dayOffset: 6,
     time: "11:00",
     durationHours: 2,
@@ -137,7 +141,7 @@ export const events: DemoEvent[] = [
     title: "Dawn yoga above the river",
     hostId: "kavya-anand",
     area: "vashisht",
-    meetingPoint: "Vashisht hot spring steps",
+    meetingPoint: "Vashisht Spring House",
     dayOffset: 1,
     time: "06:30",
     durationHours: 1.5,
@@ -154,7 +158,7 @@ export const events: DemoEvent[] = [
     title: "Winter camp under the stars",
     hostId: "ari",
     area: "solang",
-    meetingPoint: "Solang ropeway car park",
+    meetingPoint: "Snowline camp, Solang",
     dayOffset: 9,
     time: "14:00",
     durationHours: 20,
@@ -171,7 +175,7 @@ export const events: DemoEvent[] = [
     title: "Orchard lunch and apple picking",
     hostId: "saanvi-thakur",
     area: "naggar",
-    meetingPoint: "Naggar castle gate",
+    meetingPoint: "Saanvi's orchard homestay",
     dayOffset: 3,
     time: "12:00",
     durationHours: 4,

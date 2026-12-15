@@ -17,12 +17,12 @@ test("the pitch journey: vibe → discover → connect → chat → RSVP", async
   await expect(page.getByText(/Vibe saved/)).toBeVisible();
 
   // 2. Discover: Vibers on your dates, no swiping
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Discover" }).click();
+  await page.goto("/discover");
   await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
 
-  // 3. Meera accepts straight away in the demo: Connect, then Message
-  await page.getByRole("button", { name: "Connect with Meera" }).click();
-  await page.getByRole("link", { name: "Message Meera" }).click();
+  // 3. Meera accepts straight away in the demo: a small first step connects, then Message
+  await page.getByRole("button", { name: / with Meera$/ }).first().click();
+  await page.getByRole("link", { name: "Message Meera" }).first().click();
 
   // 4. chat opens only because you're connected
   await expect(page.getByRole("heading", { name: "Meera Kapoor", level: 1 })).toBeVisible();
@@ -53,8 +53,9 @@ test("host an event, then find it on Events", async ({ page }) => {
   await page.getByRole("button", { name: "Publish event" }).click();
   await expect(page.getByText(/at least 4 characters/)).toBeVisible();
   await page.getByLabel(/^Title/).fill("Sunset at Lamadugh");
-  await page.getByLabel(/^Meeting point/).fill("Slow Pine café");
-  await page.getByRole("button", { name: "Day hikes" }).click();
+  await page.getByLabel(/^Venue/).selectOption("The Slow Pine");
+  await page.getByLabel(/^Description/).fill("An easy day hike to Lamadugh for the sunset. #goldenhour");
+  await expect(page.getByText("#goldenhour", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Publish event" }).click();
   await expect(page.getByRole("heading", { name: "Sunset at Lamadugh", level: 1 })).toBeVisible();
   await expect(page.getByText("You're hosting this.")).toBeVisible();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { AreaId } from "@/lib/taxonomy";
+import { areas, type AreaId } from "@/lib/taxonomy";
 
 /**
  * Quick plans (the vision's heart, "plans over profiles"): any Viber posts a small plan in about
@@ -28,6 +28,8 @@ export type Plan = {
   area: AreaId;
   /** a named public spot, never anyone's live location */
   spot: string;
+  /** a town or city outside Manali (ARPIT, 2026-12-09: plans can be anywhere); `area` is then unused */
+  place?: string;
   /** start, ms since epoch (sample plans are set relative to when the page opens) */
   startsAt: number;
   durationHours: number;
@@ -165,13 +167,17 @@ export function whenLabel(startsAt: number, now: number): string {
   return `${day}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 }
 
-export type NewPlan = { kind: PlanKind; custom: string; area: AreaId; spot: string; day: 0 | 1; time: string; spots: number };
-export type PlanErrors = Partial<Record<"custom" | "spot" | "time" | "spots", string>>;
+export type NewPlan = { kind: PlanKind; custom: string; area: AreaId; place?: string; spot: string; day: 0 | 1; time: string; spots: number };
+export type PlanErrors = Partial<Record<"custom" | "place" | "spot" | "time" | "spots", string>>;
+
+/** where a plan is, in words: the Manali area, or the town it is in */
+export const placeLabel = (p: Pick<Plan, "area" | "place">) => p.place ?? areas[p.area].label;
 
 /** the rules the API will apply: a named spot, a time that has not passed, 2 to 12 people */
 export function validatePlan(f: NewPlan, now: number): PlanErrors {
   const e: PlanErrors = {};
   if (f.kind === "other" && f.custom.trim().length < 3) e.custom = "Say what the plan is, like “Momos at 8”.";
+  if (f.place !== undefined && f.place.trim().length < 2) e.place = "Name the town or city, like Kasol or Delhi.";
   if (f.spot.trim().length < 3) e.spot = "Name a public spot, like a café or a viewpoint.";
   if (!/^\d{2}:\d{2}$/.test(f.time)) e.time = "Pick a time.";
   else if (startOf(f, now) < now - 15 * 60_000) e.time = "That time has passed today. Pick a later one, or tomorrow.";
@@ -191,7 +197,8 @@ export function startOf(f: { day: number; time: string }, now: number): number {
 export function buildPlan(f: NewPlan, now: number, id = `my-${now.toString(36)}`): Plan {
   const spot = f.spot.trim();
   const title = f.kind === "other" ? f.custom.trim() : planKinds.find((k) => k.id === f.kind)!.title(spot);
-  return { id, kind: f.kind, title, area: f.area, spot, startsAt: startOf(f, now), durationHours: f.kind === "hike" ? 4 : 2, spots: f.spots, hostId: "me", goingIds: [], sample: false };
+  const place = f.place?.trim() || undefined;
+  return { id, kind: f.kind, title, area: f.area, ...(place ? { place } : {}), spot, startsAt: startOf(f, now), durationHours: f.kind === "hike" ? 4 : 2, spots: f.spots, hostId: "me", goingIds: [], sample: false };
 }
 
 export const planActions = {

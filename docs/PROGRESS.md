@@ -14,6 +14,37 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-13 (5:35 PM IST): Vibey in 3D, as a review page
+
+- What: a posable 3D Vibey built from the Vibers Connect sticker sheets (ARPIT's uploads): wide cream head with the curl, maroon headphones with cream cups and the "v∞" logo, maroon hoodie with drawstrings and pocket, cream hands and legs with maroon soles. Toon shading plus inverted-hull outlines for the drawn look.
+- Where: `features/vibey3d/` (`buildVibey.ts` model with named joints, `poses.ts` poses hello, wave, cheer, sit, think plus breathing, blinks and sway, `exportGlb.ts` .glb with one looping clip per pose, `VibeyViewer.tsx`), review route `/vibey-3d` (not linked; no existing page changed). Also in project files `vibey-3d/` (standalone HTML and `vibey.glb`, ~2 MB).
+- Tests: typecheck clean; lint 0 errors (4 old warnings in film tools); Vitest 131/131; Playwright `e2e/vibey3d.spec.ts` and the sweep for `/vibey-3d`, phone and desktop, 4/4 passed. The .glb was loaded back with GLTFLoader and its clips play.
+- Known: arms are stubby like the stickers, so raised arms stay below the big ear cups (no arms straight over the head). Glb materials come out as standard (lit) materials; for the toon look, swap to MeshToonMaterial after loading.
+- Round 2 (same day): ARPIT said it didn't look like Vibey. Matched to the sticker side by side: sticker colours (hoodie #B24747, headphones #CF595A, line #350901), a rounder bun-shaped head, cups set outside the head and turned toward the viewer, band arched over the head with a thin inner band, smaller soft-serve curl in front of the band, bigger eyes with the mouth at eye level, bigger blush, chubbier hoodie, cream legs with thin dark soles, hands at the pocket. Tests rerun: typecheck clean, Playwright 4/4.
+- Round 3 (ARPIT chose to keep tuning): swirl curl like the sticker, hood front with a V, hands tucked into slanted pocket openings, cups turned further toward the viewer, taller shoes.
+- Round 4 (ARPIT: "getting closer, add more definition"): heavier sticker-weight outlines, stronger soft shading, glossy stripe on the band and cup rims, a thick hood roll with a V, sleeves that show outside the body, longer drawstrings, camera at eye level.
+- Round 5 (ARPIT: black outlines, cuter): near-black bolder outlines, bigger eyes set lower with two sparkles each, mouth and blush lower and pinker, head 10% bigger on the same body, camera refit.
+- Round 6 (ARPIT: hair not an antenna, hoodie should fit): the hair is now a soft teardrop dollop on the crown leaning right with one swirl stroke; the hoodie is rounder and as wide as the head, with a bigger hem and sleeves set into it.
+- Round 7 (ARPIT: different clothes and poses): `wardrobe.ts` adds six outfits from the second sticker sheet (maroon hoodie, explorer with bucket hat and satchel, beach floral shirt with sunglasses, cozy knit sweater, winter knit with beanie and plaid scarf, black hoodie with cap) and props; new poses Laptop, Reading, Coffee, Map, Sleepy (closed eyes). The .glb is exported per outfit with all ten pose clips (props switch by scale); six files in project files `vibey-3d/glb/`. Tests: typecheck clean, Playwright 4/4.
+- Round 8 (ARPIT: those are headphones, not ears): each cup now has a red bezel round a smaller cream face, a dark ear cushion against the head, and a yoke fork with a stem up to the band; cups turn more to the side; under hats the band hides but sliders and yokes stay.
+- Round 9 (ARPIT re-sent the second sticker sheet): v∞ logo on every hat; outfits artist (beret, overalls), graduate (mortarboard, gown), bear hoodie (ear hat), spa day (towel, cucumbers), bedtime (nightcap); poses photo (camera), coconut (sitting with a coconut drink), paint (palette and brush), graduate (diploma up), bedtime (blanket and star plush). 11 outfits x 15 poses; GLBs per outfit in project files vibey-3d/glb/. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 10 (ARPIT): Black hoodie and Spa day outfits removed (with the cap, towel and cucumbers); hoodie narrowed to 84% so the arms hang from its shoulders like the stickers, sleeves and hands a bit chunkier. 9 outfits x 15 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 11 (ARPIT: the arm joint looks awkward): each sleeve is now one skinned tube on two bones (upper arm, elbow) that bends smoothly, instead of two capsules whose outlines crossed at the elbow; shoulders moved in to ±0.8 so the sleeve top sinks into the hoodie. Skinned sleeves export in the GLB and bend in the baked clips. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 12 (ARPIT: why is the arm not joined to the shoulder): the rest pose had the hands tucked in the pocket, so the whole sleeve sat inside the hoodie and only a hand showed. Rest pose is now "Hello": arms out from the shoulders, hands at the sides. Arms shortened to sticker length (elbow -0.40, hand -0.38); every prop pose re-solved so hands still reach the props (residual under 0.07, raised arms 0.15). Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 13 (ARPIT: arm and torso still look off): compared with the stickers. Torso is now a soft bean (no flared skirt, slimmer hem); sleeves are thick at the shoulder (0.27) tapering to the wrist (0.2), set higher (y 0.56, x ±0.72) so they flow out of the shoulder line; no cuff ring; mitten hands (0.225) grow out of the sleeve end. Prop poses re-solved against the original prop hand spots. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 14 (ARPIT): only Maroon hoodie, Cozy sweater and Winter kept; the other outfits and their hats/extras removed. Arms shortened (elbow -0.34, hand -0.33); prop poses re-solved and props moved in to meet the shorter reach. All 15 poses kept. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 15 (ARPIT: perfect reading, map, painting, graduate, bedtime): hand spots designed per pose and arms solved to them (/tmp/vb/src/design.ts). Reading: bigger book held up at the chest. Map: bigger three-panel map at chest, hands on its edges. Painting: bigger palette in front of the left hand, longer brush with a red tip held out to the side below the headphones. Graduate: right arm out to the side with a larger scroll, left arm at rest. Bedtime: blanket over the lap, bigger star plush hugged to the chest. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 16 (ARPIT screenshots: reading, map, photo look broken): the book sat up against the chin and the map leaned back into the hoodie, so the hood showed through as a red blob; the camera top had faces level with the camera body and flickered. Book now lower and out in front with a flatter spread; map stands in front of the body, folds flatter, top tilted away, and has a drawn trail map (hills, lake, mountain, dashed path, red pin); camera top slightly larger and moved forward. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 17 (ARPIT picked 5 invented outfits): Kullu cap (green topi with a woven diamond band, patterned shawl), Monsoon raincoat (yellow coat, hood up, wooden toggles), Campfire (red check flannel, collar, new Campfire pose with a toasted marshmallow on a stick), Café host (cream shirt, brown apron with logo, flat barista cap), Biker (black jacket with zip and lapels, goggles on the forehead). 8 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 18 (ARPIT): Monsoon raincoat dropped (hood and toggles removed). 7 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 19 (ARPIT: one outfit for date night): Date night = navy blazer with lapels over a white shirt front, red bow tie, red pocket square, two gold buttons. 8 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 20 (ARPIT: summer outfits): Summer tee (blue and white stripes, sunglasses pushed up on the head), Straw hat (teal floral camp shirt with collar, straw hat with red ribbon), Linen kurta (white linen, mandarin collar, buttoned placket). 11 outfits x 16 poses. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 21 (ARPIT: summer outfits do not look like summer): they had full-length sleeves. Added short sleeves (sleeve texture = cloth at the shoulder, hem, bare cream arm); tee now coral and white stripes, kurta mint linen. Tests: typecheck clean, eslint clean, Playwright vibey3d + sweep /vibey-3d 4 passed.
+- Round 22 (ARPIT): summer outfits dropped (tee, straw hat, kurta and the short-sleeve option reverted). 8 outfits x 16 poses.
+- Round 23 (ARPIT picked ideas 1, 2, 4): Vibey's moments on the site, /preview ONLY (live /home unchanged, gated by `useInPreview`). `features/vibey3d/VibeyMini.tsx` = small calm 3D Vibey (one pose, breathes and blinks, draws only on screen, still with reduced motion, three.js lazy-loaded); `features/vibey3d/moments.tsx`: `VibeyFinding` (Map pose, "Checking the map…", 1.4 s when Here when you are comes into view and when your dates change; the API call goes here later), `VibeyEmpty` (Sleepy in the Cozy sweater, "Quiet here." over the existing nudge; Discover and Quick plans empty screens), `VibeyCheers` (corner card with Cheer, "You're connected. Say hi first." / "You're in. See you there.", 3.6 s; mounted in `Polished`).
+- Tests: typecheck + eslint clean; Playwright vibey3d + sweep (/home, /preview*, /vibey-3d) 24 passed; Vitest all passed. Checked on screen: map loading, sleepy empty plan list, cheer after Connect.
+- Next: ARPIT's verdict on /preview; then decide which moments go live.
+
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
 
 ARPIT chose "Open Home first, keep intro aside" after the UX review found the intro (about 10.6 MB before Home) stood between visitors and the club.
@@ -1026,3 +1057,282 @@ ARPIT approved the demo in /mnt/project-files/palette-demo/. The site had felt b
 **Tests**
 - lint and typecheck: clean
 - e2e home, club, sweep and journey: 89 passed, 1 skipped, 2 failed. Both failures are "API OK", which needs the backend.
+
+## 2026-12-07, 5:40 PM IST: ARPIT's palette mix applied site-wide
+
+- What changed: ARPIT picked their mix in the palette lab (Ivory page at 50, deep bands in Sage, Espresso 50, Sage 100, Amber 50) and chose "Yes, apply this mix". `app/globals.css` @theme now uses the lab's values for that mix: deep Sage `#3a442b` for brand, olive, sage and selected things; sage text `#1f2716`; tag wash `#999b8a`; sand `#cdccbe`; ink2 `#302219`. The Your vibe band (`.vc-panel--espresso`) and the Day plans band (`.vc-panel--olive`) are both deep Sage set in ivory. Ivory paper, Espresso type and Amber actions are unchanged, and so is the logo (fixed `--logo-*` vars).
+- Tests: Vitest 109/109 passed. Playwright sweep + palette 34/34 passed. club/home/discover 53 passed, 4 failed: the known `home.spec` "API OK" (needs the backend) and the known pre-existing `club.spec` "home is one page", on both projects.
+- Before/after screenshots: project files `quick-plans/palette-applied/`.
+- Next: lock Home to the tabs after the opening (ARPIT, 5:24 PM), demo first.
+
+## 2026-12-07, 6:15 PM IST: new chapter clips from ARPIT
+
+- Quick plans now has its own clip (`public/home/sections/plans.mp4`, a hiker in a flower meadow) instead of borrowing Vibers like you's. Vibers like you (three friends at sunset), Day plans (two friends on a cliff) and Events (a train window onto mountains) have new clips too. All are re-encoded without sound and with faststart, and posters are taken from 1 s in.
+- Tests: sweep + home 48 passed, 2 failed (the known `home.spec` "API OK", which needs the backend).
+- Note: the clips came from a Pinterest downloader (Klickpin), so before a public launch the rights need checking or the clips need replacing.
+
+## 2026-12-07, 6:25 PM IST: Home locks to the tabs (ARPIT OK'd the demo)
+
+- What changed: once the row of tabs reaches the top line, `HomeTabs` settles the page on it and locks it (`html[data-home-lock="on"]` hides the page scroll). After that only the open chapter scrolls, in its own box (`.scroller`) under the tabs, and each tab opens at its top. Clicking the wordmark unlocks the page and glides back up to the opening. The lock is lifted when you leave Home.
+- Tests: home, club, demo, discover and sweep 91 passed, 4 failed. These are the known `home.spec` "API OK" (needs the backend) and the pre-existing `club.spec` "home is one page", on both projects. motion 4/4 passed. Typecheck and lint are clean (the 4 old warnings remain).
+- Known: headless Chromium stalls for about 30 s on the opening's WebGL planet when it scrolls back up. This happens only in the test browser, and real devices are not affected.
+- Demo: project files `quick-plans/tab-lock/`.
+
+## 2026-12-09: simplified Home around the Viber journey (demo at /home-v2)
+
+- What changed (ARPIT approved the plan; today's /home is untouched): `/home-v2` is one opening screen ("Set your dates. See who's here. Start small.", ARPIT's pair of Vibers reaching for each other) and then five numbered steps, one at a time (`features/v2/`): 1 Your dates (name, dates, woman or man; the demo sign-up, with your trust certificate), 2 Who's here (merges Vibers like you and Discover; each person has a one-tap first small step such as "Split the cab from the bus stand", which sends the message and a connect request), 3 Plans (merges Quick plans, Day plans and This week; a woman's plan needs her approval, Approve only, no reject; a man's plan is open), 4 Places (Explore and Events; Vibers Connect verified places first, with their flag record), 5 Stay safe (the four flag cases explained, the yellow/orange/red ladder, a banned profile example, Raise a flag).
+- Full demo profiles at `/home-v2/vibers/[id]`: photos, age, languages, dates in Manali and days with you, vibe, interests (shared ones dark), here for, first small step, trust certificate, her/his plans with the join rule, plans done, places stayed at (verified badge), what Vibers say, Raise a flag, Block.
+- Rules live in `lib/demo/trust.ts` (pure, tested): join rule; unverified flags count one per person and at least a day apart; a verified place's confirmed, unsettled flag is red at once; withdrawn flags don't count; profiles show nothing until red. Demo state in `lib/demo/journey.ts` (own key `vibers.journey.v1`), profile extras in `lib/demo/profiles.ts`.
+- Test pages: `proxy.ts` sends the 11 test and experiment routes to /home when the server has `HIDE_TEST_PAGES=1` (off by default, so tests and local work still reach them). `AppNav` hides the contents on /home-v2 only.
+- Tests: unit 124/124 (new `trust.test.ts`, 15). Typecheck clean, lint clean (the 4 old warnings). e2e full run: 120 passed, 11 failed, 41 skipped. The new `home-v2.spec` and the sweep of /home-v2 and a profile pass on phone and desktop. The failures are not in files this round touched: `home.spec` "API OK" (needs the backend), `club.spec` "home is one page" (known), and 4 `entry.spec` door tests per project that still expect the door on Home (Home opens without it since 2026-12-07).
+- Previews: project files `home-v2/`.
+- Next: ARPIT's review; then decide whether /home-v2 replaces /home.
+
+## 2026-12-09: the journey features added into the existing Home (ARPIT: keep my Home)
+
+- What changed: ARPIT wants their Home kept and only the new features added, so they now live inside it. /home-v2 stays aside, unlinked.
+  - Discover (Vibers on your dates): "Every friendship here starts with something this small." band; each person's Connect is a one-tap small first step (same-day arrivals first: "Split the cab from the bus stand"), sent with the connect request.
+  - Quick plans: who can join is explained; a woman's plan has Ask to join (her host approves after a moment in the demo), a man's plan has Join; a woman's own plan lists people asking, with Approve only; verified badge on plans at verified places; Raise a flag on every plan; New plan asks woman or man first if unknown.
+  - Your vibe: a Your trip block (dates, link to Discover, You are: woman / man, with the plan rule).
+  - Explore: Places to stay and meet, verified first, with each place's flag record. Events: verified badge where the meeting point is a verified place.
+  - New chapter IX Stay safe (contents and tabs): the four flag cases, the three flags, a banned profile example, Raise a flag. It shows a still for now (it has no clip of its own).
+  - /vibers/[id] is now the full profile with the trust certificate (`features/trust/ViberProfile.tsx`); the old FullProfile file is kept, unused.
+- Shared pieces moved to `features/trust/` (bits, FlagSheet, Outcome, StaySafe, TrustCertificate, VerifiedPlaces, ViberProfile, useMyRange).
+- Tests: unit 124/124; typecheck and lint clean (4 old warnings). e2e discover, home-v2 (now also Quick plans approval and the Stay safe chapter), home, demo, sweep and club: all pass except the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page" (pre-existing). Tests updated for the new Connect step and chapter IX.
+
+## 2026-12-09, 2:15 PM IST: ARPIT's fixes after previewing Home
+
+- Your vibe: the single green block is now three separate cards, each with its own coloured title strip: 1 Your vibe (Edit vibe now opens the vibe editor at /profile/settings), 2 Connections, 3 Your trip (real Arriving and Leaving date pickers, an amber "See who's here on my dates" button and "Post or join a plan").
+- Who you are: Woman, Man or Prefer not to say, plus an "I approve who joins my plans" switch (`features/trust/WhoJoins.tsx`). It starts on for a woman and off otherwise, and anyone can flip it (`joinRule(gender, approves)`, `iApprove` in lib/demo). It sits in Your trip, in the Quick plans bar (replacing the "Who can join" line) and in the New plan sheet.
+- Ignite the vibe (post sheet): numbered steps that tick off as you write, "Start from an idea" chips that fill the post, a character count, faces that wait to match, and the amber Post button.
+- Tests: unit 124/124, typecheck and lint clean. e2e home-v2, home, discover, demo, club, sweep: 102 passed; failures are only the known API OK (needs the backend) and club "home is one page"; demo's pitch journey timed out once under load and passed on re-run.
+
+## 2026-12-09, 2:30 PM IST: Vibers like you and Discover are one tab
+
+- What changed (ARPIT): Home tab III "Vibers like you" now holds what Discover had, in this order: Vibers on your dates (dates, the small-step band), Here when you are, In your plans, then Discover: "Vibers like you, anywhere" (everyone who shares your interests, whatever their place or dates, most in common first, with the shared hashtags), then the community as before. The Discover tab is gone; tabs and contents are I to VIII (Events VI, Explore VII, Stay safe VIII). Old #discover and #community links open Vibers like you; /discover keeps working and is marked as that line's page.
+- Tests: unit 124/124, typecheck and lint clean. e2e home, discover, demo, club, home-v2, sweep pass except the known API OK (needs the backend) and club "home is one page". Tests updated for the merged tab and for people now showing in two sections.
+
+## 2026-12-09, 2:45 PM IST: Raise a flag fixed, share an event, plans near you on hexagons
+ARPIT: "raise a flag is not working; I want a share option so a Viber can share an event with another Viber; notify people about plans nearby, using hexagon mapping like Uber".
+- Raise a flag: in dev mode React runs effects twice, and the dialog's close event then unmounted every sheet the moment it opened. `features/plans/Sheet.tsx` now closes only when the dialog is really closed, which fixes every sheet. The flag form defaults to "somewhere else" when the plan's spot isn't a listed property.
+- Share: "Share with a Viber" on each event (`features/events/ShareEvent.tsx`). It sends the event into your chat with each connected Viber you pick, with an optional note. Copy link and the phone's share sheet reach anyone else.
+- Plans near you (`lib/demo/nearby.ts`, h3-js 4.5.0, resolution 8, about 0.7 km² per hexagon): a panel at the top of Quick plans with a hex map, 1 to 3 rings (about 1 to 3 km), "You are near" (area) or "Use my location" (turned into a hexagon on the device; only the hexagon is kept), an alerts switch, and the list of plans nearby. New plans in those hexagons show under the bell ("Plans near you").
+- Tests: unit 129 passed (new `tests/unit/nearby.test.ts`); lint 0 errors (4 old warnings in the film tools); typecheck clean; e2e home-v2, home, discover, demo, club and sweep: all passed apart from the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page". New e2e: sharing an event, the hex map.
+- Next: ARPIT previews; the backend will store hexagon ids with h3-py and send real push alerts.
+
+## 2026-12-09, 3:15 PM IST: events only at verified properties, plans anywhere, Vibers Connect link
+ARPIT: events only at Vibers Connect verified properties (Manali for now); quick plans can be anywhere; an Explore / List your property link to vibersconnect.com in Events.
+- Six more verified venues in `lib/demo/journey.ts` (`eventVenues()`), and every sample event now meets at one. Kasol's bonfire moved to Beas river camp, Aleo.
+- Host an event: a Venue picker of verified properties replaces the free-text meeting point (the area follows the venue). Validation rejects anything else. A "List it on Vibers Connect" link sits under it.
+- Events tab (Home chapter and /events): a dark Vibers Connect band explains the rule, with "Explore properties" and "List your property", both opening https://www.vibersconnect.com in a new tab.
+- Quick plans: Where has "In Manali" or "Somewhere else" (town or city plus a spot). Plans outside Manali show the town and are left out of Plans near you.
+- Tests: unit 129 passed; typecheck clean; e2e home-v2, home, discover, demo, club and sweep: all passed apart from the known `home.spec` "API OK" (needs the backend) and `club.spec` "home is one page". New e2e: Vibers Connect link and a plan in Kasol.
+
+## 2026-12-09, 3:30 PM IST: Anywhere in How far, Quick plans clip trimmed, Connect with a first chat idea
+- Plans near you: "How far" gains **Anywhere**. It lists every open plan: Manali ones by distance, then plans in other towns ("in Kasol"). The map grows to show the valley's plans (up to 8 rings), and alerts cover every new plan. `nearby.rings` is now `1 | 2 | 3 | "any"`.
+- Quick plans background clip (`public/home/sections/plans.mp4`): the last 1.9 s were a black end card with a brand logo. Trimmed to 5.97 s, so it loops on the meadow only.
+- Vibers like you and profiles: the button is just **Connect**. Above it, a "First chat idea" suggests what to talk about first (split the cab, one local tip and so on). Nothing is sent with the request. Once requested, the card says "When X says yes, you could start with: …".
+- Tests: unit 130 passed; typecheck clean; e2e home-v2, discover, demo, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".
+
+## 2026-12-09, 4:55 PM IST: first-message ideas move into the chat
+ARPIT: suggestions belong in the chat, not as "First chat idea" on the card.
+- Person cards and profiles show only Connect (no idea line). After a request: "You can talk once X says yes. We'll suggest a first message in the chat."
+- The 1:1 chat shows "Not sure what to say? Start with one:" with up to 3 idea chips (`chatIdeas` in `lib/demo/journey.ts`: the best small step for you two first, like splitting the cab, then a café table, a sunset, one tip). Tapping one fills the message box; nothing sends by itself. The ideas go away once you've sent a message.
+- Tests: unit 130 passed; typecheck and lint clean; e2e discover (now taps an idea), demo, club, home-v2 and sweep: all passed apart from the known `club.spec` "home is one page".
+
+## 2026-12-09, 5:05 PM IST: Raise a flag gets "I don't know" and a profile search
+- Who is causing trouble: a third choice, **I don't know**. At a verified place, staff find out who it is (a Viber can then be banned on confirmation; anyone else becomes a ticket on the place's record). Elsewhere, Vibers Club keeps the flag on record and you can add the person later (`whatHappens` in `lib/demo/trust.ts`, offender `"unknown"`).
+- Which Viber: a search box ("Search by name") replaces the long dropdown. Matches show with photo and role; picking one shows them with a Change button.
+- Tests: unit 131 passed (new case in trust.test.ts); typecheck and lint clean; e2e home-v2 (new flag test), sweep and discover all passed.
+
+## 2026-12-09, 5:10 PM IST: certificate on your profile; event date, description, photos; host reviews
+- Your profile (/profile) shows your trust certificate (phone checked, Check my ID, Vibers met = connections, red flags none).
+- Host an event: a real Date picker (today up to 6 months) replaces Today/Tomorrow/In N days. Interests are gone: **Description \*** is required (20+ characters) and the event's hashtags are made from it with the Discover text reader (`eventTags`), plus any #tags the host types, previewed live. Photos (optional, up to 4, shrunk on the device); the first is the cover on the Events tab, the rest show on the event page.
+- Review your Vibers: on an event you host, once it ends, you give each Viber who came stars and one line. Reviews show on their profile under "What Vibers say". Before the end, a "Demo: see it as after the event" link opens it for the demo.
+- Tests: unit 131 passed; typecheck and lint clean; e2e home-v2 (new host + photo + review test), demo, discover, club, sweep and home: all passed apart from the known `club.spec` "home is one page" and `home.spec` "API OK".
+
+## 2026-12-09, 5:15 PM IST: chapter clips swapped
+- This week (IV) now plays the clip Events had (`events.mp4`). Events (VI) plays ARPIT's new clip (`public/home/sections/events-dolomites.mp4`, from a Klickpin download, sound removed, 11.8 s, no end card; poster `.webp`). Rights to check before launch, like the other clips. The old `this-week.mp4` stays in the repo (Stay safe uses its poster).
+- 5:20 PM IST: Quick plans (II) now plays ARPIT's new clip `plans-valley.mp4` (Klickpin download, sound removed, 17.9 s, no end card; rights to check before launch). The trimmed `plans.mp4` stays in the repo, unused.
+- 5:30 PM IST: chapter clips sharpened (ARPIT: "increase the quality"). Quick plans, This week, Day plans, Events and Explore are re-encoded at 1280×720 (lanczos upscale from the best copy we have, light denoise, unsharp, a touch of contrast and colour, H.264 CRF 20 capped at 3 Mb/s). The two new clips came from ARPIT's uploads; the rest from the repo copies, whose sources are only 736 px wide, so real detail is limited by the source. Vibers like you was already 1280×720 and is unchanged. Posters retaken at 1 s.
+- 5:45 PM IST: Explore (VII) plays ARPIT's new HD clip `explore-ridge.mp4` (1920×1080 source, 5.8 s, sound removed, 30 fps, no end card). The old `explore.mp4` stays, unused.
+- 5:50 PM IST: Quick plans (II) plays ARPIT's new 4K clip, friends round a lakeside fire at dusk (`plans-bonfire.mp4`: the first 15 s of the 60 s source, scaled to 1920×1080, sound removed). `plans-valley.mp4` stays, unused.
+- 5:55 PM IST: This week (IV) plays ARPIT's new 4K clip, hikers on a sunlit ridge by the sea (`this-week-ridge.mp4`, 15 s, scaled to 1920×1080, no sound). `events.mp4` stays in the repo, unused.
+- 6:05 PM IST: Events (VI) plays ARPIT's new clip, a DJ set under stage lights (`events-dj.mp4`; the file is 1280×720 although named 1080p, 18.7 s, 30 fps, no sound). `events-dolomites.mp4` stays, unused.
+- 6:12 PM IST: Day plans (V) plays ARPIT's new 4K clip, people on a ridge above a sea of clouds at sunrise (`day-plans-clouds.mp4`, 10.3 s, scaled to 1920×1080, no sound). `day-plans.mp4` stays, unused.
+- 6:15 PM IST: Stay safe (VIII) now has a clip, a hiker on a ridge trail above rolling clouds (`safe-trail.mp4`, 9.5 s, scaled to 1920×1080, 30 fps, no sound); it had only a still before.
+- 6:40 PM IST: Your vibe (I) has a moving background: ARPIT's five mountain clips (misty pines, the tent under storm light, snowy slopes, the sunset over the ridge, the aerial over snowy forest) joined into one 25.8 s loop with 1 s crossfades (`your-vibe.mp4`, 1920×1080, no sound). The three cards sit on it on paper with a light espresso veil; it plays only while on screen and stays a still for reduced motion.
+- 6:50 PM IST (ARPIT): the Your vibe cards are now see-through sheets over the moving background: paper at 65% with a soft blur behind (`backdrop-blur-md`), title strips at 85% (the plain one at 40%), so the clip shows through and the text stays readable.
+
+### 2026-12-09, 7:15 PM IST: Your vibe clear cards, full-screen clip (ARPIT)
+- "i want them transparent": the cards are now see-through. The paper is 35% with a light 3px blur, the title strips are 70%, and the date fields are see-through too.
+- "make the video cover the entire screen": the Your vibe clip runs edge to edge and fills the screen under the tabs, with the cards centred on it (`tabs.module.css`).
+- Tests: home, sweep and home-v2 e2e on phone and desktop gave 70 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend.
+
+### 2026-12-09, 7:30 PM IST: clip plays, clearer cards, chat opens profile (ARPIT)
+- The Your vibe clip stayed paused in Safari. It now has `autoPlay`, `preload="auto"` and a second try at playing once it can.
+- "Transparency needs to be more": the cards are now a 20% espresso tint with a 2px blur over a 35% veil. Their type turns ivory, with a soft shadow so it stays readable.
+- In a chat, tapping the person's picture or name opens their profile at `/vibers/[id]`.
+- Tests: home, sweep, home-v2 and discover e2e all passed, apart from the known "API OK" test that needs the backend.
+- 7:40 PM IST: "zero opaqueness". The Your vibe cards, title strips and date fields now have no fill and no blur. The box lines are ivory at 40%, and the type stays ivory with a soft shadow over the clip's 35% veil. Tests: sweep and home-v2 e2e, 56 passed.
+
+### 2026-12-09, 7:50 PM IST: background music (ARPIT)
+- ARPIT's "block-party-signal" (4 min) is now the site's music: `public/music/block-party-signal.mp3`, re-encoded at 112 kbps with a soft fade at the start and end, looping.
+- How it plays (`lib/music.ts`, `components/BackgroundMusic.tsx`):
+  - It starts on the first tap, click or key, because browsers block sound before that, and fades in to 32% volume.
+  - It pauses while the tab is hidden, and on the painted intro pages, which have their own sound.
+- A speaker button in the top line turns it off and on, and the choice is remembered in this browser. It is on by default.
+- Tests: home, sweep, home-v2 and discover e2e gave 84 passed and 2 failed. The 2 failures are the known "API OK" test, which needs the backend. A new test covers the speaker. The file loads only after the first click, which I checked.
+
+### 2026-12-09, 8:10 PM IST: phone check (ARPIT, "not working properly on phone")
+- Cause: ARPIT opened the dev server on a phone through a Cloudflare quick tunnel. Next 16's dev server blocks its own scripts for any host other than localhost (`allowedDevOrigins`). The page arrives without JavaScript, so the opening, the contents and the tabs pile up. I reproduced it: a chunk returns 403 with a tunnel Referer. Production (`pnpm build && pnpm start`) has no such block.
+- Fix on our side: the "Scroll to meet your vibe" line covered the contents' last chapter (Stay safe) on phones. It now sits at the bottom left, beside the place name.
+- Tests: sweep and home-v2 e2e (phone), 29 passed.
+
+### 2026-12-09, 8:30 PM IST: Your vibe opener and folding cards (ARPIT)
+- The Your vibe clip is now an opener like the other tabs: edge to edge, with the title "Your vibe" and numeral I over it. The see-through cards over the video are gone, and the cards sit on paper again with their solid title strips.
+- Your vibe, Connections and Your trip each fold open and shut from their title, using a button with `aria-expanded`. Each title has a one-line explanation under it.
+- Every tab opener now has `autoPlay`, which helps Safari. The full-screen and ivory-over-clip CSS was removed.
+- Tests: 6 e2e specs gave 117 passed and 4 failed. All 4 failures are known: "API OK" needs the backend, and club.spec "home is one page" was already failing. Unit tests: 131 passed.
+- 8:25 PM IST: the one-liners are now short and playful: "Your mood, minus the small talk.", "Two yeses, then the chatter begins." and "Tell us when. We'll find who."
+- 8:27 PM IST: ARPIT liked only the trip line, so the other two are now "Say what you're into. We'll find your people." and "They said hi. Say yes back."
+- 8:28 PM IST: the Your vibe line is now "You bring the vibe. We bring the tribe."
+- 8:28 PM IST: ARPIT picked "No bios. Just vibes." for the Your vibe card.
+
+### 2026-12-09, 8:55 PM IST: folded cards, Explore parts, verified stays only (ARPIT)
+- The Your vibe cards now start folded shut.
+- Explore's Places to visit, Posts like yours and Places to stay and meet fold too (`features/explore/ExploreParts.tsx`). They start shut, each with a one-liner. Opening one keeps the other titles beside it: a sticky column on wide screens, a row above on phones.
+- Places to stay and meet lists only Vibers Connect verified properties. Each has the badge with "Visit profile ↗" under it, which opens the property on Vibers Connect in a new tab. `Property.vcUrl` is optional, and the link falls back to https://www.vibersconnect.com until each property has its own page. Unverified properties stay in the data for quick plans, which can be at any spot anywhere.
+- Tests: home-v2, club, sweep and home e2e gave 102 passed and 5 failed; after the fix below, the explore subset gave 8 passed. Of the 5 failures, 4 are known ("API OK" needs the backend, and club.spec "home is one page" was already failing). The 5th was the side wheel's 4th item failing contrast, so "Places to stay" was not added to the wheel. There is a new test for folding and verified-only stays. Unit tests: 131 passed.
+- 9:05 PM IST: on a phone, Explore's row of titles now sticks while you scroll: at the top of the chapter's box on Home, and under the top line on /explore. The open title scrolls into view.
+- 9:15 PM IST: on iPhone the date fields now shrink to their column (`min-w-0`, no native appearance), because Leaving was running past the card. Explore's sticky row of titles also gets its own layer, so Safari's 3D-transformed photo stack can't paint over it. ARPIT's 9:06 screenshot was probably taken before he pulled af7b588, which added the sticky row.
+
+### 2026-12-09, 9:50 PM IST: Vibers Connect polish, preview only (ARPIT)
+- ARPIT asked to study vibersconnect.com and bring its vibe and professional feel, without changing features, and then "don't change anything yet, just add everything under preview". The live site is unchanged. Everything is at **/preview**, which is the same Home with a `PolishContext` flag on (`features/polish/`).
+- Studied: the network blocks a browser from here, so I read the page text. It has short eyebrow lines over bold taglines ("Arrive in your own rhythm" / "Live your vibe, unfiltered."), one pattern for every section, numbered promise points, and a full footer.
+- What /preview adds:
+  - an eyebrow line and a tagline on every chapter clip
+  - "The Vibers Club promise" (01 Verified Vibers, 02 Venues with soul, 03 Plans over profiles) under Your vibe
+  - a full espresso footer: logo, "Find your stay. Find your trails. Find your people.", link columns (club tabs, Vibers Connect, more), © 2026 Vibers Connect Private Limited and system status
+  - tracked capital button labels, more air between sections, and a slight photo lift on hover
+- Palette, logo and features are untouched. Contents and the bell treat /preview like /home.
+- Tests: sweep (now with /preview), home-v2 and home e2e. After fixing the contrast of the footer's status text, everything passes except the known "API OK" test.
+
+## 2026-12-09, late: /preview rebuilt in the Vibers Connect look
+
+ARPIT said the first preview showed "no vibey added and nothing that reflects professionalism and vibers connect". With vibersconnect.com now reachable, the preview was rebuilt from screenshots and computed styles of their site. Only /preview changes; /home and every other page are unchanged.
+
+- Chapter openers are a centred hero, like theirs: a tiny tracked eyebrow, a huge uppercase Inter title, an italic tagline and a "Scroll" cue over a taller clip.
+- Each chapter then opens with a centred two-tone heading (a bold first half, a softer second half) and a quiet subline (`features/polish/SectionHead.tsx`, copy in `polish.ts`).
+- "Our promise" has three columns parted by hairlines.
+- New dark "Vibers Connect verified" band after Your vibe, modelled on their Elite section: a lined eyebrow, a two-tone title, a numbered list on hairlines, an ivory pill "Find your stay ↗" and an underlined link to Stay safe, with a photo.
+- The footer is a photo band ("Find your stay. Find your trails. Find your people.") over a dark footer with big "+" links and a hairline bottom bar.
+- Pill buttons, tight Inter headings and a hairline under the top line, all scoped to `.vc-polish` and `html[data-polish]`.
+
+Tests: sweep, home-v2 and club e2e gave 89 passed and 2 failed. Both failures are the known "home is one page" test. Unit tests: 131 passed. Typecheck and lint are clean.
+Next: ARPIT picks which parts go live on /home.
+
+## 2026-12-09, 10:45 PM IST: Vibey on /preview
+
+ARPIT: "this character is called vibey, i also want vibey across my website". Vibey's seven pictures come from vibersconnect.com (`/media/vibers/vibey/`) and are copied to `public/vibey/`. Six are poses and one is an animated loop with headphones.
+- Every chapter on /preview now opens with Vibey above its heading, in the pose that fits it, with a short speech line. For example, Quick plans has Vibey with a campfire and guitar: "I bring the guitar. You bring the marshmallows." Explore has the magnifying glass: "Found a secret spot. Telling only you."
+- The footer has Vibey in his tent saying "Goodnight. See you at the next plan."
+- `features/polish/Vibey.tsx`: the still poses bob gently, and the bob is off under reduced motion.
+- Only /preview changed. Tests: sweep and home-v2 e2e passed.
+
+## 2026-12-09, 11:05 PM IST: Vibey made the club's own; club fonts restored on /preview
+
+- ARPIT asked that Vibey not fully copy Vibers Connect's version, and that Vibey's animation and job change a bit. Vibey now has club-only jobs, drawn in code around the character art (`features/polish/Vibey.tsx`, `vibey.module.css`):
+  - Your vibe: paragliding over Manali under an amber and sage canopy.
+  - Quick plans: hosting a bonfire while "+1 Riya / Kabir / Tashi" pop in.
+  - Vibers like you: hopping hello with "hi!" and "same vibe?".
+  - This week: a desk calendar that flips through Mon to Sun.
+  - Day plans: drawing a dotted trail to a pin.
+  - Events: swaying with music notes.
+  - Explore: leaning in while a hidden gem glints.
+  - Stay safe: under the stars, with a glowing lantern and "z z z".
+  - Footer: waving goodbye.
+- Several poses are mirrored, and Vibers Connect's animated loop is no longer used.
+- ARPIT: "keep the vibers club font as before". All /preview headings are back in Syne and text in Inter, and the Inter heading override is removed.
+- Tests: sweep and home-v2 e2e, 62 passed.
+
+## 2026-12-09, 11:20 PM to 11:45 PM IST: our own Vibey, folding parts, personality (all on /preview)
+
+- **Our own Vibey** (`features/polish/VibeyArt.tsx`): an original character drawn in code. He wears a sage bucket hat with an amber band, an espresso puffer, an amber scarf and a "V" club pin. Arms, head and eyes are separate parts, so he moves into a pose per chapter:
+  - glide: arms up on the canopy lines, legs swinging
+  - host: strumming a guitar
+  - wave: waving and tilting his head
+  - week: tapping through the week on a phone
+  - trail: holding a map up and looking around
+  - gig: dancing and bouncing
+  - seek: peering through a magnifier
+  - camp: asleep in a sleeping bag and breathing slowly
+  - He blinks in every pose. The Vibers Connect pictures are removed from `public/vibey/`.
+- **Folding parts like Explore** (`components/FoldParts.tsx`, preview only): Quick plans, Vibers like you, Events and Stay safe start folded. Open one, and the other titles stay beside it and ride along while scrolling.
+- **Your vibe boxes:** patterned grounds. Vibe has warm paper with stray hashtags, Connections has linked circles, and Your trip has a valley contour map.
+- **/preview/profile:** a sage cover band with contour lines, numbers as ticket stubs, the vibe line as a taped note and interests as luggage tags. The trust certificate is now a **trust passport**, with a leather cover and gold crest, a guilloche data page, a photo box and passport fields. Ink stamps cover Phone, Government ID and Manali plans, a machine-readable line sits at the foot, and a red BANNED stamp crosses the page if banned.
+- **/preview/profile/settings:**
+  - basics as a boarding pass
+  - the vibe line on notebook paper
+  - interests as a sticker sheet
+  - Looking for as luggage tags
+  - privacy as a safety kit with a shield
+  - sounds as a cassette deck
+- Tests: unit tests 131 passed. Sweep, home-v2 and club e2e gave 93 passed and 2 failed. Both failures are the known "home is one page" test. The sweep now covers /preview/profile and its settings.
+
+## 2026-12-10, 12:15 AM IST: the same Vibey, fully animated (on /preview)
+
+ARPIT asked for "the same Vibey, just different poses, fully animated movement as a character". `VibeyArt.tsx` is redrawn to match Vibers Connect's Vibey:
+- a cream knit beanie with a pom-pom and goggles
+- tan headphones
+- a chunky cream sweater, a brown knit scarf, and a backpack with a bedroll
+- kawaii eyes and cheeks
+
+Every part moves separately. In every pose he breathes, blinks, bobs his head, and his pom-pom and scarf tail swing. Each pose adds its own action:
+- glide: legs kick, looking around
+- host: strums, nods, taps a foot
+- wave: waves, sways and hops
+- week: thumbs tap, looks up with a hop
+- trail: a walk cycle with the map
+- gig: dances and bounces
+- seek: sweeps the magnifier and rocks on his feet
+- camp: sleeps and breathes deeply
+
+Tests: sweep and home-v2 e2e passed (66).
+
+## 2026-12-10: Vibey in ARPIT's eight new poses (/preview only)
+
+- ARPIT made eight new poses of Vibers Connect's Vibey (coffee, +1 sign, wave, calendar, map and pole, dance, binoculars, lantern) from Vibey's own pictures. Cut out with rembg (isnet-general-use) into `apps/web/public/vibey/pose-*.webp`.
+- `features/polish/Vibey.tsx` shows one pose per chapter. Each moves as a whole character (sip, pump the sign, wave rock, lean, walk bob, dance, scan, lantern swing), with small extras like steam, +1s, greetings, notes, glints and a lantern glow. The head/body puppet and the code-drawn `VibeyArt` are gone. Vibers Connect's original Vibey pictures stay in `public/vibey/`, unused.
+- Tests: typecheck clean, lint 0 errors, and the sweep plus home-v2 e2e passed 66 of 66.
+- Next: ARPIT reviews /preview and says which parts go live.
+- 2026-12-10: at ARPIT's request, Your vibe now shows Vibers Connect's own animated Vibey (`loop.webp`, sipping on a rock) instead of the coffee pose; his line is "Chai on a rock, waiting for your people." The /preview sweep passed.
+- 2026-12-10: ARPIT asked that Vibey be part of the tabs, not the chapter headings. On /preview he now stands in the open tab on the row of tabs (the open tab widens for him), hops to the next tab with that chapter's pose, and says his line in a bubble under the row for about 5 seconds. The chapter heads no longer carry him. The footer Vibey stays. Tests: unit tests pass, and the sweep plus home-v2 e2e passed 66 of 66.
+- 2026-12-10: ARPIT clarified that Vibey should be inside each chapter, anywhere in it, not on the tab bar. The tab-bar Vibey is reverted. On /preview, `Perched` (`features/polish/Vibey.tsx`) stands him on the top edge of a block in each chapter, with his line beside him:
+  - Your vibe: on the cards.
+  - Quick plans, Vibers like you, Events and Stay safe: on the folded parts (`FoldParts` `perch` prop).
+  - This week: on the events.
+  - Day plans: on the routes band.
+  - Explore: on the Explore parts.
+  - He alternates between the left and right sides.
+  - Tests: unit 131 of 131, sweep plus home-v2 e2e 66 of 66.
+- 2026-12-10: new profile layout on /preview/profile at ARPIT's request; the live /profile is unchanged.
+  - A bigger cover: a large photo with an amber ring, a big name, the numbers as big stubs, and Vibey waving "That's you. Looking good."
+  - Your vibe note and tags sit beside your albums.
+  - The trust passport is the full-width centrepiece, followed by posts.
+  - Your lists are in three even columns; a stray 72px chapter gap was staggering them.
+  - The CSS lives in `globals.css` under `.vc-polish`, with `data-area` markers in ProfileHome.
+  - Tests: the profile sweep passed, and unit tests are 131 of 131.
+
+## 2026-12-12: profile reimagined as a magazine feature (demo)
+
+- New demo page `/preview/profile-v2` (`features/profile-v2/`), from ARPIT's reference mock: full-bleed cover with an issue strip, square portrait, Syne masthead name, dates and verified age, one amber action (Edit profile, or Connect when viewing "as a Viber"), the vibe as a pull quote, big figures, chapter tabs I to V (About, Plans, Posts, Connections, Events), and an espresso members' card with "The fine print, checked" (phone, age via DigiLocker, ID, record). Flags stay hidden unless red. `/preview/profile` and `/profile` are unchanged.
+- Sample facts (member number, dates, age, vouches, past plans) are fixed demo data until M2.
+- Tests: typecheck and lint clean (4 old warnings); Vitest all passed; sweep e2e for the new page passed on phone and desktop.
+- Next: ARPIT reviews and picks what goes live.
+- Same day, ARPIT asked for more options: three more layouts beside it, sharing data and chapters (`features/profile-v2/shared.tsx`), with an Option strip on each page to flip between them. B "The Letter" `/preview/profile-v2/letter` (centred crest, espresso band of figures, framed certificate of good standing). C "The Split" `/preview/profile-v2/split` (sticky photo column with the name on an espresso plate, right column scrolls). D "The Album" `/preview/profile-v2/album` (photo collage cover cut by the name, sage vibe band, figures as a sentence). Sweep e2e passed for all four on phone and desktop; Vitest 131 passed; typecheck and lint clean.
+- 2026-12-13: ARPIT picked option A for the profile. `/profile` now renders `ProfileV2` (The Feature). It keeps everything the old profile had: albums and the posts grid moved into chapter III Posts, "Your lists" (only you can see this) sits under the chapters and hides when viewing as a Viber, and a gear next to Edit profile opens `/profile/settings`. The option strip shows only under `/preview`. `features/profile/ProfileHome.tsx` is no longer routed from `/profile` (still used by `/preview/profile`). e2e: home.spec and club.spec now open the Posts tab before checking albums and posts. Tests: Vitest 131 passed; typecheck clean; lint 0 errors; Playwright home, club, demo and sweep subsets 70 passed.
+- 2026-12-13: ARPIT removed the "You / A Viber" preview switch from the profile (option A). Profile e2e subset and sweep: 26 passed.
+- 2026-12-13: cover label reworded from "Member feature · No. 0142" to "Vibers Club · Viber since Dec 2026 · In Manali 14 Dec – 21 Dec" (phones drop the first part so it fits one line). Sweep for /profile passed.
+- 2026-12-13: ARPIT dropped the cover label strip entirely; the cover is just the photo now.
+- 2026-12-13: the `/preview` polish is now the live Home. `/home` renders `ClubHome` inside `Polished` (chapter openers with eyebrow and tagline, two-tone section heads, club promise, verified band, Vibers Connect-style footer, folding parts). Vibey is switched off everywhere (`SHOW_VIBEY = false` in `features/polish/Vibey.tsx`; flip to bring him back). `/profile` and `/profile/settings` are polished too, and `/preview/profile` now shows the chosen option A layout instead of the passport profile. Links inside the profile and settings follow the address (`useInPreview` in `features/polish/polish.ts`), so `/preview/*` stays inside the preview. e2e: club.spec now checks the chapter tabs (the end-of-chapter tiles became the footer); home.spec and sound.spec pick the first "Your profile" link (the footer has one too). Tests: typecheck clean; lint 0 errors (4 old warnings); build ok; Vitest 131 passed; full Playwright 150 passed, 41 skipped, 15 failed, of which the 5 caused by this change were fixed and pass on rerun (10 passed); the rest are known: home.spec "API OK" needs the backend, entry.spec door tests fail since `/` went to Home on 2026-12-07.

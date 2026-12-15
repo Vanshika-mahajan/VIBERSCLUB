@@ -1,18 +1,24 @@
 "use client";
 
+import { Perched } from "@/features/polish/Vibey";
 import Link from "next/link";
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import CircularCarousel from "@/components/reactbits/CircularCarousel";
 import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
 import { Section } from "@/components/ui";
 import { Chapter } from "./Chapter";
+import { usePolish } from "@/features/polish/polish";
+import { Promise as ClubPromise } from "@/features/polish/Promise";
+import { VerifiedBand } from "@/features/polish/VerifiedBand";
 import { EventCard } from "@/features/events/EventCard";
 import { hashtag, interpret } from "@/features/discover/interpret";
 import { discover } from "@/features/discover/rank";
 import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
-import { useDemo } from "@/lib/demo/store";
+import { actions, useDemo } from "@/lib/demo/store";
+import { WhoJoins } from "@/features/trust/WhoJoins";
+import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
 const noop = () => () => {};
@@ -37,6 +43,7 @@ export function HomeSections({
   opener?: (id: HomePart, n: string, title: string) => ReactNode;
 }) {
   const show = (id: HomePart) => !only || only === id;
+  const polish = usePolish();
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -76,49 +83,64 @@ export function HomeSections({
   return (
     <div>
       {show("your-vibe") && (
-      <section id="your-vibe" aria-label="Your vibe" data-tone="dark" className="vc-panel vc-panel--espresso scroll-mt-6">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr] md:gap-14">
-          <div aria-labelledby="vibe-title">
-            <p className="kicker" id="vibe-title">
-              In your words
-            </p>
-            <p className="mt-3 font-display text-[1.6rem] leading-[1.05] font-semibold tracking-[-0.025em] text-ink md:text-[2.1rem]">
-              &ldquo;{me.vibe}&rdquo;
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {me.interests.map((i) => (
-                <span key={i} className="chip">
-                  {hashtag(interestById[i].label)}
-                </span>
-              ))}
+      <>
+      {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
+      {opener?.("your-vibe", "I", "Your vibe")}
+      <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
+        {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
+        <Perched tab="your-vibe">
+        <div className="grid items-start gap-5 md:grid-cols-3">
+          <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="No bios. Just vibes." className="md:col-span-2">
+            <div className="flex flex-1 flex-col p-5 md:p-6">
+              <p className="font-display text-[1.35rem] leading-[1.1] font-semibold tracking-[-0.02em] text-ink md:text-[1.7rem]">&ldquo;{me.vibe}&rdquo;</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {me.interests.map((i) => (
+                  <span key={i} className="chip">
+                    {hashtag(interestById[i].label)}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                <Link href="/profile/settings" className="btn-ghost">
+                  Edit vibe
+                </Link>
+                <Link href="/discover" className="link self-center text-sm">
+                  Find people like this <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/discover" className="btn btn-accent">
-                Find people like this <span className="arrow" aria-hidden="true">→</span>
-              </Link>
-              <Link href="/profile" className="btn-ghost">
-                Edit vibe
-              </Link>
-            </div>
-          </div>
-          <section className="flex flex-col justify-between border-t border-line2 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-            <div>
-              <p className="kicker">Connections</p>
-              <p className="mt-3 text-lg font-medium text-ink">
-                {requests > 0 ? `${requests} ${requests === 1 ? "person wants" : "people want"} to connect` : "No new requests"}
-              </p>
-              <p className="mt-1 text-sm text-muted">Chats open only when you both say yes.</p>
-            </div>
-            <Link href="/chats" className="link mt-6 self-start text-sm">
-              Open chats <span className="arrow" aria-hidden="true">→</span>
-            </Link>
-          </section>
-        </div>
-      </section>
+          </Card>
 
+          <Card n="2" title="Connections" id="connections" tone="ink" line="They said hi. Say yes back.">
+            <div className="flex flex-1 flex-col p-5 md:p-6">
+              <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
+              <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
+              <p className="mt-1 text-sm text-ink2">Chats open only when you both say yes.</p>
+              <div className="mt-auto pt-6">
+                <Link href="/chats" className="btn-ghost">
+                  Open chats <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+          </Card>
+
+          <Card n="3" title="Your trip" id="trip" tone="sage" line="Tell us when. We'll find who." className="md:col-span-3">
+            <YourTrip />
+          </Card>
+        </div>
+        </Perched>
+      </section>
+      </>
       )}
 
       {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
+      {/* /preview only: the club's promise, after Vibers Connect's numbered points */}
+      {show("your-vibe") && polish && (
+        <>
+          <ClubPromise />
+          <VerifiedBand onSafe={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "safe" }))} />
+        </>
+      )}
 
       {show("vibers-like-you") && (
       <Section id="vibers-like-you" title="Vibers like you" opener={open("vibers-like-you", "II", "Vibers like you", "/home/chapter-vibers.webp", 0.5)} action={<Link href="/discover" className="link text-sm">Discover <span className="arrow" aria-hidden="true">→</span></Link>}>
@@ -155,6 +177,7 @@ export function HomeSections({
       {show("this-week") && (
       <Section id="this-week" title="This week" opener={open("this-week", "III", "This week", "/home/chapter-this-week.webp", 0.45)} action={<Link href="/events" className="link text-sm">All events <span className="arrow" aria-hidden="true">→</span></Link>}>
         {/* asymmetric: the closest match leads, larger; the next two stack beside it */}
+        <Perched tab="this-week" side="left">
         <div className="grid gap-8 md:grid-cols-[1.5fr_1fr] md:gap-10">
           {upcoming.map((e, i) => (
             <div key={e.id} className={i === 0 ? "md:row-span-2" : ""}>
@@ -162,11 +185,13 @@ export function HomeSections({
             </div>
           ))}
         </div>
+        </Perched>
       </Section>
       )}
 
       {show("day-plans") && (
       <Section id="day-plans" title="Day plans" opener={open("day-plans", "IV", "Day plans", "/home/chapter-day-plans.webp", 0.5)} action={<Link href="/explore" className="link text-sm">Places <span className="arrow" aria-hidden="true">→</span></Link>}>
+        <Perched tab="day-plans">
         <div className="vc-panel vc-panel--olive">
         <ol className="border-t border-line2">
           {roadmaps.map((r, i) => (
@@ -184,6 +209,7 @@ export function HomeSections({
           ))}
         </ol>
         </div>
+        </Perched>
       </Section>
       )}
 
@@ -195,6 +221,68 @@ export function HomeSections({
         </span>
       </footer>
       )}
+    </div>
+  );
+}
+
+/** a card's title strip: a number and the card's name, in its own colour so each card reads apart */
+/** one of Your vibe's cards: its number, title and a line saying what it is for; the title folds it open and shut */
+function Card({ n, title, id, tone, line, className = "", children }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink"; line: string; className?: string; children: ReactNode }) {
+  // shut when the tab opens, so the three titles read at a glance (ARPIT, 2026-12-09)
+  const [open, setOpen] = useState(false);
+  const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink";
+  const sub = tone === "ink" ? "text-ink2" : "text-ivory/85";
+  return (
+    <article aria-labelledby={`${id}-title`} className={`flex flex-col border-2 border-ink bg-canvas ${className}`}>
+      <h2 id={`${id}-title`} className={`m-0 ${look} ${open ? "border-b-2 border-ink" : ""}`}>
+        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left md:px-6">
+          <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
+            {n}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">{title}</span>
+            <span className={`mt-1.5 block font-sans text-[0.82rem] leading-snug font-normal ${sub}`}>{line}</span>
+          </span>
+          <span className={`mt-0.5 shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
+            ⌄
+          </span>
+        </button>
+      </h2>
+      <div id={`${id}-body`} data-card={id} hidden={!open} className="flex flex-1 flex-col">
+        {children}
+      </div>
+    </article>
+  );
+}
+
+/** your Manali dates, who you are and whether you approve who joins (ARPIT's journey, 2026-12-09) */
+function YourTrip() {
+  const me = useDemo((st) => st.me);
+  return (
+    <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
+      <fieldset>
+        <legend className="text-sm font-semibold">When are you in Manali?</legend>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <label className="min-w-0 text-sm">
+            <span className="block text-muted">Arriving</span>
+            <input type="date" className="field mt-1" value={me.dateFrom} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
+          </label>
+          <label className="min-w-0 text-sm">
+            <span className="block text-muted">Leaving</span>
+            <input type="date" className="field mt-1" value={me.dateTo} min={me.dateFrom || undefined} onChange={(e) => actions.updateMe({ dateTo: e.target.value })} />
+          </label>
+        </div>
+        <p className="mt-2 text-sm text-ink2">We show you the Vibers here on the same days.</p>
+      </fieldset>
+      <WhoJoins />
+      <div className="flex flex-col justify-end gap-2">
+        <button type="button" className="btn w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "vibers-like-you" }))}>
+          See who&apos;s here on my dates <span className="arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="btn-ghost w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "plans" }))}>
+          Post or join a plan
+        </button>
+      </div>
     </div>
   );
 }
