@@ -14,6 +14,13 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-15 (9:25 PM IST): "Type as a window" intro at /intro-window
+
+- What changed: a new intro for review at `/intro-window` (`features/window-intro/`). The screen is espresso with VIBERS CLUB cut out of it over ARPIT's snowy Manali drone clip (`public/intro-window/valley.mp4`, 10 s at 1080p). The letters open one by one, then the camera dives into the I until the valley fills the screen; "Come for the mountains. Stay for the people." and an amber "Enter the club" lead to `/home` (it also moves on by itself). Skip intro, Escape and Enter leave. `/` and `/intro` are unchanged.
+- Tests: lint (0 errors), typecheck passed, unit 131/131 passed, e2e sweep for `/intro-window` passed on phone and desktop.
+- Known issues: on phones the words are small, because VIBERS is wide.
+- Next: ARPIT reviews on the Mac and decides whether it replaces the intro.
+
 ## 2026-12-13 (5:35 PM IST): Vibey in 3D, as a review page
 
 - What: a posable 3D Vibey built from the Vibers Connect sticker sheets (ARPIT's uploads): wide cream head with the curl, maroon headphones with cream cups and the "v∞" logo, maroon hoodie with drawstrings and pocket, cream hands and legs with maroon soles. Toon shading plus inverted-hull outlines for the drawn look.
