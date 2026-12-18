@@ -1487,3 +1487,31 @@ html[data-palette="golden"] {
   --color-accent: #b4471a; --color-warn: #b4471a;
   --color-line: rgba(56, 31, 18, 0.16); --color-line2: rgba(56, 31, 18, 0.34);
 }
+
+/* Sunny (2026-12-19, ARPIT: happy, attractive and aesthetic). White paper, soft sunny chapter grounds, ink plum-black, sky blue for people, coral for action. /preview only. */
+html[data-palette="sunny"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f6f4fb; --color-ivy: #f6f4fb; --color-on-dark: #ffffff; --color-on-cta: #1f1a2e;
+  --color-almond: #f6f4fb; --color-surface: #f6f4fb; --color-raised: #f6f4fb; --color-recess: #ffffff;
+  --color-espresso: #1f1a2e; --color-deep-plum: #1f1a2e; --color-cherry: #1f1a2e; --color-mulberry: #1f1a2e;
+  --color-ink: #1f1a2e; --color-ink2: #2b2540; --color-brand-deep: #1f1a2e; --color-brand-ink: #1f1a2e;
+  --color-on-amber: #1f1a2e; --color-accent-hover: #1f1a2e; --color-focus: #1f1a2e; --color-on-forest: #1f1a2e;
+  --color-plum: #3d3654; --color-muted: #575170; --color-silver: #575170;
+  --color-sage: #2f6fdb; --color-olive: #2f6fdb; --color-lavender: #2f6fdb; --color-leaf: #2f6fdb;
+  --color-brand: #2f6fdb; --color-rose: #2f6fdb; --color-support: #2f6fdb; --color-sage-num: #2f6fdb;
+  --color-brand-hover: #1f55b3; --color-sage-ink: #1f55b3; --color-sage-deep: #1f55b3; --color-on-wine: #1f55b3;
+  --color-accent-wash: #dce9ff; --color-rose-wash: #dce9ff; --color-mist: #dce9ff; --color-forest-surface: #dce9ff;
+  --color-mist-deep: #eef4ff; --color-moss: #eef4ff; --color-sand: #eef4ff;
+  --color-amber: #ff6b57; --color-cta: #ff6b57; --color-highlight: #ff6b57; --color-cta-hover: #ff8574;
+  --color-accent: #c63a26; --color-warn: #c63a26;
+  --color-line: rgba(31, 26, 46, 0.14); --color-line2: rgba(31, 26, 46, 0.3);
+}
+html[data-palette="sunny"] [role="tabpanel"] { background: var(--sun, #ffffff); transition: background 0.4s; }
+html[data-palette="sunny"] [aria-labelledby="tab-your-vibe"] { --sun: #fff3c4; }
+html[data-palette="sunny"] [aria-labelledby="tab-plans"] { --sun: #ffe1d6; }
+html[data-palette="sunny"] [aria-labelledby="tab-vibers-like-you"] { --sun: #e1ecff; }
+html[data-palette="sunny"] [aria-labelledby="tab-this-week"] { --sun: #def6e7; }
+html[data-palette="sunny"] [aria-labelledby="tab-day-plans"] { --sun: #ffebbd; }
+html[data-palette="sunny"] [aria-labelledby="tab-events"] { --sun: #f2e1ff; }
+html[data-palette="sunny"] [aria-labelledby="tab-explore"] { --sun: #d9f3ee; }
+html[data-palette="sunny"] [aria-labelledby="tab-safe"] { --sun: #fff3c4; }
