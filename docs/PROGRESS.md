@@ -1355,3 +1355,19 @@ Tests: sweep and home-v2 e2e passed (66).
 - 2026-12-13: cover label reworded from "Member feature · No. 0142" to "Vibers Club · Viber since Dec 2026 · In Manali 14 Dec – 21 Dec" (phones drop the first part so it fits one line). Sweep for /profile passed.
 - 2026-12-13: ARPIT dropped the cover label strip entirely; the cover is just the photo now.
 - 2026-12-13: the `/preview` polish is now the live Home. `/home` renders `ClubHome` inside `Polished` (chapter openers with eyebrow and tagline, two-tone section heads, club promise, verified band, Vibers Connect-style footer, folding parts). Vibey is switched off everywhere (`SHOW_VIBEY = false` in `features/polish/Vibey.tsx`; flip to bring him back). `/profile` and `/profile/settings` are polished too, and `/preview/profile` now shows the chosen option A layout instead of the passport profile. Links inside the profile and settings follow the address (`useInPreview` in `features/polish/polish.ts`), so `/preview/*` stays inside the preview. e2e: club.spec now checks the chapter tabs (the end-of-chapter tiles became the footer); home.spec and sound.spec pick the first "Your profile" link (the footer has one too). Tests: typecheck clean; lint 0 errors (4 old warnings); build ok; Vitest 131 passed; full Playwright 150 passed, 41 skipped, 15 failed, of which the 5 caused by this change were fixed and pass on rerun (10 passed); the rest are known: home.spec "API OK" needs the backend, entry.spec door tests fail since `/` went to Home on 2026-12-07.
+
+## 2026-12-19: phone fixes from the mobile critique
+
+ARPIT asked to fix every problem found when using the site as a first-time phone user, except the Manali-only theme (later). Branch `claude/project-thread-fq8eaj`, built on `claude/project-thread-a4k8pn` with `claude/project-thread-4dxql9` merged in.
+
+- Freeze: opening Home tab III (Vibers like you) blocked the page for over a minute. The cause was the old Like/Pass WebGL gallery (`Community`) under Vibers on your dates. It is left out of the tab; swiping was dropped on 2026-12-07. `/discover` still shows it below the list.
+- Weight: Home's first screen went from 12.3 MB to 0.9 MB. Chapter clips load only when their opener is near the screen (`TabOpener` in `HomeTabs.tsx`). Phones get square 720p cuts (`public/home/sections/*-phone.mp4` and `.webp`, 0.2 to 2.2 MB each instead of 2 to 9 MB). Data Saver and 2G/3G keep the still.
+- Navigation: phones get a bar of five along the foot (`components/PhoneTabBar.tsx`: Home, Plans, Vibers, Chats with its count, You). It replaces the docked strip of chapters; the avatar and bell leave the top line on phones.
+- Scrolling: no page lock on phones. Sticky part rows sit under the tabs (`--home-stick`).
+- Sooner content: shorter chapter clips on phones (46svh). Open plans, What's on, Here when you are and Places to visit start open.
+- Thumbs: 44px buttons and + Post, 40px chips, bigger tap areas for small links, no label under 12px on phones.
+- First-timer confusion: visitors no longer see "API unavailable" (`HealthStatus` shows failures only in dev or with `?status`). "New for your vibe" suggestions no longer count on the bell. Gender and "I approve who joins" are asked in the new-plan sheet, not above the plans. Events has one heading and an unsquashed Host button.
+- Also fixed: Home's opening threw an error after you left Home (null stage in its frame loop).
+- Tests: typecheck clean; lint 0 errors (4 old warnings); Vitest 136 passed. Playwright: sweep, club, discover 92 passed, 2 skipped; home.spec 15 passed, 2 skipped, "API OK" fails without the backend as known. e2e updated for the bar of five (dock-strip test skipped on phones, bell test uses Chats on phones, Places starts open).
+- Not done: Manali and mountain theme (ARPIT: later). Background music is still 3.4 MB on the first tap.
+- Next: ARPIT reviews on a phone; ideas to make the club more hooking are proposed.
