@@ -8,6 +8,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  */
 const options = [
   { id: "", label: "Now", swatch: ["#f7f2e8", "#2a1b13", "#3a442b", "#d5851f"] },
+  { id: "twilight", label: "Campfire Twilight", swatch: ["#f4f6fa", "#1b2436", "#3b5277", "#ff7a2f"] },
+  { id: "afterdark", label: "After Dark", swatch: ["#141a26", "#f3eee6", "#8fb3d9", "#ff8a3d"] },
+  { id: "golden", label: "Golden Hour", swatch: ["#ffffff", "#381f12", "#2f6f73", "#f0843c"] },
   { id: "rickshaw", label: "Rickshaw", swatch: ["#ffffff", "#0e0e0e", "#00875a", "#ffd400"] },
   { id: "holi", label: "Holi", swatch: ["#ffffff", "#1b1340", "#6a4cff", "#ff2e7e"] },
   { id: "monsoon", label: "Monsoon", swatch: ["#eef7f4", "#0b2e2a", "#0f8577", "#ff5a36"] },

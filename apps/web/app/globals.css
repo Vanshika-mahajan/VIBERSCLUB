@@ -1431,3 +1431,59 @@ html[data-palette="sundowner"] {
   --color-accent: #ffb89d; --color-warn: #ffb89d;
   --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.34);
 }
+
+/* Club vibe round (2026-12-19, ARPIT: a palette that suits the vibe of Vibers Club). Colours sampled from the club clips, logo and Vibey. /preview only. */
+/* Campfire Twilight: cloud white, twilight navy, dusk blue people, firelight orange */
+html[data-palette="twilight"] {
+  --color-ivory: #f4f6fa; --color-canvas: #f4f6fa; --color-butter: #f4f6fa; --color-vanilla: #f4f6fa;
+  --color-forest: #e6ebf3; --color-ivy: #e6ebf3; --color-on-dark: #f4f6fa; --color-on-cta: #1b2436;
+  --color-almond: #e6ebf3; --color-surface: #e6ebf3; --color-raised: #e6ebf3; --color-recess: #f4f6fa;
+  --color-espresso: #1b2436; --color-deep-plum: #1b2436; --color-cherry: #1b2436; --color-mulberry: #1b2436;
+  --color-ink: #1b2436; --color-ink2: #243049; --color-brand-deep: #1b2436; --color-brand-ink: #1b2436;
+  --color-on-amber: #1b2436; --color-accent-hover: #1b2436; --color-focus: #1b2436; --color-on-forest: #1b2436;
+  --color-plum: #34425e; --color-muted: #4e5a70; --color-silver: #4e5a70;
+  --color-sage: #3b5277; --color-olive: #3b5277; --color-lavender: #3b5277; --color-leaf: #3b5277;
+  --color-brand: #3b5277; --color-rose: #3b5277; --color-support: #3b5277; --color-sage-num: #3b5277;
+  --color-brand-hover: #2b3d5c; --color-sage-ink: #2b3d5c; --color-sage-deep: #2b3d5c; --color-on-wine: #2b3d5c;
+  --color-accent-wash: #dbe3ef; --color-rose-wash: #dbe3ef; --color-mist: #dbe3ef; --color-forest-surface: #dbe3ef;
+  --color-mist-deep: #ecf0f7; --color-moss: #ecf0f7; --color-sand: #ecf0f7;
+  --color-amber: #ff7a2f; --color-cta: #ff7a2f; --color-highlight: #ff7a2f; --color-cta-hover: #ff9457;
+  --color-accent: #c2410c; --color-warn: #c2410c;
+  --color-line: rgba(27, 36, 54, 0.16); --color-line2: rgba(27, 36, 54, 0.34);
+}
+/* After Dark: night sky, snow type, sky blue people, firelight action */
+html[data-palette="afterdark"] {
+  --color-ivory: #141a26; --color-canvas: #141a26; --color-butter: #141a26; --color-vanilla: #141a26;
+  --color-forest: #1e2636; --color-ivy: #1e2636; --color-on-dark: #141a26; --color-on-cta: #141a26;
+  --color-almond: #1e2636; --color-surface: #1e2636; --color-raised: #1e2636; --color-recess: #141a26;
+  --color-espresso: #f3eee6; --color-deep-plum: #f3eee6; --color-cherry: #f3eee6; --color-mulberry: #f3eee6;
+  --color-ink: #f3eee6; --color-ink2: #e6e0d6; --color-brand-deep: #f3eee6; --color-brand-ink: #f3eee6;
+  --color-on-amber: #141a26; --color-accent-hover: #f3eee6; --color-focus: #f3eee6; --color-on-forest: #f3eee6;
+  --color-plum: #d6d0c6; --color-muted: #b7bfcc; --color-silver: #b7bfcc;
+  --color-sage: #8fb3d9; --color-olive: #8fb3d9; --color-lavender: #8fb3d9; --color-leaf: #8fb3d9;
+  --color-brand: #8fb3d9; --color-rose: #8fb3d9; --color-support: #8fb3d9; --color-sage-num: #8fb3d9;
+  --color-brand-hover: #b3cbe6; --color-sage-ink: #b3cbe6; --color-sage-deep: #b3cbe6; --color-on-wine: #b3cbe6;
+  --color-accent-wash: #26324a; --color-rose-wash: #26324a; --color-mist: #26324a; --color-forest-surface: #26324a;
+  --color-mist-deep: #1b2333; --color-moss: #1b2333; --color-sand: #1b2333;
+  --color-amber: #ff8a3d; --color-cta: #ff8a3d; --color-highlight: #ff8a3d; --color-cta-hover: #ffa266;
+  --color-accent: #ffb07a; --color-warn: #ffb07a;
+  --color-line: rgba(243, 238, 230, 0.16); --color-line2: rgba(243, 238, 230, 0.34);
+}
+/* Golden Hour: white, Vibey brown, glacier teal people, sunset orange */
+html[data-palette="golden"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f1ef; --color-ivy: #f3f1ef; --color-on-dark: #ffffff; --color-on-cta: #381f12;
+  --color-almond: #f3f1ef; --color-surface: #f3f1ef; --color-raised: #f3f1ef; --color-recess: #ffffff;
+  --color-espresso: #381f12; --color-deep-plum: #381f12; --color-cherry: #381f12; --color-mulberry: #381f12;
+  --color-ink: #381f12; --color-ink2: #4a2c1b; --color-brand-deep: #381f12; --color-brand-ink: #381f12;
+  --color-on-amber: #381f12; --color-accent-hover: #381f12; --color-focus: #381f12; --color-on-forest: #381f12;
+  --color-plum: #5e3d2a; --color-muted: #6b5546; --color-silver: #6b5546;
+  --color-sage: #2f6f73; --color-olive: #2f6f73; --color-lavender: #2f6f73; --color-leaf: #2f6f73;
+  --color-brand: #2f6f73; --color-rose: #2f6f73; --color-support: #2f6f73; --color-sage-num: #2f6f73;
+  --color-brand-hover: #205255; --color-sage-ink: #205255; --color-sage-deep: #205255; --color-on-wine: #205255;
+  --color-accent-wash: #d8ecec; --color-rose-wash: #d8ecec; --color-mist: #d8ecec; --color-forest-surface: #d8ecec;
+  --color-mist-deep: #edf6f6; --color-moss: #edf6f6; --color-sand: #edf6f6;
+  --color-amber: #f0843c; --color-cta: #f0843c; --color-highlight: #f0843c; --color-cta-hover: #f59c5f;
+  --color-accent: #b4471a; --color-warn: #b4471a;
+  --color-line: rgba(56, 31, 18, 0.16); --color-line2: rgba(56, 31, 18, 0.34);
+}
