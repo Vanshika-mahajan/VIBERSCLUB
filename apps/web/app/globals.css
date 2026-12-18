@@ -1515,3 +1515,31 @@ html[data-palette="sunny"] [aria-labelledby="tab-day-plans"] { --sun: #ffebbd; }
 html[data-palette="sunny"] [aria-labelledby="tab-events"] { --sun: #f2e1ff; }
 html[data-palette="sunny"] [aria-labelledby="tab-explore"] { --sun: #d9f3ee; }
 html[data-palette="sunny"] [aria-labelledby="tab-safe"] { --sun: #fff3c4; }
+
+/* Blossom (2026-12-19, from ARPIT reference palettes: Tea Rose, Sakura, Willow and Moss, Cornflower, Dark Chocolate). /preview only. */
+html[data-palette="blossom"] {
+  --color-ivory: #fff7f8; --color-canvas: #fff7f8; --color-butter: #fff7f8; --color-vanilla: #fff7f8;
+  --color-forest: #ffeeee; --color-ivy: #ffeeee; --color-on-dark: #fff7f8; --color-on-cta: #443025;
+  --color-almond: #ffeeee; --color-surface: #ffeeee; --color-raised: #ffeeee; --color-recess: #fff7f8;
+  --color-espresso: #443025; --color-deep-plum: #443025; --color-cherry: #443025; --color-mulberry: #443025;
+  --color-ink: #443025; --color-ink2: #4f3a2e; --color-brand-deep: #443025; --color-brand-ink: #443025;
+  --color-on-amber: #443025; --color-accent-hover: #443025; --color-focus: #443025; --color-on-forest: #443025;
+  --color-plum: #5e4639; --color-muted: #6f574a; --color-silver: #6f574a;
+  --color-sage: #6b7a2a; --color-olive: #6b7a2a; --color-lavender: #6b7a2a; --color-leaf: #6b7a2a;
+  --color-brand: #6b7a2a; --color-rose: #6b7a2a; --color-support: #6b7a2a; --color-sage-num: #6b7a2a;
+  --color-brand-hover: #55621f; --color-sage-ink: #55621f; --color-sage-deep: #55621f; --color-on-wine: #55621f;
+  --color-accent-wash: #eef1d2; --color-rose-wash: #eef1d2; --color-mist: #eef1d2; --color-forest-surface: #eef1d2;
+  --color-mist-deep: #f6f8e6; --color-moss: #f6f8e6; --color-sand: #f6f8e6;
+  --color-amber: #ec9c9d; --color-cta: #ec9c9d; --color-highlight: #ec9c9d; --color-cta-hover: #f2b3b4;
+  --color-accent: #a8434a; --color-warn: #a8434a;
+  --color-line: rgba(68, 48, 37, 0.16); --color-line2: rgba(68, 48, 37, 0.32);
+}
+html[data-palette="blossom"] [role="tabpanel"] { background: var(--bloom, #fff7f8); transition: background 0.4s; }
+html[data-palette="blossom"] [aria-labelledby="tab-your-vibe"] { --bloom: #ffe8e7; }
+html[data-palette="blossom"] [aria-labelledby="tab-plans"] { --bloom: #eeefcb; }
+html[data-palette="blossom"] [aria-labelledby="tab-vibers-like-you"] { --bloom: #dcebee; }
+html[data-palette="blossom"] [aria-labelledby="tab-this-week"] { --bloom: #ffdcdb; }
+html[data-palette="blossom"] [aria-labelledby="tab-day-plans"] { --bloom: #e6ebc2; }
+html[data-palette="blossom"] [aria-labelledby="tab-events"] { --bloom: #f4dfe6; }
+html[data-palette="blossom"] [aria-labelledby="tab-explore"] { --bloom: #d6e6ea; }
+html[data-palette="blossom"] [aria-labelledby="tab-safe"] { --bloom: #ffe8e7; }
