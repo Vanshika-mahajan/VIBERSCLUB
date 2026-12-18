@@ -1357,3 +1357,77 @@ html[data-palette="pop"] [aria-labelledby="tab-day-plans"] { --pop: #ffd470; }
 html[data-palette="pop"] [aria-labelledby="tab-events"] { --pop: #f2b0ff; }
 html[data-palette="pop"] [aria-labelledby="tab-explore"] { --pop: #a3e8d6; }
 html[data-palette="pop"] [aria-labelledby="tab-safe"] { --pop: #ffe9a8; }
+
+/* Rethink round (2026-12-19, ARPIT: rethink the palette from scratch). Four new directions, /preview only. */
+/* Rickshaw: white, ink black, street green, rickshaw yellow */
+html[data-palette="rickshaw"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f1f1ee; --color-ivy: #f1f1ee; --color-on-dark: #ffffff; --color-on-cta: #0e0e0e;
+  --color-almond: #f1f1ee; --color-surface: #f1f1ee; --color-raised: #f1f1ee; --color-recess: #ffffff;
+  --color-espresso: #0e0e0e; --color-deep-plum: #0e0e0e; --color-cherry: #0e0e0e; --color-mulberry: #0e0e0e;
+  --color-ink: #0e0e0e; --color-ink2: #1c1c1c; --color-brand-deep: #0e0e0e; --color-brand-ink: #0e0e0e;
+  --color-on-amber: #0e0e0e; --color-accent-hover: #0e0e0e; --color-focus: #0e0e0e; --color-on-forest: #0e0e0e;
+  --color-plum: #333333; --color-muted: #555555; --color-silver: #555555;
+  --color-sage: #00875a; --color-olive: #00875a; --color-lavender: #00875a; --color-leaf: #00875a;
+  --color-brand: #00875a; --color-rose: #00875a; --color-support: #00875a; --color-sage-num: #00875a;
+  --color-brand-hover: #006644; --color-sage-ink: #006644; --color-sage-deep: #006644; --color-on-wine: #006644;
+  --color-accent-wash: #d3f3e5; --color-rose-wash: #d3f3e5; --color-mist: #d3f3e5; --color-forest-surface: #d3f3e5;
+  --color-mist-deep: #ecfaf3; --color-moss: #ecfaf3; --color-sand: #ecfaf3;
+  --color-amber: #ffd400; --color-cta: #ffd400; --color-highlight: #ffd400; --color-cta-hover: #ffe14d;
+  --color-accent: #b02e0c; --color-warn: #b02e0c;
+  --color-line: rgba(14, 14, 14, 0.16); --color-line2: rgba(14, 14, 14, 0.34);
+}
+/* Holi: white, deep indigo, violet people, pink action */
+html[data-palette="holi"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f5f2ff; --color-ivy: #f5f2ff; --color-on-dark: #ffffff; --color-on-cta: #1b1340;
+  --color-almond: #f5f2ff; --color-surface: #f5f2ff; --color-raised: #f5f2ff; --color-recess: #ffffff;
+  --color-espresso: #1b1340; --color-deep-plum: #1b1340; --color-cherry: #1b1340; --color-mulberry: #1b1340;
+  --color-ink: #1b1340; --color-ink2: #271d55; --color-brand-deep: #1b1340; --color-brand-ink: #1b1340;
+  --color-on-amber: #1b1340; --color-accent-hover: #1b1340; --color-focus: #1b1340; --color-on-forest: #1b1340;
+  --color-plum: #3a2f6b; --color-muted: #55507a; --color-silver: #55507a;
+  --color-sage: #6a4cff; --color-olive: #6a4cff; --color-lavender: #6a4cff; --color-leaf: #6a4cff;
+  --color-brand: #6a4cff; --color-rose: #6a4cff; --color-support: #6a4cff; --color-sage-num: #6a4cff;
+  --color-brand-hover: #4b2fd6; --color-sage-ink: #4b2fd6; --color-sage-deep: #4b2fd6; --color-on-wine: #4b2fd6;
+  --color-accent-wash: #e6e0ff; --color-rose-wash: #e6e0ff; --color-mist: #e6e0ff; --color-forest-surface: #e6e0ff;
+  --color-mist-deep: #f3f0ff; --color-moss: #f3f0ff; --color-sand: #f3f0ff;
+  --color-amber: #ff2e7e; --color-cta: #ff2e7e; --color-highlight: #ff2e7e; --color-cta-hover: #ff5a98;
+  --color-accent: #c4004f; --color-warn: #c4004f;
+  --color-line: rgba(27, 19, 64, 0.16); --color-line2: rgba(27, 19, 64, 0.34);
+}
+/* Monsoon: rain mint, deep teal, teal people, tomato action */
+html[data-palette="monsoon"] {
+  --color-ivory: #eef7f4; --color-canvas: #eef7f4; --color-butter: #eef7f4; --color-vanilla: #eef7f4;
+  --color-forest: #dcefe8; --color-ivy: #dcefe8; --color-on-dark: #eef7f4; --color-on-cta: #0b2e2a;
+  --color-almond: #dcefe8; --color-surface: #dcefe8; --color-raised: #dcefe8; --color-recess: #eef7f4;
+  --color-espresso: #0b2e2a; --color-deep-plum: #0b2e2a; --color-cherry: #0b2e2a; --color-mulberry: #0b2e2a;
+  --color-ink: #0b2e2a; --color-ink2: #123a35; --color-brand-deep: #0b2e2a; --color-brand-ink: #0b2e2a;
+  --color-on-amber: #0b2e2a; --color-accent-hover: #0b2e2a; --color-focus: #0b2e2a; --color-on-forest: #0b2e2a;
+  --color-plum: #24504a; --color-muted: #3d5d57; --color-silver: #3d5d57;
+  --color-sage: #0f8577; --color-olive: #0f8577; --color-lavender: #0f8577; --color-leaf: #0f8577;
+  --color-brand: #0f8577; --color-rose: #0f8577; --color-support: #0f8577; --color-sage-num: #0f8577;
+  --color-brand-hover: #0b6b60; --color-sage-ink: #0b6b60; --color-sage-deep: #0b6b60; --color-on-wine: #0b6b60;
+  --color-accent-wash: #c8ece3; --color-rose-wash: #c8ece3; --color-mist: #c8ece3; --color-forest-surface: #c8ece3;
+  --color-mist-deep: #e2f5ef; --color-moss: #e2f5ef; --color-sand: #e2f5ef;
+  --color-amber: #ff5a36; --color-cta: #ff5a36; --color-highlight: #ff5a36; --color-cta-hover: #ff7a5c;
+  --color-accent: #b8330f; --color-warn: #b8330f;
+  --color-line: rgba(11, 46, 42, 0.16); --color-line2: rgba(11, 46, 42, 0.34);
+}
+/* Sundowner: dusk plum, warm white, peach people, gold action */
+html[data-palette="sundowner"] {
+  --color-ivory: #1c1030; --color-canvas: #1c1030; --color-butter: #1c1030; --color-vanilla: #1c1030;
+  --color-forest: #2a1a45; --color-ivy: #2a1a45; --color-on-dark: #1c1030; --color-on-cta: #1c1030;
+  --color-almond: #2a1a45; --color-surface: #2a1a45; --color-raised: #2a1a45; --color-recess: #1c1030;
+  --color-espresso: #fff1e6; --color-deep-plum: #fff1e6; --color-cherry: #fff1e6; --color-mulberry: #fff1e6;
+  --color-ink: #fff1e6; --color-ink2: #f2e2d6; --color-brand-deep: #fff1e6; --color-brand-ink: #fff1e6;
+  --color-on-amber: #1c1030; --color-accent-hover: #fff1e6; --color-focus: #fff1e6; --color-on-forest: #fff1e6;
+  --color-plum: #e6d6e8; --color-muted: #cdbfd8; --color-silver: #cdbfd8;
+  --color-sage: #ff9e7a; --color-olive: #ff9e7a; --color-lavender: #ff9e7a; --color-leaf: #ff9e7a;
+  --color-brand: #ff9e7a; --color-rose: #ff9e7a; --color-support: #ff9e7a; --color-sage-num: #ff9e7a;
+  --color-brand-hover: #ffb89d; --color-sage-ink: #ffb89d; --color-sage-deep: #ffb89d; --color-on-wine: #ffb89d;
+  --color-accent-wash: #3a2560; --color-rose-wash: #3a2560; --color-mist: #3a2560; --color-forest-surface: #3a2560;
+  --color-mist-deep: #2f1d50; --color-moss: #2f1d50; --color-sand: #2f1d50;
+  --color-amber: #ffc93c; --color-cta: #ffc93c; --color-highlight: #ffc93c; --color-cta-hover: #ffd76b;
+  --color-accent: #ffb89d; --color-warn: #ffb89d;
+  --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.34);
+}
