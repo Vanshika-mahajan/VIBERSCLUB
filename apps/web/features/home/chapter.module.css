@@ -4,7 +4,7 @@
   height: min(66svh, 640px);
   margin: 0 calc(-1 * (100vw - 100% - var(--main-ml) - var(--main-pl))) 40px 0;
   overflow: hidden;
-  background: #2a1b13;
+  background: var(--color-espresso);
 }
 /* a soft shade at the foot and the top corner, so ivory type reads on any picture */
 .shade {

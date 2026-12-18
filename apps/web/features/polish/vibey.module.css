@@ -113,7 +113,7 @@
   right: -6%;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #D5851F;
+  background: var(--color-amber);
   color: var(--color-espresso);
   font: 700 11px/1.4 var(--font-sans);
   opacity: 0;
@@ -158,7 +158,7 @@
 }
 .glint {
   position: absolute;
-  color: #D5851F;
+  color: var(--color-amber);
   font-size: 16px;
   animation: twinkle 2s ease-in-out infinite;
 }

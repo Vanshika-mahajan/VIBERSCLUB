@@ -158,7 +158,7 @@
   margin-bottom: 2px;
 }
 .ok {
-  color: #2a1b13;
+  color: var(--color-espresso);
 }
 .okSage {
   color: #3a442b;

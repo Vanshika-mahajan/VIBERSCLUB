@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Contents } from "@/components/contents/Contents";
 import { TopBar } from "@/components/TopBar";
 import { PhoneTabBar } from "@/components/PhoneTabBar";
+import { PaletteSwitcher } from "@/features/palette/PaletteSwitcher";
 import { isFullScreen } from "@/lib/nav";
 
 /**
@@ -19,6 +20,8 @@ export function AppNav() {
       {/* the simplified Home demo has its own five steps instead of the contents */}
       {!pathname.startsWith("/home-v2") && <Contents />}
       <PhoneTabBar />
+      {/* palette trials, /preview only (2026-12-19) */}
+      {pathname.startsWith("/preview") && <PaletteSwitcher />}
     </>
   );
 }

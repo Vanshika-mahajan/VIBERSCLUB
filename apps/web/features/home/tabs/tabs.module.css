@@ -163,7 +163,7 @@
   height: min(62svh, 600px);
   margin: 0 0 40px calc(-1 * (var(--main-ml) + var(--main-pl)));
   overflow: hidden;
-  background: #2a1b13;
+  background: var(--color-espresso);
 }
 .video {
   position: absolute;
@@ -231,7 +231,7 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  background: #2a1b13;
+  background: var(--color-espresso);
   transition: transform 0.5s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 .tile:hover .tileImg {

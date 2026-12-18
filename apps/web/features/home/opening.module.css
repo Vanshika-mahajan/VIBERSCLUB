@@ -4,7 +4,7 @@
   position: relative;
   height: 340svh;
   margin-top: -72px;
-  background: #2a1b13;
+  background: var(--color-espresso);
 }
 @media (min-width: 768px) {
   .opening {
@@ -17,7 +17,7 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #2a1b13;
+  background: var(--color-espresso);
 }
 .canvas {
   position: absolute;

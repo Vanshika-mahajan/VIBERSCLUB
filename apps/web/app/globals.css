@@ -269,8 +269,8 @@ body > main {
 /* The wordmark, top left: back to the top of Home. Ivory over the dark opening, espresso on paper. */
 /* the logo keeps its own brand colours whatever the palette does (ARPIT, 2026-12-07) */
 :root {
-  --logo-dark: #2a1b13;
-  --logo-light: #f7f2e8;
+  --logo-dark: var(--color-espresso);
+  --logo-light: var(--color-ivory);
 }
 .vc-word {
   position: fixed;
@@ -1046,7 +1046,7 @@ html[data-polish] .vc-band {
   width: clamp(88px, 11vw, 136px) !important;
   height: clamp(88px, 11vw, 136px) !important;
   font-size: clamp(2rem, 4vw, 3.2rem) !important;
-  box-shadow: 0 0 0 4px #d5851f;
+  box-shadow: 0 0 0 4px var(--color-amber);
 }
 .vc-polish [data-skin="stats"] {
   gap: 10px;
@@ -1178,4 +1178,112 @@ html[data-polish] .vc-band {
   .kicker {
     font-size: 12px;
   }
+}
+
+
+/* Palette trials (/preview only, 2026-12-19; ARPIT finds the current palette not attractive enough).
+   The switcher (features/palette/PaletteSwitcher.tsx) sets html[data-palette]; every token follows. */
+/* Goa Sunset: sand paper, indigo ink, teal, coral action */
+html[data-palette="goa"] {
+  --color-ivory: #fff6ec; --color-canvas: #fff6ec; --color-butter: #fff6ec; --color-vanilla: #fff6ec;
+  --color-forest: #fbe6d2; --color-ivy: #fbe6d2; --color-on-dark: #fff6ec; --color-on-cta: #fff6ec;
+  --color-almond: #fbe6d2; --color-surface: #fbe6d2; --color-raised: #fbe6d2; --color-recess: #fff6ec;
+  --color-espresso: #1f1a3d; --color-deep-plum: #1f1a3d; --color-cherry: #1f1a3d; --color-mulberry: #1f1a3d;
+  --color-ink: #1f1a3d; --color-ink2: #2c2650; --color-brand-deep: #1f1a3d; --color-brand-ink: #1f1a3d;
+  --color-on-amber: #1f1a3d; --color-accent-hover: #1f1a3d; --color-focus: #1f1a3d; --color-on-forest: #1f1a3d;
+  --color-plum: #3b3463; --color-muted: #5c5778; --color-silver: #5c5778;
+  --color-sage: #0f6e66; --color-olive: #0f6e66; --color-lavender: #0f6e66; --color-leaf: #0f6e66;
+  --color-brand: #0f6e66; --color-rose: #0f6e66; --color-support: #0f6e66; --color-sage-num: #0f6e66;
+  --color-brand-hover: #0a4d47; --color-sage-ink: #0a4d47; --color-sage-deep: #0a4d47; --color-on-wine: #0a4d47;
+  --color-accent-wash: #bfe3de; --color-rose-wash: #bfe3de; --color-mist: #bfe3de; --color-forest-surface: #bfe3de;
+  --color-mist-deep: #e2f2ef; --color-moss: #e2f2ef; --color-sand: #e2f2ef;
+  --color-amber: #ff5a36; --color-cta: #ff5a36; --color-highlight: #ff5a36; --color-cta-hover: #ff7a5c;
+  --color-accent: #b93a12; --color-warn: #b93a12;
+  --color-line: rgba(31, 26, 61, 0.14); --color-line2: rgba(31, 26, 61, 0.3);
+}
+/* Marigold Mela: cream paper, plum ink, magenta, marigold action */
+html[data-palette="mela"] {
+  --color-ivory: #fff9ee; --color-canvas: #fff9ee; --color-butter: #fff9ee; --color-vanilla: #fff9ee;
+  --color-forest: #fdecd0; --color-ivy: #fdecd0; --color-on-dark: #fff9ee; --color-on-cta: #fff9ee;
+  --color-almond: #fdecd0; --color-surface: #fdecd0; --color-raised: #fdecd0; --color-recess: #fff9ee;
+  --color-espresso: #2a0f2e; --color-deep-plum: #2a0f2e; --color-cherry: #2a0f2e; --color-mulberry: #2a0f2e;
+  --color-ink: #2a0f2e; --color-ink2: #3a1a3f; --color-brand-deep: #2a0f2e; --color-brand-ink: #2a0f2e;
+  --color-on-amber: #2a0f2e; --color-accent-hover: #2a0f2e; --color-focus: #2a0f2e; --color-on-forest: #2a0f2e;
+  --color-plum: #4c2a50; --color-muted: #6c5370; --color-silver: #6c5370;
+  --color-sage: #a8285f; --color-olive: #a8285f; --color-lavender: #a8285f; --color-leaf: #a8285f;
+  --color-brand: #a8285f; --color-rose: #a8285f; --color-support: #a8285f; --color-sage-num: #a8285f;
+  --color-brand-hover: #7a1a44; --color-sage-ink: #7a1a44; --color-sage-deep: #7a1a44; --color-on-wine: #7a1a44;
+  --color-accent-wash: #f4c9d9; --color-rose-wash: #f4c9d9; --color-mist: #f4c9d9; --color-forest-surface: #f4c9d9;
+  --color-mist-deep: #fbe7ee; --color-moss: #fbe7ee; --color-sand: #fbe7ee;
+  --color-amber: #ffb020; --color-cta: #ffb020; --color-highlight: #ffb020; --color-cta-hover: #ffc24d;
+  --color-accent: #9a3412; --color-warn: #9a3412;
+  --color-line: rgba(42, 15, 46, 0.14); --color-line2: rgba(42, 15, 46, 0.3);
+}
+/* Mint and Tangerine: cool paper, deep teal ink, mint, tangerine action */
+html[data-palette="mint"] {
+  --color-ivory: #f5f7f2; --color-canvas: #f5f7f2; --color-butter: #f5f7f2; --color-vanilla: #f5f7f2;
+  --color-forest: #e4ede5; --color-ivy: #e4ede5; --color-on-dark: #f5f7f2; --color-on-cta: #f5f7f2;
+  --color-almond: #e4ede5; --color-surface: #e4ede5; --color-raised: #e4ede5; --color-recess: #f5f7f2;
+  --color-espresso: #10282b; --color-deep-plum: #10282b; --color-cherry: #10282b; --color-mulberry: #10282b;
+  --color-ink: #10282b; --color-ink2: #1a3539; --color-brand-deep: #10282b; --color-brand-ink: #10282b;
+  --color-on-amber: #10282b; --color-accent-hover: #10282b; --color-focus: #10282b; --color-on-forest: #10282b;
+  --color-plum: #2c4a4e; --color-muted: #4d6366; --color-silver: #4d6366;
+  --color-sage: #1e6b5c; --color-olive: #1e6b5c; --color-lavender: #1e6b5c; --color-leaf: #1e6b5c;
+  --color-brand: #1e6b5c; --color-rose: #1e6b5c; --color-support: #1e6b5c; --color-sage-num: #1e6b5c;
+  --color-brand-hover: #134a40; --color-sage-ink: #134a40; --color-sage-deep: #134a40; --color-on-wine: #134a40;
+  --color-accent-wash: #b9dccf; --color-rose-wash: #b9dccf; --color-mist: #b9dccf; --color-forest-surface: #b9dccf;
+  --color-mist-deep: #deefe8; --color-moss: #deefe8; --color-sand: #deefe8;
+  --color-amber: #ff7a1a; --color-cta: #ff7a1a; --color-highlight: #ff7a1a; --color-cta-hover: #ff954a;
+  --color-accent: #ad4a07; --color-warn: #ad4a07;
+  --color-line: rgba(16, 40, 43, 0.14); --color-line2: rgba(16, 40, 43, 0.3);
+}
+
+/* the palette switcher on /preview: a small espresso tab at the right edge, above the bar of five */
+.vc-palette {
+  position: fixed;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 47;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font: 600 13px/1 var(--font-sans);
+}
+@media (max-width: 760px) {
+  .vc-palette {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+}
+.vc-palette__toggle,
+.vc-palette__list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-espresso);
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+}
+.vc-palette__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+.vc-palette__list button {
+  width: 100%;
+}
+.vc-palette__list button[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+.vc-palette__swatch {
+  display: inline-flex;
+}
+.vc-palette__swatch i {
+  width: 12px;
+  height: 18px;
+  outline: 1px solid rgba(0, 0, 0, 0.15);
 }

@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+/**
+ * Palette trials on /preview (2026-12-19): flip the whole site between the current palette and three
+ * new ones, on a phone or a laptop. The choice is kept in this browser; nothing changes on /home.
+ */
+const options = [
+  { id: "", label: "Now", swatch: ["#f7f2e8", "#2a1b13", "#3a442b", "#d5851f"] },
+  { id: "goa", label: "Goa Sunset", swatch: ["#fff6ec", "#1f1a3d", "#0f6e66", "#ff5a36"] },
+  { id: "mela", label: "Marigold Mela", swatch: ["#fff9ee", "#2a0f2e", "#a8285f", "#ffb020"] },
+  { id: "mint", label: "Mint and Tangerine", swatch: ["#f5f7f2", "#10282b", "#1e6b5c", "#ff7a1a"] },
+] as const;
+
+const KEY = "vc:palette";
+const noop = () => () => {};
+
+export function PaletteSwitcher() {
+  const saved = useSyncExternalStore(
+    noop,
+    () => localStorage.getItem(KEY) ?? "",
+    () => "",
+  );
+  const [pick, setPick] = useState<string | null>(null);
+  const current = pick ?? saved;
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (current) root.dataset.palette = current;
+    else delete root.dataset.palette;
+    return () => {
+      delete root.dataset.palette;
+    };
+  }, [current]);
+
+  const choose = (id: string) => {
+    setPick(id);
+    if (id) localStorage.setItem(KEY, id);
+    else localStorage.removeItem(KEY);
+  };
+  const now = options.find((o) => o.id === current) ?? options[0];
+
+  return (
+    <div className="vc-palette" data-open={open ? "" : undefined}>
+      {open && (
+        <ul className="vc-palette__list" aria-label="Try a palette">
+          {options.map((o) => (
+            <li key={o.id || "now"}>
+              <button type="button" aria-pressed={o.id === current} onClick={() => choose(o.id)}>
+                <span className="vc-palette__swatch" aria-hidden="true">
+                  {o.swatch.map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                {o.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="vc-palette__toggle" aria-expanded={open} onClick={() => setOpen((x) => !x)}>
+        <span className="vc-palette__swatch" aria-hidden="true">
+          {now.swatch.map((c) => (
+            <i key={c} style={{ background: c }} />
+          ))}
+        </span>
+        Palette: {now.label}
+      </button>
+    </div>
+  );
+}

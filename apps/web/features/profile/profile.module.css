@@ -107,11 +107,11 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: #2a1b13;
-  color: #f7f2e8;
+  background: var(--color-espresso);
+  color: var(--color-ivory);
 }
 .viewer::backdrop {
-  background: #2a1b13;
+  background: var(--color-espresso);
 }
 .viewer:focus {
   outline: none;
@@ -144,7 +144,7 @@
 .bar i {
   display: block;
   height: 100%;
-  background: #f7f2e8;
+  background: var(--color-ivory);
   transform-origin: left;
 }
 .bar i[data-state="done"] {
@@ -634,8 +634,8 @@
   max-width: 13rem;
   transform: none !important;
   text-align: left;
-  background: #f7f2e8 !important;
-  color: #2a1b13 !important;
+  background: var(--color-ivory) !important;
+  color: var(--color-espresso) !important;
 }
 .coverVibey figcaption::before {
   top: 14px !important;
