@@ -4,7 +4,6 @@ import { Suspense, useState, type ReactNode } from "react";
 import { FlagSheet } from "@/features/trust/FlagSheet";
 import { StaySafe } from "@/features/trust/StaySafe";
 import { Events } from "@/features/club/Events";
-import { CommunityFromDoor } from "@/features/club/MovedTabs";
 import s from "@/features/club/club.module.css";
 import { OnYourDates } from "@/features/connect/OnYourDates";
 import { ExploreHub } from "@/features/explore/ExploreHub";
@@ -47,16 +46,9 @@ export function HomeMore({
       >
         {open("vibers-like-you", "III", "Vibers like you", "/home/chapter-discover.webp", 0.55)}
         <OnYourDates inline />
-        <section
-          id="community"
-          aria-label="Community"
-          className={`${s.club} ${s.night} scroll-mt-6 pt-10`}
-        >
-          {/* reads the URL (a vibe from the door), which needs a Suspense boundary for static rendering */}
-          <Suspense>
-            <CommunityFromDoor />
-          </Suspense>
-        </section>
+        {/* The old Like/Pass/Save deck (Community, a WebGL gallery) used to follow here. It froze phones
+            for over a minute when this tab opened, and ARPIT dropped swiping on 2026-12-07, so it's
+            left out; OnYourDates already ends with "Vibers like you, anywhere". */}
       </section>
       )}
 
