@@ -18,6 +18,7 @@ import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { WhoJoins } from "@/features/trust/WhoJoins";
+import { LiveClub } from "@/features/live/LiveClub";
 import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
@@ -87,6 +88,8 @@ export function HomeSections({
       {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
       {opener?.("your-vibe", "I", "Your vibe")}
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
+        {/* /preview only: Live club, what is happening in the club right now (2026-12-19) */}
+        <LiveClub />
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <Perched tab="your-vibe">
         <div className="grid items-start gap-5 md:grid-cols-3">

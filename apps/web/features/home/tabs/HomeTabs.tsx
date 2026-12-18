@@ -9,6 +9,7 @@ import t from "./tabs.module.css";
 import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
 import { SectionHead } from "@/features/polish/SectionHead";
+import { LivePill } from "@/features/live/LiveClub";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -191,6 +192,8 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
         ))}
       </div>
 
+      {/* /preview only: the floating Live pill (2026-12-19) */}
+      <LivePill hidden={active === "plans"} />
       <div ref={scroller} className={t.scroller}>
         <div key={active} id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className={t.panel}>
           {active === "plans" || active === "vibers-like-you" || active === "events" || active === "explore" || active === "safe" ? (

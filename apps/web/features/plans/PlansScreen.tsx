@@ -10,6 +10,8 @@ import { VibeyEmpty as Empty } from "@/features/vibey3d/moments";
 import { FlagSheet } from "@/features/trust/FlagSheet";
 import { VerifiedBadge } from "@/features/trust/bits";
 import { WhoJoins } from "@/features/trust/WhoJoins";
+import { LiveClub } from "@/features/live/LiveClub";
+import { liveSpotsLeft, useLive } from "@/features/live/live";
 import { NearbyPlans } from "@/features/trust/NearbyPlans";
 import { genderOf, iApprove, journeyActions, propertyAt, sampleAskers, useJourney } from "@/lib/demo/journey";
 import { firstName, viberById } from "@/lib/demo/people";
@@ -59,6 +61,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   );
 
   const plans = useMemo(() => (now ? allPlans(s, now) : []), [s, now]);
+  // /preview: sample Vibers joining live take spots too (empty elsewhere)
+  const live = useLive();
   const mine = plans.filter((p) => isIn(s, p)).sort((a, b) => a.startsAt - b.startsAt);
   const midnight = useMemo(() => {
     const d = new Date(now);
@@ -110,6 +114,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
             before anyone has seen a plan (2026-12-19) */}
       </div>
 
+      {/* /preview only: the plans you can still make today, live (2026-12-19) */}
+      <LiveClub title="Starting soon" />
       {polish ? (
         <FoldParts
           defaultOpen="open"
@@ -170,7 +176,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         ) : (
           <ul className="border-t border-line">
             {open.map((p) => (
-              <PlanRow key={p.id} plan={p} now={now} left={spotsLeft(s, p)} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
+              <PlanRow key={p.id} plan={p} now={now} left={liveSpotsLeft(spotsLeft(s, p), isIn(s, p) ? undefined : live.extra[p.id])} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
             ))}
           </ul>
         )}
@@ -233,7 +239,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         ) : (
           <ul className="border-t border-line">
             {open.map((p) => (
-              <PlanRow key={p.id} plan={p} now={now} left={spotsLeft(s, p)} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
+              <PlanRow key={p.id} plan={p} now={now} left={liveSpotsLeft(spotsLeft(s, p), isIn(s, p) ? undefined : live.extra[p.id])} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
             ))}
           </ul>
         )}
