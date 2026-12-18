@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
+import { useInPreview } from "@/features/polish/polish";
 import type { HomeTabId } from "@/features/home/tabs/sections";
 
 export type FoldPart = { id: string; title: string; line: string; node: ReactNode };
@@ -22,7 +23,64 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
   return <Folds {...props} />;
 }
 
-function Folds({ parts, label, inline = false, defaultOpen }: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
+function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
+  // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
+  const preview = useInPreview();
+  return preview ? <OpenParts {...props} /> : <Folded {...props} />;
+}
+
+/** Every part open, one after another, with a sticky row of jump links that marks the part in view */
+function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
+  const [inView, setInView] = useState(parts[0]?.id);
+  useEffect(() => {
+    const els = parts.map((p) => document.getElementById(`part-${p.id}`)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (hit) setInView(hit.target.id.slice(5));
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [parts]);
+  return (
+    <div>
+      <nav
+        aria-label={label}
+        className={`sticky z-20 -mx-1 flex gap-2 overflow-x-auto bg-canvas px-1 py-2 ${inline ? "top-[var(--home-stick,0px)]" : "top-[68px] md:top-[88px]"}`}
+      >
+        {parts.map((p) => (
+          <a
+            key={p.id}
+            href={`#part-${p.id}`}
+            aria-current={inView === p.id ? "location" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(`part-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-ink px-4 font-display text-[0.95rem] font-bold no-underline transition-colors ${
+              inView === p.id ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5"
+            }`}
+          >
+            {p.title}
+          </a>
+        ))}
+      </nav>
+      {parts.map((p) => (
+        <section key={p.id} id={`part-${p.id}`} aria-labelledby={`part-${p.id}-h`} className="scroll-mt-[calc(var(--home-stick,0px)+72px)] pt-6">
+          <h3 id={`part-${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.7rem]">
+            {p.title}
+          </h3>
+          <p className="mt-1 mb-4 text-[0.9rem] text-ink2">{p.line}</p>
+          {p.node}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Folded({ parts, label, inline = false, defaultOpen }: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
   // the part that shows real things (plans, events, people) starts open, so a phone sees them
   // without a hunt (2026-12-19); the rest stay folded beside it
   const [open, setOpen] = useState<string | null>(defaultOpen ?? null);
