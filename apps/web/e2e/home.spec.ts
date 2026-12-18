@@ -41,13 +41,33 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
   await expect(tabs.getByRole("tab", { name: /This week/ })).toHaveAttribute("aria-selected", "true");
   // each still has its own page, where its line in the contents is the current page
   await page.goto("/events");
-  await expect(nav.getByRole("link", { name: "Events", exact: true })).toHaveAttribute("aria-current", "page");
+  // (phones hide the docked list; the bar of five takes its place)
+  if (page.viewportSize()!.width > 760) await expect(nav.getByRole("link", { name: "Events", exact: true })).toHaveAttribute("aria-current", "page");
   // the wordmark goes back to Home
   await page.getByRole("link", { name: "Vibers Club" }).click();
   await expect(page.getByRole("heading", { name: /Spaces for curious people/, level: 1 })).toBeAttached();
 });
 
-test("on Home the contents sit centred, dock in the corner on scroll, and come back at the top", async ({ page }) => {
+test("on phones a bar of five along the foot reaches Plans, Vibers, Chats and your profile", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "phones only");
+  await page.goto("/events");
+  const bar = page.getByRole("navigation", { name: "Shortcuts" });
+  await bar.getByRole("link", { name: "Plans" }).click();
+  await expect(page).toHaveURL(/\/home#plans$/);
+  await expect(page.getByRole("tablist", { name: "Chapters of Home" }).getByRole("tab", { name: /Quick plans/ })).toHaveAttribute("aria-selected", "true");
+  // on Home the bar opens a tab in place
+  await bar.getByRole("link", { name: "Vibers" }).click();
+  await expect(page.getByRole("tablist", { name: "Chapters of Home" }).getByRole("tab", { name: /Vibers like you/ })).toHaveAttribute("aria-selected", "true");
+  await expect(bar.getByRole("link", { name: "Vibers" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("link", { name: /^Chats/ }).click();
+  await expect(page).toHaveURL(/\/inbox/);
+  await bar.getByRole("link", { name: "You" }).click();
+  await expect(page.getByRole("heading", { name: "Riya", level: 1 })).toBeVisible();
+});
+
+test("on Home the contents sit centred, dock in the corner on scroll, and come back at the top", async ({ page }, info) => {
+  // on phones the bar of five along the foot takes the place of the docked strip (2026-12-19)
+  test.skip(info.project.name === "phone", "phones dock the bar of five instead");
   await page.goto("/home");
   const list = page.getByRole("navigation", { name: "Main" }).getByRole("list");
   const viewport = page.viewportSize()!;
@@ -87,19 +107,23 @@ test("your initial opens your profile; the gear opens settings", async ({ page }
     await expect(page.getByRole("heading", { name: h }).first()).toBeVisible();
 });
 
-test("the bell on Home holds notifications and chats", async ({ page }) => {
+test("the bell on Home holds notifications and chats", async ({ page }, info) => {
+  // on phones the bell is Chats in the bar of five along the foot (2026-12-19)
+  const phone = info.project.name === "phone";
+  const bar = page.getByRole("navigation", { name: "Shortcuts" });
   await page.goto("/events/sunrise-jogini");
   await page.getByRole("button", { name: "Join", exact: true }).click();
   await page.goto("/home");
-  const bell = page.getByRole("link", { name: /Chats and notifications, \d+ new/ });
+  const bell = phone ? bar.getByRole("link", { name: /Chats, \d+ new/ }) : page.getByRole("link", { name: /Chats and notifications, \d+ new/ });
   await bell.click();
   const notes = page.getByRole("list", { name: "Notifications" });
   await expect(notes.getByText(/wants to connect/).first()).toBeVisible();
   await expect(notes.getByText(/Sunrise walk to Jogini falls is (tomorrow|today)/)).toBeVisible();
   // seen now: the count goes once you have looked
   await page.goto("/home");
-  await expect(page.getByRole("link", { name: "Chats and notifications" })).toBeVisible();
-  await page.getByRole("link", { name: "Chats and notifications" }).click();
+  const seen = phone ? bar.getByRole("link", { name: "Chats", exact: true }) : page.getByRole("link", { name: "Chats and notifications" });
+  await expect(seen).toBeVisible();
+  await seen.click();
   await page.getByRole("tab", { name: "Chats" }).click();
   const group = page.getByRole("link", { name: /Sunrise walk to Jogini falls/ }).filter({ hasText: "Group" });
   await group.first().click();

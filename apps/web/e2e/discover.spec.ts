@@ -50,7 +50,9 @@ test("changing your dates changes who is here", async ({ page }) => {
   await expect(page.getByText(/Nobody on these dates yet/)).toBeVisible();
 });
 
-test("the main navigation stays reachable", async ({ page }) => {
+test("the main navigation stays reachable", async ({ page }, info) => {
+  // on phones the bar of five along the foot is the way around (2026-12-19)
+  test.skip(info.project.name === "phone", "covered by the bar of five test in home.spec");
   const nav = page.getByRole("navigation", { name: "Main" });
   // Explore is a chapter of Home now: the link takes you there
   await nav.getByRole("link", { name: "Explore" }).click();

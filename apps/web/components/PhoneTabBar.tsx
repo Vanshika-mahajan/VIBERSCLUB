@@ -66,11 +66,18 @@ export function PhoneTabBar() {
   };
 
   return (
-    <nav className="vc-tabbar" aria-label="Main">
+    <nav className="vc-tabbar" aria-label="Shortcuts">
       {items.map((it) => {
         const on = current(it);
         return (
-          <Link key={it.id} href={it.href} onClick={onClick(it)} aria-current={on ? "page" : undefined} className="vc-tabbar__item">
+          <Link
+            key={it.id}
+            href={it.href}
+            onClick={onClick(it)}
+            aria-current={on ? "page" : undefined}
+            aria-label={it.id === "chats" && count > 0 ? `Chats, ${count} new` : undefined}
+            className="vc-tabbar__item"
+          >
             <span className="vc-tabbar__icon" aria-hidden="true">
               {it.id === "you" ? (
                 <Avatar name={me.name} size={26} />
@@ -81,12 +88,9 @@ export function PhoneTabBar() {
                   strokeWidth={on ? 2.2 : 1.7}
                 />
               )}
-              {it.id === "chats" && count > 0 && <span className="vc-tabbar__badge">{count > 9 ? "9+" : count}</span>}
+              {it.id === "chats" && count > 0 && <span className="vc-tabbar__badge" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
             </span>
-            <span className="vc-tabbar__label">
-              {it.label}
-              {it.id === "chats" && count > 0 && <span className="sr-only">, {count} new</span>}
-            </span>
+            <span className="vc-tabbar__label">{it.label}</span>
           </Link>
         );
       })}
