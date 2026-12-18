@@ -672,7 +672,8 @@ body::after {
 }
 /* numbered rows on a band: the numeral in amber on hover, the arrow in a thin square */
 .vc-panel .vc-num {
-  color: rgb(247 242 232 / 0.6);
+  /* 0.85, not 0.6: the numerals failed AA contrast on the olive band once Club now showed Day plans open (2026-12-19) */
+  color: rgb(247 242 232 / 0.85);
   transition: color 0.3s;
 }
 .vc-panel a:hover .vc-num {
