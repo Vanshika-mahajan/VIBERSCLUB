@@ -27,7 +27,7 @@ const GIRL = { x: 194, y: 80, w: 657, h: 775 },
  *   5. chapter I, Your vibe, rises                                          p .80 to .98
  * Scrolling back plays it in reverse. With reduced motion it is a still: the Earth and chapter I.
  */
-export function Opening({ line }: { line?: string } = {}) {
+export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vibe" }: { line?: string; num?: string; word?: string } = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -190,10 +190,10 @@ export function Opening({ line }: { line?: string } = {}) {
           Viber
         </span>
         <p ref={num} className={s.num} aria-hidden="true">
-          I
+          {numeral}
         </p>
         <h2 ref={word} className={s.word} aria-hidden="true">
-          Your vibe
+          {chapterWord}
         </h2>
         <div ref={aside} className={s.aside} aria-hidden="true">
           {line ? (

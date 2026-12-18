@@ -25,8 +25,65 @@ const items: Item[] = [
  * most, each a thumb-sized target. It takes the place of the strip of eight chapters, and brings
  * Chats and your profile down from the top line into reach.
  */
+const previewItems: Item[] = [
+  { id: "home", label: "Home", href: "/preview" },
+  { id: "plans", label: "Plans", href: "/preview#plans", tab: "plans" },
+  { id: "vibers", label: "Vibers", href: "/preview#vibers-like-you", tab: "vibers-like-you" },
+  { id: "chats", label: "Chats", href: "/inbox" },
+  { id: "you", label: "You", href: "/preview/profile" },
+];
+
 export function PhoneTabBar() {
   const pathname = usePathname();
+  // on /preview (Club now as Home, 2026-12-19) the bar opens the preview screens
+  if (pathname === "/preview") return <PreviewBar />;
+  return <HomeBar pathname={pathname} />;
+}
+
+/** on Club now, Plans and Vibers jump to their chapter on the same page */
+function PreviewBar() {
+  const me = useDemo((s) => s.me);
+  const count = useBellCount();
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(location.hash.slice(1));
+    read();
+    addEventListener("hashchange", read);
+    addEventListener(TAB_CHANGED, read);
+    return () => {
+      removeEventListener("hashchange", read);
+      removeEventListener(TAB_CHANGED, read);
+    };
+  }, []);
+  return (
+    <nav className="vc-tabbar" aria-label="Shortcuts">
+      {previewItems.map((it) => {
+        const on = it.tab ? hash === it.tab : it.id === "home" && hash !== "plans" && hash !== "vibers-like-you";
+        return (
+          <Link
+            key={it.id}
+            href={it.href}
+            onClick={(e) => {
+              if (!it.tab && it.id !== "home") return;
+              e.preventDefault();
+              if (it.tab) window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: it.tab }));
+              else scrollTo({ top: 0, behavior: "smooth" });
+              setHash(it.tab ?? "");
+            }}
+            aria-current={on ? "page" : undefined}
+            aria-label={it.id === "chats" && count > 0 ? `Chats, ${count} new` : undefined}
+            className="vc-tabbar__item"
+          >
+            <BarIcon id={it.id} name={me.name} count={count} on={on} />
+            <span className="vc-tabbar__label">{it.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function HomeBar({ pathname }: { pathname: string }) {
   const me = useDemo((s) => s.me);
   const count = useBellCount();
   const [hash, setHash] = useState("");
@@ -78,22 +135,28 @@ export function PhoneTabBar() {
             aria-label={it.id === "chats" && count > 0 ? `Chats, ${count} new` : undefined}
             className="vc-tabbar__item"
           >
-            <span className="vc-tabbar__icon" aria-hidden="true">
-              {it.id === "you" ? (
-                <Avatar name={me.name} size={26} />
-              ) : (
-                <HugeiconsIcon
-                  icon={it.id === "home" ? Home01Icon : it.id === "plans" ? CampfireIcon : it.id === "vibers" ? UserGroupIcon : BubbleChatIcon}
-                  size={24}
-                  strokeWidth={on ? 2.2 : 1.7}
-                />
-              )}
-              {it.id === "chats" && count > 0 && <span className="vc-tabbar__badge" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
-            </span>
+            <BarIcon id={it.id} name={me.name} count={count} on={on} />
             <span className="vc-tabbar__label">{it.label}</span>
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+function BarIcon({ id, name, count, on }: { id: string; name: string; count: number; on: boolean }) {
+  return (
+    <span className="vc-tabbar__icon" aria-hidden="true">
+      {id === "you" ? (
+        <Avatar name={name} size={26} />
+      ) : (
+        <HugeiconsIcon
+          icon={id === "home" ? Home01Icon : id === "plans" ? CampfireIcon : id === "vibers" ? UserGroupIcon : BubbleChatIcon}
+          size={24}
+          strokeWidth={on ? 2.2 : 1.7}
+        />
+      )}
+      {id === "chats" && count > 0 && <span className="vc-tabbar__badge" aria-hidden="true">{count > 9 ? "9+" : count}</span>}
+    </span>
   );
 }

@@ -8,7 +8,7 @@ import { portrait } from "@/features/club/shared";
 import { HealthStatus } from "@/components/HealthStatus";
 import { Section } from "@/components/ui";
 import { Chapter } from "./Chapter";
-import { usePolish } from "@/features/polish/polish";
+import { useInPreview, usePolish } from "@/features/polish/polish";
 import { Promise as ClubPromise } from "@/features/polish/Promise";
 import { VerifiedBand } from "@/features/polish/VerifiedBand";
 import { EventCard } from "@/features/events/EventCard";
@@ -232,13 +232,17 @@ export function HomeSections({
 /** one of Your vibe's cards: its number, title and a line saying what it is for; the title folds it open and shut */
 function Card({ n, title, id, tone, line, className = "", children }: { n: string; title: string; id: string; tone: "espresso" | "sage" | "ink"; line: string; className?: string; children: ReactNode }) {
   // shut when the tab opens, so the three titles read at a glance (ARPIT, 2026-12-09)
-  const [open, setOpen] = useState(false);
+  // on /preview nothing folds (ARPIT, 2026-12-19): the card stays open and its title is just a title
+  const preview = useInPreview();
+  const [shut, setOpen] = useState(false);
+  const open = preview || shut;
   const look = tone === "espresso" ? "bg-espresso text-ivory" : tone === "sage" ? "bg-sage text-ivory" : "bg-ivory text-ink";
   const sub = tone === "ink" ? "text-ink2" : "text-ivory/85";
   return (
     <article aria-labelledby={`${id}-title`} className={`flex flex-col border-2 border-ink bg-canvas ${className}`}>
       <h2 id={`${id}-title`} className={`m-0 ${look} ${open ? "border-b-2 border-ink" : ""}`}>
-        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left md:px-6">
+        {preview ? (
+          <div className="flex w-full items-start gap-3 px-5 py-3 text-left md:px-6">
           <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
             {n}
           </span>
@@ -246,10 +250,28 @@ function Card({ n, title, id, tone, line, className = "", children }: { n: strin
             <span className="block font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">{title}</span>
             <span className={`mt-1.5 block font-sans text-[0.82rem] leading-snug font-normal ${sub}`}>{line}</span>
           </span>
-          <span className={`mt-0.5 shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
-            ⌄
+          {!preview && (
+            <span className={`mt-0.5 shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
+              ⌄
+            </span>
+          )}
+        </div>
+        ) : (
+          <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left md:px-6">
+          <span className="font-display text-[1.4rem] leading-none font-bold" aria-hidden="true">
+            {n}
           </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[1.25rem] leading-none font-bold tracking-[-0.02em]">{title}</span>
+            <span className={`mt-1.5 block font-sans text-[0.82rem] leading-snug font-normal ${sub}`}>{line}</span>
+          </span>
+          {!preview && (
+            <span className={`mt-0.5 shrink-0 text-lg leading-none transition-transform duration-300 ${open ? "rotate-180" : ""}`} aria-hidden="true">
+              ⌄
+            </span>
+          )}
         </button>
+        )}
       </h2>
       <div id={`${id}-body`} data-card={id} hidden={!open} className="flex flex-1 flex-col">
         {children}

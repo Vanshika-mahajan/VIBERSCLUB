@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PolishedHome } from "@/features/polish/PolishedHome";
+import { ClubNow } from "@/features/now/ClubNow";
 
 export const metadata: Metadata = { title: "Preview" };
 
-/** Home with the Vibers Connect polish (ARPIT, 2026-12-09), for review before it goes live */
+/** The preview Home is Club now (ARPIT, 2026-12-19): the whole club on one screen. The tabs are at /preview/tabs. */
 export default function PreviewPage() {
-  return <PolishedHome />;
+  return <ClubNow />;
 }

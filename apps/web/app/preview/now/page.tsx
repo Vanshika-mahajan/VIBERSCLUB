@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { ClubNow } from "@/features/now/ClubNow";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Club now (preview)" };
-
-/** One screen with the whole club in view (ARPIT, 2026-12-19: "everything is on the screen for the user") */
+/** Club now became the preview Home */
 export default function ClubNowPage() {
-  return <ClubNow />;
+  redirect("/preview");
 }

@@ -313,3 +313,108 @@ function TabOpener({ id }: { id: HomeTabId }) {
     </>
   );
 }
+
+/**
+ * Club now, on /preview (ARPIT, 2026-12-19: "relocate the old components in a new way"): the same
+ * chapters as the tabs, each with its clip opener and all its parts, one after another on one page.
+ * The row of chapters stays along the top but jumps to a chapter instead of hiding the others, and
+ * marks the one in view.
+ */
+export function HomeChapters({ post }: { post?: ReactNode }) {
+  const [inView, setInView] = useState<HomeTabId>(homeTabs[0].id);
+  const bar = useRef<HTMLElement>(null);
+  const area = useRef<HTMLDivElement>(null);
+  // the top line turns to paper once the row of chapters reaches it, as on Home
+  useEffect(() => {
+    const root = document.documentElement;
+    const tick = () => {
+      const a = area.current;
+      if (a) root.dataset.homeTabs = a.getBoundingClientRect().top <= 70 ? "stuck" : "on";
+    };
+    tick();
+    addEventListener("scroll", tick, { passive: true });
+    return () => {
+      removeEventListener("scroll", tick);
+      delete root.dataset.homeTabs;
+    };
+  }, []);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setInView(hit.target.id.slice(8) as HomeTabId);
+      },
+      { rootMargin: "-25% 0px -70% 0px" },
+    );
+    homeTabs.forEach((x) => {
+      const el = document.getElementById(`chapter-${x.id}`);
+      if (el) io.observe(el);
+    });
+    // the bar of five and old #links ask for a chapter by name
+    const go = (e: Event) => jump(tabFor(String((e as CustomEvent).detail)));
+    addEventListener(OPEN_TAB, go);
+    const fromHash = tabFor(location.hash.slice(1));
+    if (isHomeTab(fromHash)) requestAnimationFrame(() => jump(fromHash, false));
+    return () => {
+      io.disconnect();
+      removeEventListener(OPEN_TAB, go);
+    };
+  }, []);
+  // keep the chapter in view visible in the row
+  useEffect(() => {
+    const b = bar.current;
+    const on = b?.querySelector<HTMLElement>(`[data-tab="${inView}"]`);
+    if (b && on && b.scrollWidth > b.clientWidth) b.scrollTo({ left: on.offsetLeft - 16, behavior: "smooth" });
+  }, [inView]);
+
+  const opener = (id: HomePart | MorePart) => <TabOpener id={id} />;
+  return (
+    <div ref={area} className={`vc-bleed ${t.area}`}>
+      <nav ref={bar} className={t.bar} aria-label="Chapters of the club">
+        {homeTabs.map((x) => (
+          <a
+            key={x.id}
+            href={`#${x.id}`}
+            data-tab={x.id}
+            aria-current={x.id === inView ? "location" : undefined}
+            className={t.tab}
+            onClick={(e) => {
+              e.preventDefault();
+              jump(x.id);
+            }}
+          >
+            <i className={t.tabN} aria-hidden="true">
+              {x.n}
+            </i>
+            {x.label}
+          </a>
+        ))}
+      </nav>
+      {homeTabs.map((x) => (
+        <section key={x.id} id={`chapter-${x.id}`} aria-label={x.label} className={`${t.panel} ${t.chapter}`} style={STICK}>
+          {x.id === "plans" || x.id === "vibers-like-you" || x.id === "events" || x.id === "explore" || x.id === "safe" ? (
+            <HomeMore only={x.id} opener={opener} />
+          ) : (
+            <HomeSections only={x.id} post={post} opener={opener} />
+          )}
+        </section>
+      ))}
+      <PolishFooter onOpen={(id) => jump(id)} />
+    </div>
+  );
+}
+
+// parts' sticky rows ride under the top line and the row of chapters
+const STICK = { ["--home-stick" as string]: "calc(68px + 49px + env(safe-area-inset-top))" };
+
+function jump(id: string, smooth = true) {
+  const el = document.getElementById(`chapter-${id}`);
+  if (!el) return;
+  const top = () => el.getBoundingClientRect().top + scrollY - 68 - 49;
+  // a jump is instant (the chapters above grow as their pictures load, which throws a long smooth
+  // scroll off its mark), then corrected once those pictures have settled
+  scrollTo({ top: top(), behavior: "auto" });
+  setTimeout(() => scrollTo({ top: top(), behavior: smooth && !reduced() ? "smooth" : "auto" }), 350);
+  history.replaceState(null, "", `#${id}`);
+  dispatchEvent(new Event(TAB_CHANGED));
+}

@@ -18,7 +18,8 @@ export function AppNav() {
     <>
       <TopBar />
       {/* the simplified Home demo has its own five steps instead of the contents */}
-      {!pathname.startsWith("/home-v2") && <Contents />}
+      {/* on the /preview Home (Club now, 2026-12-19) its own row of chapters takes the contents' place */}
+      {pathname !== "/preview" && !pathname.startsWith("/home-v2") && <Contents />}
       <PhoneTabBar />
       {/* palette trials, /preview only (2026-12-19) */}
       {pathname.startsWith("/preview") && <PaletteSwitcher />}

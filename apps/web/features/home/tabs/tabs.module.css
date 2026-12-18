@@ -377,3 +377,14 @@
     font-size: 12px;
   }
 }
+
+/* Club now (/preview, 2026-12-19): every chapter on one page, the row jumps and marks the one in view */
+.tab[aria-current="location"] {
+  color: var(--color-ink);
+}
+.tab[aria-current="location"]::after {
+  transform: none;
+}
+.chapter {
+  padding-bottom: 56px;
+}

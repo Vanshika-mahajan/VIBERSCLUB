@@ -31,19 +31,21 @@ function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defa
 
 /** Every part open, one after another, with a sticky row of jump links that marks the part in view */
 function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
+  // ids carry the group's name: several groups share one page on Club now (two have a part "mine")
+  const pre = `part-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-`;
   const [inView, setInView] = useState(parts[0]?.id);
   useEffect(() => {
-    const els = parts.map((p) => document.getElementById(`part-${p.id}`)).filter((e): e is HTMLElement => !!e);
+    const els = parts.map((p) => document.getElementById(pre + p.id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver(
       (entries) => {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setInView(hit.target.id.slice(5));
+        if (hit) setInView(hit.target.id.slice(pre.length));
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, [parts]);
+  }, [parts, pre]);
   return (
     <div>
       <nav
@@ -53,11 +55,11 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
         {parts.map((p) => (
           <a
             key={p.id}
-            href={`#part-${p.id}`}
+            href={`#${pre}${p.id}`}
             aria-current={inView === p.id ? "location" : undefined}
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById(`part-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              document.getElementById(pre + p.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
             className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-ink px-4 font-display text-[0.95rem] font-bold no-underline transition-colors ${
               inView === p.id ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5"
@@ -68,8 +70,8 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
         ))}
       </nav>
       {parts.map((p) => (
-        <section key={p.id} id={`part-${p.id}`} aria-labelledby={`part-${p.id}-h`} className="scroll-mt-[calc(var(--home-stick,0px)+72px)] pt-6">
-          <h3 id={`part-${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.7rem]">
+        <section key={p.id} id={pre + p.id} aria-labelledby={`${pre}${p.id}-h`} className="scroll-mt-[calc(var(--home-stick,0px)+72px)] pt-6">
+          <h3 id={`${pre}${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.7rem]">
             {p.title}
           </h3>
           <p className="mt-1 mb-4 text-[0.9rem] text-ink2">{p.line}</p>

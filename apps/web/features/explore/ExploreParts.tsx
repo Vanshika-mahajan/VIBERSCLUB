@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Explore } from "@/features/club/Explore";
 import { VerifiedPlaces } from "@/features/trust/VerifiedPlaces";
+import { FoldParts } from "@/components/FoldParts";
+import { useInPreview } from "@/features/polish/polish";
 
 type PartId = "places" | "posts-like-yours" | "stay";
 
@@ -29,6 +31,23 @@ const PARTS: { id: PartId; title: string; line: string }[] = [
  * beside it (a column on wide screens, a row above on phones), so you can jump between them.
  */
 export function ExploreParts({ inline = false }: { inline?: boolean }) {
+  // on /preview nothing folds (ARPIT, 2026-12-19): the three parts open, one after another
+  const preview = useInPreview();
+  if (preview)
+    return (
+      <FoldParts
+        label="Parts of Explore"
+        inline={inline}
+        parts={PARTS.map((p) => ({
+          ...p,
+          node: p.id === "places" ? <Explore only="places" /> : p.id === "posts-like-yours" ? <Explore only="posts" /> : <VerifiedPlaces bare />,
+        }))}
+      />
+    );
+  return <FoldedExplore inline={inline} />;
+}
+
+function FoldedExplore({ inline }: { inline: boolean }) {
   // Places to visit starts open, so a phone sees real places at once (2026-12-19)
   const [open, setOpen] = useState<PartId | null>("places");
   const toggle = (id: PartId) => setOpen((o) => (o === id ? null : id));
