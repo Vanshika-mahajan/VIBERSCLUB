@@ -1,0 +1,28 @@
+/* Vibey's gold seal on the members' card (/preview only) */
+
+.seal {
+  position: absolute;
+  right: 16px;
+  top: 36px;
+  width: 86px;
+  height: 86px;
+  color: #d9b45a;
+  display: grid;
+  place-items: center;
+}
+.sealRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sealRing text {
+  fill: currentColor;
+  font: 700 7px var(--font-sans);
+  letter-spacing: 0.14em;
+}
+.sealVibey {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+}

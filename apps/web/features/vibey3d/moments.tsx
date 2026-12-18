@@ -4,14 +4,12 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Empty } from "@/components/ui";
 import { useInPreview } from "@/features/polish/polish";
-import { useDemo } from "@/lib/demo/store";
-import { usePlansState } from "@/lib/demo/plans";
+import c from "./covers.module.css";
 
 /*
- * Vibey's three moments on the site (ARPIT, 2026-12-13, ideas 1, 2 and 4), on /preview only:
+ * Vibey's three moments on the site (ARPIT, 2026-12-13, ideas 1 and 2; the corner cheer was removed: "i dont want vibey here"), on /preview only:
  *   loading  - he reads the map while Discover finds Vibers on your dates
  *   empty    - sleepy, in the Cozy sweater, beside a nudge
- *   success  - a cheer when a connection says yes or you get into a plan
  * Calm on purpose: he moves only when something happens. three.js loads only when he shows.
  */
 
@@ -26,7 +24,7 @@ export function VibeyEmpty({ children, quiet = "Quiet here." }: { children: Reac
   if (!preview) return <Empty>{children}</Empty>;
   return (
     <div className="flex flex-col items-center gap-1 rounded-[2px] border border-dashed border-line2 px-6 pt-4 pb-8 text-center text-muted">
-      <Mini pose="sleepy" outfit="cozy" size={128} sitting />
+      <Mini pose="sleepy" outfit="cozy" size={128} frame="sit" />
       <p className="font-display text-lg font-bold text-ink">{quiet}</p>
       <div>{children}</div>
     </div>
@@ -77,42 +75,25 @@ export function VibeyFinding({ watch, children }: { watch: string; children: Rea
   );
 }
 
-type Cheer = { id: number; line: string };
+/* ---------- premium use (ARPIT, 2026-12-15): only the gold seal kept; chapter cover portraits dropped ---------- */
 
-/** watches connections and plans; on /preview a small Vibey cheers in the corner when one lands */
-export function VibeyCheers() {
+/** the gold seal on the members' card (/preview only): a foil Vibey that turns toward your pointer */
+export function VibeySeal() {
   const preview = useInPreview();
-  const connected = useDemo((s) => Object.values(s.connections).filter((c) => c === "connected").length);
-  const joined = usePlansState().joined.length;
-  const last = useRef<{ connected: number; joined: number } | null>(null);
-  const [cheer, setCheer] = useState<Cheer | null>(null);
-
-  useEffect(() => {
-    const prev = last.current;
-    last.current = { connected, joined };
-    if (!preview || !prev) return;
-    let line = "";
-    if (connected > prev.connected) line = "You're connected. Say hi first.";
-    else if (joined > prev.joined) line = "You're in. See you there.";
-    if (!line) return;
-    setCheer({ id: Date.now(), line });
-  }, [preview, connected, joined]);
-
-  useEffect(() => {
-    if (!cheer) return;
-    const t = setTimeout(() => setCheer(null), 3600);
-    return () => clearTimeout(t);
-  }, [cheer]);
-
-  if (!preview || !cheer) return null;
+  if (!preview) return null;
   return (
-    <div
-      key={cheer.id}
-      role="status"
-      className="fixed right-4 bottom-20 z-50 flex items-center gap-2 border border-ink bg-ivory py-1 pr-5 pl-1 md:right-8 md:bottom-8"
-    >
-      <Mini pose="cheer" size={88} />
-      <p className="font-display text-base font-bold text-ink">{cheer.line}</p>
+    <div className={c.seal} aria-hidden="true">
+      <svg className={c.sealRing} viewBox="0 0 100 100">
+        <defs>
+          <path id="vibey-seal-arc" d="M50 50 m-39 0 a39 39 0 1 1 78 0 a39 39 0 1 1 -78 0" />
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" strokeWidth="0.8" />
+        <text>
+          <textPath href="#vibey-seal-arc">VIBERS CLUB · CHECKED MEMBER · 2026 ·</textPath>
+        </text>
+      </svg>
+      <Mini pose="hello" outfit="hoodie" frame="bust" size="70%" far={1.15} tilt gold className={c.sealVibey} />
     </div>
   );
 }

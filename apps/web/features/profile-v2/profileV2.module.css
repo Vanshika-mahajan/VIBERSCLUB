@@ -646,3 +646,8 @@ a.rowTitle:hover {
   color: rgba(42, 27, 19, 0.75);
   vertical-align: middle;
 }
+
+/* /preview: the gold Vibey seal sits at the right, so the name and facts keep clear of it */
+.sealed .cardName {
+  margin-right: 90px;
+}
