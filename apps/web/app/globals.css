@@ -1287,3 +1287,73 @@ html[data-palette="mint"] {
   height: 18px;
   outline: 1px solid rgba(0, 0, 0, 0.15);
 }
+
+
+/* Bolder looks with no beige (/preview only, 2026-12-19; ARPIT: the beige background and the plain look are the problem). */
+/* Night Out: near-black, cream type, lavender, lime action */
+html[data-palette="night"] {
+  --color-ivory: #111015; --color-canvas: #111015; --color-butter: #111015; --color-vanilla: #111015;
+  --color-forest: #1d1b23; --color-ivy: #1d1b23; --color-on-dark: #111015; --color-on-cta: #111015;
+  --color-almond: #1d1b23; --color-surface: #1d1b23; --color-raised: #1d1b23; --color-recess: #111015;
+  --color-espresso: #f5f2ec; --color-deep-plum: #f5f2ec; --color-cherry: #f5f2ec; --color-mulberry: #f5f2ec;
+  --color-ink: #f5f2ec; --color-ink2: #e8e3da; --color-brand-deep: #f5f2ec; --color-brand-ink: #f5f2ec;
+  --color-on-amber: #111015; --color-accent-hover: #f5f2ec; --color-focus: #f5f2ec; --color-on-forest: #f5f2ec;
+  --color-plum: #cfc8bd; --color-muted: #aaa3b5; --color-silver: #aaa3b5;
+  --color-sage: #b69cff; --color-olive: #b69cff; --color-lavender: #b69cff; --color-leaf: #b69cff;
+  --color-brand: #b69cff; --color-rose: #b69cff; --color-support: #b69cff; --color-sage-num: #b69cff;
+  --color-brand-hover: #d6c8ff; --color-sage-ink: #d6c8ff; --color-sage-deep: #d6c8ff; --color-on-wine: #d6c8ff;
+  --color-accent-wash: #3a3150; --color-rose-wash: #3a3150; --color-mist: #3a3150; --color-forest-surface: #3a3150;
+  --color-mist-deep: #2a2537; --color-moss: #2a2537; --color-sand: #2a2537;
+  --color-amber: #c6ff3d; --color-cta: #c6ff3d; --color-highlight: #c6ff3d; --color-cta-hover: #d6ff70;
+  --color-accent: #c6ff3d; --color-warn: #c6ff3d;
+  --color-line: rgba(245, 242, 236, 0.16); --color-line2: rgba(245, 242, 236, 0.34);
+}
+/* Bright White: white, black type, cobalt, red-orange action */
+html[data-palette="white"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f3f1; --color-ivy: #f3f3f1; --color-on-dark: #ffffff; --color-on-cta: #ffffff;
+  --color-almond: #f3f3f1; --color-surface: #f3f3f1; --color-raised: #f3f3f1; --color-recess: #ffffff;
+  --color-espresso: #121212; --color-deep-plum: #121212; --color-cherry: #121212; --color-mulberry: #121212;
+  --color-ink: #121212; --color-ink2: #1d1d1d; --color-brand-deep: #121212; --color-brand-ink: #121212;
+  --color-on-amber: #121212; --color-accent-hover: #121212; --color-focus: #121212; --color-on-forest: #121212;
+  --color-plum: #333333; --color-muted: #5a5a5a; --color-silver: #5a5a5a;
+  --color-sage: #2d5bff; --color-olive: #2d5bff; --color-lavender: #2d5bff; --color-leaf: #2d5bff;
+  --color-brand: #2d5bff; --color-rose: #2d5bff; --color-support: #2d5bff; --color-sage-num: #2d5bff;
+  --color-brand-hover: #1a3fd1; --color-sage-ink: #1a3fd1; --color-sage-deep: #1a3fd1; --color-on-wine: #1a3fd1;
+  --color-accent-wash: #dce5ff; --color-rose-wash: #dce5ff; --color-mist: #dce5ff; --color-forest-surface: #dce5ff;
+  --color-mist-deep: #eef2ff; --color-moss: #eef2ff; --color-sand: #eef2ff;
+  --color-amber: #ff4a1c; --color-cta: #ff4a1c; --color-highlight: #ff4a1c; --color-cta-hover: #ff6a43;
+  --color-accent: #c2300a; --color-warn: #c2300a;
+  --color-line: rgba(18, 18, 18, 0.16); --color-line2: rgba(18, 18, 18, 0.34);
+}
+/* Colour Pop: Bright White plus a colour world per chapter */
+html[data-palette="pop"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f3f1; --color-ivy: #f3f3f1; --color-on-dark: #ffffff; --color-on-cta: #ffffff;
+  --color-almond: #f3f3f1; --color-surface: #f3f3f1; --color-raised: #f3f3f1; --color-recess: #ffffff;
+  --color-espresso: #121212; --color-deep-plum: #121212; --color-cherry: #121212; --color-mulberry: #121212;
+  --color-ink: #121212; --color-ink2: #1d1d1d; --color-brand-deep: #121212; --color-brand-ink: #121212;
+  --color-on-amber: #121212; --color-accent-hover: #121212; --color-focus: #121212; --color-on-forest: #121212;
+  --color-plum: #333333; --color-muted: #5a5a5a; --color-silver: #5a5a5a;
+  --color-sage: #2d5bff; --color-olive: #2d5bff; --color-lavender: #2d5bff; --color-leaf: #2d5bff;
+  --color-brand: #2d5bff; --color-rose: #2d5bff; --color-support: #2d5bff; --color-sage-num: #2d5bff;
+  --color-brand-hover: #1a3fd1; --color-sage-ink: #1a3fd1; --color-sage-deep: #1a3fd1; --color-on-wine: #1a3fd1;
+  --color-accent-wash: #dce5ff; --color-rose-wash: #dce5ff; --color-mist: #dce5ff; --color-forest-surface: #dce5ff;
+  --color-mist-deep: #eef2ff; --color-moss: #eef2ff; --color-sand: #eef2ff;
+  --color-amber: #ff4a1c; --color-cta: #ff4a1c; --color-highlight: #ff4a1c; --color-cta-hover: #ff6a43;
+  --color-accent: #c2300a; --color-warn: #c2300a;
+  --color-line: rgba(18, 18, 18, 0.16); --color-line2: rgba(18, 18, 18, 0.34);
+}
+/* Colour Pop: each chapter of Home is its own colour world; cards stay white on it */
+html[data-palette="pop"] [role="tabpanel"] {
+  background: var(--pop, #ffffff);
+  transition: background 0.4s;
+}
+html[data-palette="pop"] [aria-labelledby="tab-your-vibe"] { --pop: #ffe45c; }
+html[data-palette="pop"] [aria-labelledby="tab-plans"] { --pop: #ffb59c; }
+html[data-palette="pop"] [aria-labelledby="tab-vibers-like-you"] { --pop: #bcc9ff; }
+html[data-palette="pop"] [aria-labelledby="tab-this-week"] { --pop: #cdf27e; }
+html[data-palette="pop"] [aria-labelledby="tab-day-plans"] { --pop: #ffd470; }
+html[data-palette="pop"] [aria-labelledby="tab-events"] { --pop: #f2b0ff; }
+html[data-palette="pop"] [aria-labelledby="tab-explore"] { --pop: #a3e8d6; }
+html[data-palette="pop"] [aria-labelledby="tab-safe"] { --pop: #ffe9a8; }
