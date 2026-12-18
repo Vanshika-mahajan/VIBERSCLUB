@@ -106,13 +106,13 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           + New plan
         </button>
         <p className="text-sm text-ink2">Café, hike, sunset, jam. About 20 seconds to post.</p>
-        <div className="w-full border-t border-line pt-4">
-          <WhoJoins wide />
-        </div>
+        {/* "You are" and "I approve who joins" are asked in the new-plan sheet and in Your vibe, not
+            before anyone has seen a plan (2026-12-19) */}
       </div>
 
       {polish ? (
         <FoldParts
+          defaultOpen="open"
           perch="plans"
           perchSide="left"
           inline={inline}

@@ -217,7 +217,7 @@ export function HomeSections({
       <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-4 text-sm text-muted">
         <span>Design preview: everyone here is a fictional sample Viber. </span>
         <span className="flex items-center gap-2">
-          <span className="kicker">System status</span> <HealthStatus />
+          <HealthStatus label={<span className="kicker">System status</span>} />
         </span>
       </footer>
       )}

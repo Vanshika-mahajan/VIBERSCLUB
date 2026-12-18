@@ -82,7 +82,7 @@ export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number
       <div className={`${s.bottomBar} text-ivory/80`}>
         <span>© All rights reserved. Vibers Connect Pvt. Ltd., 2026. Design preview: every Viber here is a fictional sample.</span>
         <span className="flex items-start gap-2">
-          Status <HealthStatus />
+          <HealthStatus label="Status" />
         </span>
       </div>
     </footer>

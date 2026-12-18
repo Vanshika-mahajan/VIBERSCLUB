@@ -1084,3 +1084,98 @@ html[data-polish] .vc-band {
     font-size: 1.4rem;
   }
 }
+
+
+/* Phones: the bar of five along the foot (components/PhoneTabBar.tsx, 2026-12-19). Chats and your
+   profile live here, so the top line keeps only the wordmark, + Post and the music. */
+.vc-tabbar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .vc-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 46;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    background: var(--color-ivory);
+    border-top: 1px solid var(--color-espresso);
+  }
+  .vc-tabbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    color: #5c4a3e;
+    font: 600 12px/1 var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vc-tabbar__item[aria-current="page"] {
+    color: var(--color-espresso);
+  }
+  .vc-tabbar__item[aria-current="page"] .vc-tabbar__label {
+    box-shadow: inset 0 -2px 0 var(--color-amber);
+    padding-bottom: 3px;
+  }
+  .vc-tabbar__item:active .vc-tabbar__icon {
+    transform: scale(0.88);
+  }
+  .vc-tabbar__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 26px;
+    transition: transform 0.15s;
+  }
+  .vc-tabbar__badge {
+    position: absolute;
+    top: -6px;
+    left: 15px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-amber);
+    color: var(--color-espresso);
+    font: 700 11px/18px var(--font-sans);
+    text-align: center;
+  }
+  body:has(.vc-tabbar) {
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
+  }
+  .vc-top .vc-profile__button,
+  .vc-top a.vc-bell {
+    display: none;
+  }
+}
+
+
+/* Phones: thumb-sized targets and no type under 12px (2026-12-19). Small links get a taller tap
+   area without moving anything (padding taken back by a negative margin). */
+@media (max-width: 760px) {
+  .chip {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 44px;
+  }
+  .vc-plus {
+    height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  button.link,
+  a.link,
+  footer a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .kicker {
+    font-size: 12px;
+  }
+}

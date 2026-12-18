@@ -1895,3 +1895,15 @@ select.mini2 {
   border-radius: 0;
   background: none;
 }
+
+/* phones: chips and badges big enough to tap and read (2026-12-19) */
+@media (max-width: 760px) {
+  .chip {
+    min-height: 40px;
+  }
+  .sample,
+  .tag,
+  .price {
+    font-size: 12px;
+  }
+}

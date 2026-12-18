@@ -11,7 +11,7 @@ export type FoldPart = { id: string; title: string; line: string; node: ReactNod
  * tabs also collapse all headings but keep them accessible while scrolling"). Opening one keeps the other
  * titles beside it (a column on wide screens, a row on phones) that rides along while you scroll.
  */
-export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: boolean; perch?: HomeTabId; perchSide?: "left" | "right" }) {
+export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: boolean; perch?: HomeTabId; perchSide?: "left" | "right"; defaultOpen?: string }) {
   // on /preview, Vibey stands on the top rule of the chapter's parts
   if (props.perch)
     return (
@@ -22,8 +22,10 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
   return <Folds {...props} />;
 }
 
-function Folds({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
+function Folds({ parts, label, inline = false, defaultOpen }: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
+  // the part that shows real things (plans, events, people) starts open, so a phone sees them
+  // without a hunt (2026-12-19); the rest stay folded beside it
+  const [open, setOpen] = useState<string | null>(defaultOpen ?? null);
   const toggle = (id: string) => setOpen((o) => (o === id ? null : id));
   const row = useRef<HTMLUListElement>(null);
   useEffect(() => {
@@ -50,7 +52,7 @@ function Folds({ parts, label, inline = false }: { parts: FoldPart[]; label: str
       <ul
         ref={row}
         className={`sticky z-20 [transform:translateZ(0)] -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
-          inline ? "top-0" : "top-[68px] md:top-[88px]"
+          inline ? "top-[var(--home-stick,0px)]" : "top-[68px] md:top-[88px]"
         }`}
         aria-label={label}
       >

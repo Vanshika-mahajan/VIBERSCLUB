@@ -23,3 +23,6 @@ export const tabFor = (id: string): string => (id === "discover" || id === "comm
 
 /** asks Home's tabs to open a chapter (the contents send it) */
 export const OPEN_TAB = "vc:open-tab";
+
+/** Home tells others which tab is open now (it keeps it in the address with replaceState) */
+export const TAB_CHANGED = "vc:tab-changed";

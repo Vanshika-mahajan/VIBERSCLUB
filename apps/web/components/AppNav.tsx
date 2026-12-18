@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Contents } from "@/components/contents/Contents";
 import { TopBar } from "@/components/TopBar";
+import { PhoneTabBar } from "@/components/PhoneTabBar";
 import { isFullScreen } from "@/lib/nav";
 
 /**
@@ -17,6 +18,7 @@ export function AppNav() {
       <TopBar />
       {/* the simplified Home demo has its own five steps instead of the contents */}
       {!pathname.startsWith("/home-v2") && <Contents />}
+      <PhoneTabBar />
     </>
   );
 }

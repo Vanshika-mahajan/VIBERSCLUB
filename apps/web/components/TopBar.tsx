@@ -58,7 +58,12 @@ export function TopBar() {
 
 const noop = () => () => {};
 
-function Bell() {
+/**
+ * How many things wait for you: matches, requests, events you joined, their chats and plans near you.
+ * "New for your vibe" suggestions stay in the inbox but no longer count (2026-12-19), so a first visit
+ * does not open on "9+".
+ */
+export function useBellCount() {
   // each slice as it is; the count is worked out below
   const liked = useDemo((s) => s.liked);
   const connections = useDemo((s) => s.connections);
@@ -89,10 +94,15 @@ function Bell() {
               me,
             } as DemoState).concat(nearbyNotes),
             seen,
-          ).length
+          ).filter((n) => n.kind !== "suggest").length
         : 0,
     [inBrowser, liked, connections, rsvps, joinedAt, hosted, blocked, me, seen, nearbyNotes],
   );
+  return count;
+}
+
+function Bell() {
+  const count = useBellCount();
   return (
     <Link
       href="/inbox"

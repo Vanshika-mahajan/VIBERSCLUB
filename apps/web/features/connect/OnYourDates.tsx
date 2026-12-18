@@ -116,6 +116,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
 
       {polish ? (
         <FoldParts
+          defaultOpen="dates"
           perch="vibers-like-you"
           perchSide="right"
           inline={inline}

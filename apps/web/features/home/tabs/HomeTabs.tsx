@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { HealthStatus } from "@/components/HealthStatus";
 import { HomeSections, type HomePart } from "@/features/home/HomeSections";
 import { HomeMore, type MorePart } from "@/features/home/HomeMore";
-import { homeTabs, isHomeTab, OPEN_TAB, tabFor, type HomeTabId } from "./sections";
+import { homeTabs, isHomeTab, OPEN_TAB, TAB_CHANGED, tabFor, type HomeTabId } from "./sections";
 import t from "./tabs.module.css";
 import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
@@ -12,6 +12,14 @@ import { SectionHead } from "@/features/polish/SectionHead";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Data Saver on, or a 2G/3G-class connection (Chrome on Android reports it; Safari says nothing) */
+const saveData = () => {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(c?.saveData) || /2g|3g/.test(c?.effectiveType ?? "");
+};
+const phoneWidth = () => matchMedia("(max-width: 767px)").matches;
+/** the phone cut of a clip or its still: your-vibe.mp4 becomes your-vibe-phone.mp4 */
+const phoneCut = (src: string) => src.replace(/\.(mp4|webp)$/, "-phone.$1");
 
 /**
  * Home after the opening: the opening scrolls down to Your vibe, and there the page stops being one
@@ -44,6 +52,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
     (id: HomeTabId, scroll = true) => {
       setActive(id);
       history.replaceState(null, "", `#${id}`);
+      dispatchEvent(new Event(TAB_CHANGED));
       scroller.current?.scrollTo({ top: 0 });
       if (scroll) toTabs();
     },
@@ -84,7 +93,9 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
       root.dataset.homeTabs = top <= TOP + 1 ? "stuck" : top < innerHeight * 0.55 ? "on" : "off";
       // the row has reached the top line: settle the page exactly on it and lock
       if (top > innerHeight * 0.5) away.current = false;
-      if (top <= TOP + 1 && !away.current && root.dataset.homeLock !== "on") {
+      // phones keep normal page scrolling (2026-12-19): a page that stops while a box inside it
+      // scrolls keeps the address bar from hiding and feels stuck; the tabs simply stick
+      if (top <= TOP + 1 && !away.current && root.dataset.homeLock !== "on" && !phoneWidth()) {
         const el = area.current;
         if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - TOP, behavior: "auto" });
         root.dataset.homeLock = "on";
@@ -227,7 +238,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
               </a>
             </span>
             <span className="flex items-center gap-2">
-              <span className="kicker">System status</span> <HealthStatus />
+              <HealthStatus label={<span className="kicker">System status</span>} />
             </span>
           </footer>
           )}
@@ -245,21 +256,33 @@ function TabOpener({ id }: { id: HomeTabId }) {
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (reduced()) {
-      v.pause();
-      return;
-    }
-    // plays only while on screen, so a clip scrolled away costs nothing
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
-    });
+    const phone = phoneWidth();
+    if (phone) v.poster = phoneCut(tab.poster);
+    // reduced motion, Data Saver or a slow connection keep the still
+    if (reduced() || saveData()) return;
+    // the clip is fetched only once its chapter comes near the screen (the opening used to pull
+    // Your vibe's 9 MB clip before anyone scrolled), and phones get a square 720p cut of 0.5-2 MB;
+    // it plays only while on screen, so a clip scrolled away costs nothing
+    let loaded = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (!loaded) {
+            loaded = true;
+            v.preload = "auto";
+            v.src = phone ? phoneCut(tab.video) : tab.video;
+          }
+          v.play().catch(() => {});
+        } else v.pause();
+      },
+      { rootMargin: "200px 0px" },
+    );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [tab.poster, tab.video]);
   const opener = (
     <div className={t.opener} data-tone="dark">
-      <video ref={video} className={t.video} src={tab.video} poster={tab.poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+      <video ref={video} className={t.video} poster={tab.poster} muted loop playsInline preload="none" aria-hidden="true" />
       <span className={t.shade} aria-hidden="true" />
       <span className={t.n} aria-hidden="true">
         {tab.n}

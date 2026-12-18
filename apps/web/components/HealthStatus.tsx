@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+
+const noop = () => () => {};
 import { ApiError, fetchHealth } from "@/lib/api";
 
 type State = { kind: "loading" } | { kind: "ok" } | { kind: "error"; message: string };
 
-export function HealthStatus() {
+/**
+ * The API's health, for the team. Visitors never see "API unavailable" (2026-12-19): in a production
+ * build a failure shows nothing, label included, unless the address has ?status.
+ */
+export function HealthStatus({ label }: { label?: ReactNode } = {}) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -21,17 +27,34 @@ export function HealthStatus() {
     return () => controller.abort();
   }, [attempt]);
 
+  const asked = useSyncExternalStore(
+    noop,
+    () => new URLSearchParams(location.search).has("status"),
+    () => false,
+  );
+  const quiet = process.env.NODE_ENV === "production" && !asked;
+  if (state.kind !== "ok" && quiet) return null;
   if (state.kind === "loading") {
-    return <p role="status" className="text-muted">Checking the API…</p>;
+    return (
+      <>
+        {label}
+        <p role="status" className="text-muted">Checking the API…</p>
+      </>
+    );
   }
   if (state.kind === "ok") {
     return (
-      <p role="status" className="font-medium text-ok">
-        API OK
-      </p>
+      <>
+        {label}
+        <p role="status" className="font-medium text-ok">
+          API OK
+        </p>
+      </>
     );
   }
   return (
+    <>
+    {label}
     <div role="alert" className="space-y-2">
       <p className="font-medium text-danger">API unavailable</p>
       <p className="text-sm text-muted">{state.message}</p>
@@ -46,5 +69,6 @@ export function HealthStatus() {
         Try again
       </button>
     </div>
+    </>
   );
 }

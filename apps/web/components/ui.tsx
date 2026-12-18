@@ -41,7 +41,7 @@ export function Cover({ src, className = "", children }: { src?: string; classNa
 }
 
 export function SampleBadge() {
-  return <span className="inline-flex h-5 items-center rounded-full bg-mist px-2 text-[0.62rem] font-semibold tracking-[0.08em] text-on-forest uppercase">Sample</span>;
+  return <span className="inline-flex h-5 items-center rounded-full bg-mist px-2 text-[0.75rem] font-semibold tracking-[0.08em] text-on-forest uppercase">Sample</span>;
 }
 
 /** A page opening, like a magazine section front: a spaced label, a large Syne title, a hairline under it. */

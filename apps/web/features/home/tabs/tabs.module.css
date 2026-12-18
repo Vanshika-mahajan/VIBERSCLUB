@@ -98,8 +98,10 @@
   }
 }
 
-/* one chapter at a time, rising in as its tab opens */
+/* one chapter at a time, rising in as its tab opens. Phones scroll the page itself (no lock), so a
+   chapter's sticky row of parts sits under the top line and the tabs (--home-stick) */
 .panel {
+  --home-stick: 0px;
   --main-ml: max(0px, calc((100vw - 72rem) / 2));
   --main-pl: 1rem;
   margin-left: var(--main-ml);
@@ -110,6 +112,18 @@
 @media (min-width: 768px) {
   .panel {
     --main-pl: 2.5rem;
+  }
+}
+@media (max-width: 767px) {
+  .panel {
+    --home-stick: calc(68px + 49px + env(safe-area-inset-top));
+  }
+  .bar {
+    min-height: 49px;
+  }
+  .tab {
+    min-height: 48px;
+    align-items: center;
   }
 }
 @keyframes rise {
@@ -349,7 +363,17 @@
   background: linear-gradient(to bottom, #fbfaf8, transparent);
 }
 @media (max-width: 760px) {
+  /* shorter on phones, so the chapter's real things start one swipe in (2026-12-19) */
   .opener:has(.voice) {
-    height: 64svh;
+    height: 46svh;
+    min-height: 300px;
+    margin-bottom: 40px;
+  }
+}
+
+/* phones: no label under 12px (2026-12-19) */
+@media (max-width: 760px) {
+  .eyebrow {
+    font-size: 12px;
   }
 }

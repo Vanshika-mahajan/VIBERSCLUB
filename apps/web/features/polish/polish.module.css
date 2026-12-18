@@ -306,3 +306,10 @@
   margin: 28px 0 0;
   text-align: left;
 }
+
+/* phones: no label under 12px (2026-12-19) */
+@media (max-width: 760px) {
+  .eyebrow, .lineEyebrow, .smallHead, .pointN {
+    font-size: 12px;
+  }
+}

@@ -75,8 +75,10 @@ export function Opening({ line }: { line?: string } = {}) {
 
     const frame = (time: number) => {
       raf = requestAnimationFrame(frame);
-      const w = wrap.current!,
-        st = stage.current!;
+      const w = wrap.current,
+        st = stage.current;
+      // the stage is gone while Home is hidden behind another page
+      if (!w || !st) return;
       const r = w.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) {
         planet?.render(false, time);

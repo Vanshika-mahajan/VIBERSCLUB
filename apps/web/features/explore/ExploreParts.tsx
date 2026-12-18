@@ -29,7 +29,8 @@ const PARTS: { id: PartId; title: string; line: string }[] = [
  * beside it (a column on wide screens, a row above on phones), so you can jump between them.
  */
 export function ExploreParts({ inline = false }: { inline?: boolean }) {
-  const [open, setOpen] = useState<PartId | null>(null);
+  // Places to visit starts open, so a phone sees real places at once (2026-12-19)
+  const [open, setOpen] = useState<PartId | null>("places");
   const toggle = (id: PartId) => setOpen((o) => (o === id ? null : id));
   // on a phone the titles are a row that scrolls sideways: keep the open one in view
   const row = useRef<HTMLUListElement>(null);
@@ -60,7 +61,7 @@ export function ExploreParts({ inline = false }: { inline?: boolean }) {
         className={`sticky z-20 [transform:translateZ(0)] -mx-1 m-0 flex list-none gap-2 overflow-x-auto bg-canvas px-1 py-2 md:mx-0 md:flex-col md:self-start md:overflow-visible md:bg-transparent md:px-0 md:py-0 ${
           // the titles ride along while you scroll: under the top line on its own page, at the top of
           // the chapter's own scrolling box on Home (ARPIT, 2026-12-09)
-          inline ? "top-0" : "top-[68px] md:top-[88px]"
+          inline ? "top-[var(--home-stick,0px)]" : "top-[68px] md:top-[88px]"
         }`}
         aria-label="Parts of Explore"
       >
