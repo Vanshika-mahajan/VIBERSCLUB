@@ -1543,3 +1543,22 @@ html[data-palette="blossom"] [aria-labelledby="tab-day-plans"] { --bloom: #e6ebc
 html[data-palette="blossom"] [aria-labelledby="tab-events"] { --bloom: #f4dfe6; }
 html[data-palette="blossom"] [aria-labelledby="tab-explore"] { --bloom: #d6e6ea; }
 html[data-palette="blossom"] [aria-labelledby="tab-safe"] { --bloom: #ffe8e7; }
+
+/* Mela Nights (2026-12-19, ARPIT liked After Dark, Sundowner, Marigold Mela): Sundowner dusk plum with Mela magenta and marigold. Night partner of mela. /preview only. */
+html[data-palette="melanight"] {
+  --color-ivory: #1c1030; --color-canvas: #1c1030; --color-butter: #1c1030; --color-vanilla: #1c1030;
+  --color-forest: #2a1a45; --color-ivy: #2a1a45; --color-on-dark: #1c1030; --color-on-cta: #1c1030;
+  --color-almond: #2a1a45; --color-surface: #2a1a45; --color-raised: #2a1a45; --color-recess: #1c1030;
+  --color-espresso: #fff1e6; --color-deep-plum: #fff1e6; --color-cherry: #fff1e6; --color-mulberry: #fff1e6;
+  --color-ink: #fff1e6; --color-ink2: #f2e2d6; --color-brand-deep: #fff1e6; --color-brand-ink: #fff1e6;
+  --color-on-amber: #1c1030; --color-accent-hover: #fff1e6; --color-focus: #fff1e6; --color-on-forest: #fff1e6;
+  --color-plum: #e6d6e8; --color-muted: #cdbfd8; --color-silver: #cdbfd8;
+  --color-sage: #f47aac; --color-olive: #f47aac; --color-lavender: #f47aac; --color-leaf: #f47aac;
+  --color-brand: #f47aac; --color-rose: #f47aac; --color-support: #f47aac; --color-sage-num: #f47aac;
+  --color-brand-hover: #f9a3c6; --color-sage-ink: #f9a3c6; --color-sage-deep: #f9a3c6; --color-on-wine: #f9a3c6;
+  --color-accent-wash: #3d2458; --color-rose-wash: #3d2458; --color-mist: #3d2458; --color-forest-surface: #3d2458;
+  --color-mist-deep: #2f1d50; --color-moss: #2f1d50; --color-sand: #2f1d50;
+  --color-amber: #ffb020; --color-cta: #ffb020; --color-highlight: #ffb020; --color-cta-hover: #ffc24d;
+  --color-accent: #ffb89d; --color-warn: #ffb89d;
+  --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.32);
+}
