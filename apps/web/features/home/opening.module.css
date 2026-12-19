@@ -186,3 +186,10 @@
     animation: none;
   }
 }
+
+/* dark palettes on /preview (Mela Nights) swap ivory and espresso; the opening keeps its own light
+   words on a dark stage, as on Home */
+:global(:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])) :is(.opening, .stage) {
+  --color-ivory: #f4ece4;
+  --color-espresso: #120d16;
+}
