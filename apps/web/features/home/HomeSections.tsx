@@ -123,7 +123,7 @@ export function HomeSections({
             <div className="flex flex-1 flex-col p-5 md:p-6">
               <p className="font-display text-[3rem] leading-none font-bold">{requests}</p>
               <p className="mt-2 text-lg font-medium text-ink">{requests === 1 ? "person wants to connect" : "people want to connect"}</p>
-              <p className="mt-1 text-sm text-ink2">Chats open only when you both say yes.</p>
+              {!todayOn && <p className="mt-1 text-sm text-ink2">Chats open only when you both say yes.</p>}
               <div className="mt-auto pt-6">
                 <Link href="/chats" className="btn-ghost">
                   Open chats <span className="arrow" aria-hidden="true">→</span>
@@ -288,6 +288,7 @@ function Card({ n, title, id, tone, line, className = "", children }: { n: strin
 /** your Manali dates, who you are and whether you approve who joins (ARPIT's journey, 2026-12-09) */
 function YourTrip() {
   const me = useDemo((st) => st.me);
+  const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
       <fieldset>
@@ -302,7 +303,7 @@ function YourTrip() {
             <input type="date" className="field mt-1" value={me.dateTo} min={me.dateFrom || undefined} onChange={(e) => actions.updateMe({ dateTo: e.target.value })} />
           </label>
         </div>
-        <p className="mt-2 text-sm text-ink2">We show you the Vibers here on the same days.</p>
+        {!tidy && <p className="mt-2 text-sm text-ink2">We show you the Vibers here on the same days.</p>}
       </fieldset>
       <WhoJoins />
       <div className="flex flex-col justify-end gap-2">

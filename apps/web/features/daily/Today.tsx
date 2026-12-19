@@ -1,25 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Avatar, toast } from "@/components/ui";
 import { portrait } from "@/features/club/shared";
 import { useNow } from "@/features/live/live";
 import { OPEN_TAB } from "@/features/home/tabs/sections";
-import { firstName, vibers } from "@/lib/demo/people";
-import { overlapDays, parseDay, stayOf } from "@/lib/demo/dates";
-import { actions, useDemo } from "@/lib/demo/store";
-import { interestById } from "@/lib/taxonomy";
 import { hashtag } from "@/features/discover/interpret";
-import { allPlans, isIn, peopleIn, placeLabel, planStatus, usePlansState } from "@/lib/demo/plans";
-import { daily, dayOf, questions, seed, streak, useDailyState } from "./daily";
+import { firstName, vibers, viberById } from "@/lib/demo/people";
+import { overlapDays, parseDay, stayOf } from "@/lib/demo/dates";
+import { genderOf, journeyActions, useJourney } from "@/lib/demo/journey";
+import { allPlans, isIn, peopleIn, placeLabel, planActions, planStatus, usePlansState, type Plan } from "@/lib/demo/plans";
+import { joinRule } from "@/lib/demo/trust";
+import { actions, useDemo } from "@/lib/demo/store";
+import { playSound } from "@/lib/sound";
+import { interestById } from "@/lib/taxonomy";
+import { daily, dayOf, questions, seed, storyLine, storyPoster, streak, useDailyState } from "./daily";
 import s from "./today.module.css";
 
 const DAY = 86_400_000;
 const openTab = (id: string) => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: id }));
+const tag = (i: string) => hashtag(interestById[i]?.label ?? i);
 
 /**
- * Today in the club: three small things that are new every day, at the top of Your vibe. Each one is
- * a single tap: meet today's pick, answer today's question, check your trip. See daily.ts for why.
+ * Today in the club, round two (ARPIT, 2026-12-20: "make it witty, fun, everything in sight, for phones").
+ * Ideas taken from other apps and made ours: stories of tonight's plans (Instagram), a scratch card for
+ * today's pick (scratch cards, Hinge's daily pick), this-or-that (a tug of war), the trip as a boarding
+ * pass with a stub for your days in a row (Apple Wallet, Duolingo), and an Up next line (Uber, Zomato).
  */
 export function TodayInTheClub() {
   const now = useNow();
@@ -34,15 +42,18 @@ export function TodayInTheClub() {
         <h2 id="today-title" className={s.title}>
           Today in the club
         </h2>
-        <p className={s.sub}>{now ? new Date(now).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"} · new every morning</p>
+        <p className={s.sub}>New every morning. Like chai, but social.</p>
       </div>
-      {now ? <UpNext now={now} /> : null}
       {now ? (
-        <div className={s.grid}>
-          <Pick now={now} day={day} />
-          <Question day={day} />
-          <Trip now={now} day={day} />
-        </div>
+        <>
+          <Stories now={now} />
+          <UpNext now={now} />
+          <div className={s.grid}>
+            <Scratch now={now} day={day} />
+            <ThisOrThat day={day} />
+            <Pass now={now} day={day} />
+          </div>
+        </>
       ) : (
         <div className={s.grid} aria-hidden="true">
           <div className={s.tile} />
@@ -54,7 +65,260 @@ export function TodayInTheClub() {
   );
 }
 
-/** the Vibers whose stay meets yours (everyone around today when you have no dates yet) */
+/* ---------- stories: tonight's plans, one tap each ---------- */
+
+function useJoin() {
+  return useCallback((p: Plan) => {
+    const host = viberById[p.hostId];
+    if (joinRule(genderOf(p.hostId)) === "approve") {
+      journeyActions.ask(p.id);
+      playSound("connect");
+      toast(`Asked ${host ? firstName(host) : "the host"}. Play it cool.`);
+      return;
+    }
+    planActions.join(p.id);
+    playSound("connect");
+    navigator.vibrate?.([14, 40, 22]);
+    toast(`You're in: ${p.title}.`);
+  }, []);
+}
+
+const when = (p: Plan, now: number) => {
+  if (planStatus(p, now) === "now") return "Now";
+  const d = new Date(p.startsAt);
+  const t = d.toLocaleTimeString("en-US", d.getMinutes() ? { hour: "numeric", minute: "2-digit" } : { hour: "numeric" });
+  return new Date(p.startsAt).toDateString() === new Date(now).toDateString() ? t : `Tmrw ${t}`;
+};
+
+function Stories({ now }: { now: number }) {
+  const ps = usePlansState();
+  // the plans you could still join in the next day and a half, soonest first
+  const list = useMemo(
+    () =>
+      allPlans(ps, now)
+        .filter((p) => p.hostId !== "me" && !isIn(ps, p) && planStatus(p, now) !== "ended" && p.startsAt - now < 36 * 3_600_000)
+        .sort((a, b) => a.startsAt - b.startsAt)
+        .slice(0, 8),
+    [ps, now],
+  );
+  // the list is kept as it was when opened, so joining a plan does not shift the stories
+  const [open, setOpen] = useState<{ at: number; list: Plan[] } | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
+  const markSeen = useCallback((id: string) => setSeen((x) => (x.includes(id) ? x : [...x, id])), []);
+  const close = useCallback(() => setOpen(null), []);
+  if (!list.length) return null;
+  return (
+    <>
+      <ul className={s.stories} aria-label="Tonight's plans">
+        {list.map((p, i) => (
+          <li key={p.id}>
+            <button
+              type="button"
+              className={`${s.story} ${seen.includes(p.id) ? s.seen : ""}`}
+              onClick={() => setOpen({ at: i, list })}
+              aria-label={`${p.title}, ${when(p, now)}`}
+            >
+              <span className={s.ring}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={storyPoster[p.kind]} alt="" />
+              </span>
+              <span className={s.storyTime}>{when(p, now)}</span>
+              <span className={s.storyName}>{p.spot.split(" ").slice(0, 2).join(" ")}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && createPortal(<Viewer plans={open.list} start={open.at} now={now} onSeen={markSeen} onClose={close} />, document.body)}
+    </>
+  );
+}
+
+function Viewer({ plans, start, now, onSeen, onClose }: { plans: Plan[]; start: number; now: number; onSeen: (id: string) => void; onClose: () => void }) {
+  const [i, setI] = useState(start);
+  const [paused, setPaused] = useState(false);
+  const ps = usePlansState();
+  const journey = useJourney();
+  const join = useJoin();
+  const p = plans[Math.min(i, plans.length - 1)];
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const last = plans.length - 1;
+  const next = useCallback(() => {
+    if (i >= last) onClose();
+    else setI(i + 1);
+  }, [i, last, onClose]);
+  const prev = () => setI((x) => Math.max(0, x - 1));
+
+  useEffect(() => {
+    onSeen(p.id);
+  }, [p.id, onSeen]);
+  useEffect(() => {
+    if (paused) return;
+    const t = setTimeout(next, 6000);
+    return () => clearTimeout(t);
+  }, [paused, next]);
+  useEffect(() => {
+    closeBtn.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [next, onClose]);
+  useEffect(() => {
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, []);
+
+  const host = viberById[p.hostId];
+  const faces = [p.hostId, ...p.goingIds].slice(0, 5);
+  const inIt = isIn(ps, p);
+  const asked = journey.asked.includes(p.id);
+  const approve = joinRule(genderOf(p.hostId)) === "approve";
+  const mins = Math.max(0, Math.round((p.startsAt - now) / 60_000));
+  const starts = planStatus(p, now) === "now" ? "Happening right now" : mins < 60 ? `Starts in ${mins} min` : `Starts in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+
+  return (
+    <div className={s.viewer} role="dialog" aria-modal="true" aria-label={`Plan: ${p.title}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={storyPoster[p.kind]} alt="" className={s.viewerBg} />
+      <div className={s.bars} aria-hidden="true">
+        {plans.map((x, n) => (
+          <span key={x.id}>
+            <i key={n === i ? `run-${i}` : x.id} className={n < i ? s.full : n === i ? (paused ? `${s.run} ${s.hold}` : s.run) : ""} />
+          </span>
+        ))}
+      </div>
+      <div className={s.viewerTop}>
+        <Avatar name={host?.name ?? "Viber"} src={host?.photoUrl} size={34} />
+        <span className={s.hostLine}>
+          <b>{host ? firstName(host) : "A Viber"}</b> is hosting · {placeLabel(p)}
+        </span>
+        <button ref={closeBtn} type="button" className={s.x} onClick={onClose} aria-label="Close">
+          ×
+        </button>
+      </div>
+      <button type="button" className={s.tapPrev} aria-label="Previous plan" onClick={prev} />
+      <button
+        type="button"
+        className={s.tapNext}
+        aria-label="Next plan"
+        onClick={next}
+        onPointerDown={() => setPaused(true)}
+        onPointerUp={() => setPaused(false)}
+        onPointerLeave={() => setPaused(false)}
+      />
+      <div className={s.viewerBody}>
+        <p className={s.starts}>{starts}</p>
+        <h3 className={s.viewerTitle}>{p.title}</h3>
+        <p className={s.quip}>{storyLine[p.kind]}</p>
+        <div className={s.viewerFaces}>
+          {faces.map((id) => (
+            <Avatar key={id} name={viberById[id]?.name ?? "Viber"} src={viberById[id]?.photoUrl} size={30} />
+          ))}
+          <span>{peopleIn(ps, p)} going</span>
+        </div>
+        {inIt ? (
+          <p className={s.inIt}>You&apos;re in. See you there.</p>
+        ) : asked ? (
+          <p className={s.inIt}>Asked. {host ? firstName(host) : "The host"} decides.</p>
+        ) : (
+          <button type="button" className={`btn ${s.viewerCta}`} onClick={() => join(p)}>
+            {approve ? "Ask to join" : "I'm in"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- up next: your plan, tracked like a ride ---------- */
+
+function UpNext({ now }: { now: number }) {
+  const ps = usePlansState();
+  const st = useDailyState();
+  const next = useMemo(
+    () =>
+      allPlans(ps, now)
+        .filter((p) => isIn(ps, p) && planStatus(p, now) !== "ended")
+        .sort((a, b) => a.startsAt - b.startsAt)[0],
+    [ps, now],
+  );
+  const done = useMemo(
+    () => allPlans(ps, now).find((p) => isIn(ps, p) && p.hostId !== "me" && planStatus(p, now) === "ended" && now - p.startsAt < 2 * DAY && !st.checkins[p.id]),
+    [ps, now, st.checkins],
+  );
+  const [said, setSaid] = useState<"good" | "off" | null>(null);
+
+  if (said)
+    return (
+      <div className={s.upnext} role="status">
+        <span className={s.upLabel}>Noted</span>
+        <span className={s.upMain}>{said === "good" ? "Love that. Same crew, new plan?" : "Sorry it wasn't right. Tell us, and someone acts on it."}</span>
+        {said === "good" ? (
+          <button type="button" className={s.upGo} onClick={() => openTab("plans")}>
+            Plan another <span className="arrow" aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <Link href="/plans" className={s.upGo}>
+            Raise a flag <span className="arrow" aria-hidden="true">→</span>
+          </Link>
+        )}
+      </div>
+    );
+  if (done)
+    return (
+      <div className={s.upnext}>
+        <span className={s.upLabel}>Verdict?</span>
+        <span className={s.upMain}>
+          <b>{done.title}</b>. How did it go?
+        </span>
+        <span className={s.how}>
+          {(["good", "off"] as const).map((h) => (
+            <button
+              key={h}
+              type="button"
+              className={s.hi}
+              onClick={() => {
+                daily.checkin(done.id, h);
+                setSaid(h);
+              }}
+            >
+              {h === "good" ? "Would repeat" : "Something was off"}
+            </button>
+          ))}
+        </span>
+      </div>
+    );
+  if (!next)
+    return (
+      <button type="button" className={s.upnext} onClick={() => openTab("plans")}>
+        <span className={s.upLabel}>Up next</span>
+        <span className={s.upMain}>Nothing yet. Your calendar is suspiciously free.</span>
+        <span className={s.upGo}>
+          Fix that <span className="arrow" aria-hidden="true">→</span>
+        </span>
+      </button>
+    );
+  const live = planStatus(next, now) === "now";
+  const mins = Math.max(0, Math.round((next.startsAt - now) / 60_000));
+  const left = live ? "Now" : mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  return (
+    <button type="button" className={s.upnext} onClick={() => openTab("plans")}>
+      <span className={s.upLabel}>Up next</span>
+      <span className={s.upMain}>
+        <b>{next.title}</b> · {peopleIn(ps, next)} going. {live ? "It's on. Go go go." : "Don't be the late one."}
+      </span>
+      <span className={s.upWhen}>{left}</span>
+    </button>
+  );
+}
+
+/* ---------- today's pick, as a scratch card ---------- */
+
 function useOnMyDates(now: number) {
   const me = useDemo((d) => d.me);
   const blocked = useDemo((d) => d.blocked);
@@ -66,164 +330,209 @@ function useOnMyDates(now: number) {
     return vibers
       .filter((v) => !blocked.includes(v.id))
       .map((v) => {
-        const st = stayOf(v, today);
+        const stay = stayOf(v, today);
         const shared = v.interests.filter((i) => me.interests.includes(i));
-        return { v, stay: st, shared, overlap: st.kind === "local" ? 1 : overlapDays(mine, st) };
+        return { v, stay, shared, overlap: stay.kind === "local" ? 1 : overlapDays(mine, stay) };
       })
       .filter((x) => x.overlap > 0);
   }, [me, blocked, now]);
 }
 
-/** I. Today's pick: one Viber a day, face down until you tap; then say hi about one thing you share */
-function Pick({ now, day }: { now: number; day: string }) {
+function Scratch({ now, day }: { now: number; day: string }) {
   const st = useDailyState();
   const connections = useDemo((d) => d.connections);
   const around = useOnMyDates(now);
   const pick = useMemo(() => {
-    // the best few by shared interests, then one of them by the day, so it changes every morning
-    const pool = [...around].filter((x) => !connections[x.v.id]).sort((a, b) => b.shared.length - a.shared.length).slice(0, 6);
+    const pool = around.filter((x) => !connections[x.v.id]).sort((a, b) => b.shared.length - a.shared.length).slice(0, 6);
     return pool.length ? pool[seed(day) % pool.length] : undefined;
   }, [around, connections, day]);
-  const shown = st.revealed[day] ? around.find((x) => x.v.id === st.revealed[day]) ?? pick : undefined;
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  const left = midnight.getTime() - now;
-  const next = `${Math.floor(left / 3_600_000)}h ${Math.floor((left % 3_600_000) / 60_000)}m`;
-
-  if (!pick && !shown)
-    return (
-      <article className={s.tile}>
-        <p className={s.label}>Today&apos;s pick</p>
-        <p className={s.big}>You&apos;ve met everyone on your dates.</p>
-        <p className={s.note}>New pick in {next}.</p>
-      </article>
-    );
+  const revealed = Boolean(st.revealed[day]);
+  const shown = revealed ? around.find((x) => x.v.id === st.revealed[day]) ?? pick : pick;
 
   if (!shown)
     return (
-      <article className={`${s.tile} ${s.dark}`}>
-        <p className={s.label}>Today&apos;s pick</p>
-        <p className={s.big}>One Viber on your dates, picked for you.</p>
-        <p className={s.note}>A new one every morning. Nobody else gets this pick today.</p>
-        <button type="button" className={`btn ${s.cta}`} onClick={() => pick && daily.reveal(day, pick.v.id)}>
-          Meet today&apos;s pick
-        </button>
+      <article className={s.tile}>
+        <p className={s.label}>Today&apos;s stranger</p>
+        <p className={s.big}>You&apos;ve met everyone on your dates. Overachiever.</p>
       </article>
     );
 
   const v = shown.v;
   const said = st.saidHi[v.id];
-  const conn = connections[v.id];
   const shared = shown.shared.length ? shown.shared : v.interests.slice(0, 2);
   return (
-    <article className={`${s.tile} ${s.reveal}`}>
-      <p className={s.label}>Today&apos;s pick</p>
-      <div className={s.person}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={v.photoUrl || portrait(v.name)} alt="" className={s.face} style={{ objectPosition: v.photoPosition }} />
-        <div>
-          <Link href={`/vibers/${v.id}`} className={s.name}>
-            {v.name}
-          </Link>
-          <p className={s.note}>
-            {shown.stay.kind === "local" ? "Lives here" : "Here on your dates"}
-            {shown.shared.length ? ` · you share ${shown.shared.length}` : ""}
-          </p>
+    <article className={`${s.tile} ${s.pick}`}>
+      <p className={s.label}>Today&apos;s stranger</p>
+      <div className={s.card}>
+        <div className={s.under} aria-hidden={!revealed}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={v.photoUrl || portrait(v.name)} alt="" className={s.face} style={{ objectPosition: v.photoPosition }} />
+          <div className={s.who}>
+            <Link href={`/vibers/${v.id}`} className={s.name} tabIndex={revealed ? 0 : -1}>
+              {v.name}
+            </Link>
+            <span>
+              {shown.stay.kind === "local" ? "Local legend" : "Same dates as you"}
+              {shown.shared.length ? ` · ${shown.shared.length} in common` : ""}
+            </span>
+          </div>
         </div>
+        {!revealed && <ScratchLayer onDone={() => daily.reveal(day, v.id)} />}
       </div>
-      {said ? (
+      {!revealed ? (
+        <button type="button" className={s.skip} onClick={() => daily.reveal(day, v.id)}>
+          No patience? Just show me
+        </button>
+      ) : said ? (
         <p className={s.done} role="status">
-          {conn === "connected" ? (
+          {connections[v.id] === "connected" ? (
             <>
-              You&apos;re connected.{" "}
+              Connected.{" "}
               <Link href={`/chats?with=${v.id}`} className="link">
-                Ask about {hashtag(interestById[said]?.label ?? said)}
+                Talk {tag(said)}
               </Link>
             </>
           ) : (
-            <>Hi sent about {hashtag(interestById[said]?.label ?? said)}. When {firstName(v)} says yes, the chat opens on it.</>
+            <>Hi sent about {tag(said)}. Now act cool.</>
           )}
         </p>
       ) : (
-        <>
-          <p className={s.ask}>Say hi about one thing:</p>
-          <div className={s.chips}>
-            {shared.map((i) => (
-              <button
-                key={i}
-                type="button"
-                className={s.hi}
-                onClick={() => {
-                  daily.sayHi(v.id, i);
-                  actions.requestConnection(v.id);
-                }}
-              >
-                {hashtag(interestById[i]?.label ?? i)}
-              </button>
-            ))}
-          </div>
-        </>
+        <div className={s.chips}>
+          <span className={s.ask}>Say hi about</span>
+          {shared.map((i) => (
+            <button
+              key={i}
+              type="button"
+              className={s.hi}
+              onClick={() => {
+                daily.sayHi(v.id, i);
+                actions.requestConnection(v.id);
+                playSound("connect");
+              }}
+            >
+              {tag(i)}
+            </button>
+          ))}
+        </div>
       )}
-      <p className={s.foot}>Next pick in {next}</p>
     </article>
   );
 }
 
-/** II. Question of the day: two big buttons, then how the club split and a way to make it real */
-function Question({ day }: { day: string }) {
+/** a foil you rub off with a finger or the mouse; done at about half */
+function ScratchLayer({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const moves = useRef(0);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.max(1, Math.round(r.width * dpr));
+    c.height = Math.max(1, Math.round(r.height * dpr));
+    const x = c.getContext("2d", { willReadFrequently: true });
+    if (!x) return;
+    x.scale(dpr, dpr);
+    const css = getComputedStyle(c);
+    x.fillStyle = css.getPropertyValue("--foil").trim() || "#2a0f2e";
+    x.fillRect(0, 0, r.width, r.height);
+    const ink = css.getPropertyValue("--foil-ink").trim() || "#ffb020";
+    x.fillStyle = ink;
+    x.globalAlpha = 0.25;
+    x.font = "700 14px Inter, sans-serif";
+    for (let yy = 20, row = 0; yy < r.height; yy += 28, row++) for (let xx = row % 2 ? 4 : 34; xx < r.width; xx += 60) x.fillText("✦", xx, yy);
+    x.globalAlpha = 1;
+    x.textAlign = "center";
+    x.font = "700 22px Syne, sans-serif";
+    x.fillText("Scratch me", r.width / 2, r.height / 2 - 2);
+    x.font = "500 13px Inter, sans-serif";
+    x.fillText("Gently. They're shy.", r.width / 2, r.height / 2 + 20);
+  }, []);
+
+  const rub = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === "mouse" && e.buttons !== 1) return;
+    const c = e.currentTarget;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    if (!x) return;
+    const r = c.getBoundingClientRect();
+    x.globalCompositeOperation = "destination-out";
+    x.beginPath();
+    x.arc(e.clientX - r.left, e.clientY - r.top, 26, 0, Math.PI * 2);
+    x.fill();
+    if (++moves.current % 10) return;
+    // how much is rubbed off, from a coarse sample of the foil
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4 * 97) {
+      n++;
+      if (d[i] === 0) clear++;
+    }
+    if (clear / n > 0.45) {
+      navigator.vibrate?.(20);
+      onDone();
+    }
+  };
+
+  return <canvas ref={ref} className={s.foil} onPointerDown={rub} onPointerMove={rub} aria-hidden="true" />;
+}
+
+/* ---------- this or that ---------- */
+
+function ThisOrThat({ day }: { day: string }) {
   const st = useDailyState();
   const q = questions[seed(`q${day}`) % questions.length];
   const mine = st.answers[day];
-  // a stand-in split until the API counts real answers
   const left = 35 + (seed(`s${day}`) % 31);
   const same = 4 + (seed(`n${day}`) % 17);
+  const pct = [left, 100 - left];
 
   return (
-    <article className={`${s.tile} ${s.sage}`}>
-      <p className={s.label}>Question of the day</p>
-      <p className={s.big}>
-        {q[0]} or {q[1].charAt(0).toLowerCase() + q[1].slice(1)}?
-      </p>
+    <article className={`${s.tile} ${s.duel}`}>
+      <p className={s.label}>This or that</p>
+      <div className={s.sides}>
+        {[0, 1].map((i) => (
+          <button
+            key={i}
+            type="button"
+            className={`${s.side} ${i ? s.right : s.left} ${mine === i ? s.won : ""}`}
+            style={mine === undefined ? undefined : { flexGrow: pct[i] }}
+            onClick={() => mine === undefined && daily.answer(day, i as 0 | 1)}
+            aria-pressed={mine === i}
+            disabled={mine !== undefined}
+          >
+            <span className={s.sideText}>{q[i]}</span>
+            {mine !== undefined && <b className={s.pct}>{pct[i]}%</b>}
+          </button>
+        ))}
+        {mine === undefined && (
+          <span className={s.vs} aria-hidden="true">
+            or
+          </span>
+        )}
+      </div>
       {mine === undefined ? (
-        <div className={s.either}>
-          {q.map((a, i) => (
-            <button key={a} type="button" className={s.option} onClick={() => daily.answer(day, i as 0 | 1)}>
-              {a}
-            </button>
-          ))}
-        </div>
+        <p className={s.note}>Pick a side. No pressure. (Some pressure.)</p>
       ) : (
         <>
-          <div className={s.split} role="img" aria-label={`${left}% said ${q[0]}, ${100 - left}% said ${q[1]}`}>
-            {q.map((a, i) => (
-              <div key={a} className={`${s.row} ${mine === i ? s.mine : ""}`}>
-                <span className={s.bar} style={{ width: `${i ? 100 - left : left}%` }} />
-                <span className={s.rowText}>
-                  {a}
-                  {mine === i ? " · you" : ""}
-                </span>
-                <b>{i ? 100 - left : left}%</b>
-              </div>
-            ))}
-          </div>
-          <p className={s.note}>{same} Vibers on your dates picked the same.</p>
+          <p className={s.verdict}>{q[2 + mine]}</p>
+          <p className={s.note}>{same} Vibers on your dates said the same.</p>
           <button type="button" className={`btn ${s.cta}`} onClick={() => openTab("plans")}>
             Make it a plan
           </button>
         </>
       )}
-      <p className={s.foot}>A new question tomorrow</p>
     </article>
   );
 }
 
-/** III. Your trip: the countdown, who is new on your dates, and your days in a row */
-function Trip({ now, day }: { now: number; day: string }) {
+/* ---------- the trip as a boarding pass ---------- */
+
+function Pass({ now, day }: { now: number; day: string }) {
   const me = useDemo((d) => d.me);
   const st = useDailyState();
   const around = useOnMyDates(now);
   const run = Math.max(1, streak(st.visits, now));
-  // the ones who "arrived" on the club since yesterday: a few, changing every day
   const fresh = useMemo(() => {
     const n = 1 + (seed(`f${day}`) % 3);
     return around.filter((x) => x.stay.kind === "visiting").slice(seed(day) % 4, (seed(day) % 4) + n);
@@ -233,58 +542,86 @@ function Trip({ now, day }: { now: number; day: string }) {
   today.setHours(0, 0, 0, 0);
   const from = me.dateFrom ? parseDay(me.dateFrom) : undefined;
   const to = me.dateTo ? parseDay(me.dateTo) : from;
-  let head = "Add your dates";
-  let line = "Tell us when. We'll show who's here then.";
+  let boarding = "TBD";
+  let status = "";
   if (from && to) {
     const until = Math.round((from.getTime() - today.getTime()) / DAY);
     const total = Math.round((to.getTime() - from.getTime()) / DAY) + 1;
-    if (until > 0) {
-      head = until === 1 ? "Your trip starts tomorrow" : `Your trip in ${until} days`;
-      line = `${around.length} Vibers will be around then.`;
-    } else if (today <= to) {
-      head = `Day ${1 - until} of ${total}`;
-      line = `${around.length} Vibers are here with you.`;
-    } else {
-      head = "Back home?";
-      line = "Add your next trip and keep your people.";
-    }
+    if (until > 1) [boarding, status] = [`In ${until} days`, "Start packing. Mentally."];
+    else if (until === 1) [boarding, status] = ["Tomorrow", "Charge your power bank."];
+    else if (today <= to) [boarding, status] = [`Day ${1 - until} of ${total}`, "You're here. Go outside."];
+    else [boarding, status] = ["Landed home", "Post-trip blues? Plan the next one."];
   }
+  const short = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
   return (
-    <article className={s.tile}>
-      <p className={s.label}>Your trip</p>
-      <p className={s.big}>{head}</p>
-      <p className={s.note}>{line}</p>
-      {from ? (
-        fresh.length > 0 && (
-          <button type="button" className={s.fresh} onClick={() => openTab("vibers-like-you")}>
-            <span className={s.faces} aria-hidden="true">
-              {fresh.map((x) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={x.v.id} src={x.v.photoUrl || portrait(x.v.name)} alt="" style={{ objectPosition: x.v.photoPosition }} />
-              ))}
-            </span>
-            <span>
-              {fresh.length} new on your dates since yesterday <span className="arrow" aria-hidden="true">→</span>
-            </span>
-          </button>
-        )
-      ) : (
-        <DatesNow />
-      )}
-      <div className={s.streak}>
+    <article className={s.pass} aria-label="Your trip">
+      <div className={s.passMain}>
+        <p className={s.passHead}>
+          <span>Boarding pass</span>
+          <span>Vibers Club</span>
+        </p>
+        <div className={s.route}>
+          <span>
+            <small>From</small>
+            <b>Your couch</b>
+          </span>
+          <span className={s.plane} aria-hidden="true">
+            ✈
+          </span>
+          <span>
+            <small>To</small>
+            <b>Manali</b>
+          </span>
+        </div>
+        <div className={s.fields}>
+          <span>
+            <small>Boarding</small>
+            <b>{boarding}</b>
+          </span>
+          <span>
+            <small>Dates</small>
+            <b>{from && to ? `${short(from)} to ${short(to)}` : "?"}</b>
+          </span>
+          <span>
+            <small>Co-passengers</small>
+            <b>{around.length} Vibers</b>
+          </span>
+        </div>
+        {from ? (
+          <>
+            <p className={s.status}>{status}</p>
+            {fresh.length > 0 && (
+              <button type="button" className={s.fresh} onClick={() => openTab("vibers-like-you")}>
+                <span className={s.faces} aria-hidden="true">
+                  {fresh.map((x) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={x.v.id} src={x.v.photoUrl || portrait(x.v.name)} alt="" style={{ objectPosition: x.v.photoPosition }} />
+                  ))}
+                </span>
+                <span>{fresh.length} new on your dates since yesterday</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <DatesNow />
+        )}
+      </div>
+      <div className={s.stub}>
+        <small>Streak</small>
+        <b className={s.runN}>{run}</b>
+        <span>{run === 1 ? "day. Come back tomorrow." : "days in a row. Who are you?"}</span>
         <span className={s.dots} aria-hidden="true">
           {Array.from({ length: 7 }, (_, i) => (
             <i key={i} className={i < Math.min(run, 7) ? s.on : ""} />
           ))}
         </span>
-        <span>{run === 1 ? "Day 1 in the club. Come back tomorrow." : `${run} days in a row`}</span>
+        <span className={s.barcode} aria-hidden="true" />
       </div>
     </article>
   );
 }
 
-/** the dates, right here, so a first visit is one step (the full trip card stays below) */
 function DatesNow() {
   const [a, setA] = useState("");
   const [b, setB] = useState("");
@@ -305,106 +642,8 @@ function DatesNow() {
         <input id="today-to" type="date" className="field" value={b} min={a || undefined} onChange={(e) => setB(e.target.value)} />
       </label>
       <button type="submit" className={`btn ${s.cta}`}>
-        Show who&apos;s here
+        Print my pass
       </button>
     </form>
-  );
-}
-
-/**
- * Up next: your next plan, tracked like a ride or a food order (Uber, Zomato): a countdown and three
- * steps, so you never have to go looking for it. With no plan yet, one tap opens Quick plans.
- */
-function UpNext({ now }: { now: number }) {
-  const ps = usePlansState();
-  const st = useDailyState();
-  const next = useMemo(
-    () =>
-      allPlans(ps, now)
-        .filter((p) => isIn(ps, p) && planStatus(p, now) !== "ended")
-        .sort((a, b) => a.startsAt - b.startsAt)[0],
-    [ps, now],
-  );
-  // a plan you were in that ended in the last two days and that you have not checked in on yet
-  const done = useMemo(
-    () =>
-      allPlans(ps, now).find(
-        (p) => isIn(ps, p) && p.hostId !== "me" && planStatus(p, now) === "ended" && now - p.startsAt < 2 * DAY && !st.checkins[p.id],
-      ),
-    [ps, now, st.checkins],
-  );
-  const [said, setSaid] = useState<{ id: string; how: "good" | "off" } | null>(null);
-  if (said)
-    return (
-      <div className={s.upnext} role="status">
-        <span className={s.upLabel}>Thanks</span>
-        <span className={s.upMain}>
-          {said.how === "good" ? "Glad it went well. Same crew again?" : "Sorry it wasn't right. You can raise a flag, and someone acts on it."}
-        </span>
-        {said.how === "good" ? (
-          <button type="button" className={s.upGo} onClick={() => openTab("plans")}>
-            Plan another <span className="arrow" aria-hidden="true">→</span>
-          </button>
-        ) : (
-          <Link href="/plans" className={s.upGo}>
-            Raise a flag <span className="arrow" aria-hidden="true">→</span>
-          </Link>
-        )}
-      </div>
-    );
-  if (done)
-    return (
-      <div className={s.upnext}>
-        <span className={s.upLabel}>Check-in</span>
-        <span className={s.upMain}>
-          How was <b>{done.title}</b>?
-        </span>
-        <span className={s.how}>
-          {(["good", "off"] as const).map((h) => (
-            <button
-              key={h}
-              type="button"
-              className={s.hi}
-              onClick={() => {
-                daily.checkin(done.id, h);
-                setSaid({ id: done.id, how: h });
-              }}
-            >
-              {h === "good" ? "It went well" : "Something was off"}
-            </button>
-          ))}
-        </span>
-      </div>
-    );
-  if (!next)
-    return (
-      <button type="button" className={s.upnext} onClick={() => openTab("plans")}>
-        <span className={s.upLabel}>Up next</span>
-        <span className={s.upMain}>Nothing planned yet. Plans near you start soon.</span>
-        <span className={s.upGo}>
-          Find one <span className="arrow" aria-hidden="true">→</span>
-        </span>
-      </button>
-    );
-  const live = planStatus(next, now) === "now";
-  const mins = Math.max(0, Math.round((next.startsAt - now) / 60_000));
-  const when = live ? "Happening now" : mins < 60 ? `Starts in ${mins} min` : `Starts in ${Math.floor(mins / 60)}h ${mins % 60}m`;
-  const steps = ["You're in", live ? "Head to the spot" : "Meet at the spot", "Tell us how it went"];
-  const at = live ? 1 : 0;
-  return (
-    <button type="button" className={s.upnext} onClick={() => openTab("plans")}>
-      <span className={s.upLabel}>Up next</span>
-      <span className={s.upMain}>
-        <b>{next.title}</b> · {next.spot}, {placeLabel(next)} · {peopleIn(ps, next)} going
-      </span>
-      <span className={s.upWhen}>{when}</span>
-      <span className={s.steps} aria-label={`Step ${at + 1} of 3: ${steps[at]}`}>
-        {steps.map((t, i) => (
-          <span key={t} className={i <= at ? s.stepOn : ""}>
-            {t}
-          </span>
-        ))}
-      </span>
-    </button>
   );
 }

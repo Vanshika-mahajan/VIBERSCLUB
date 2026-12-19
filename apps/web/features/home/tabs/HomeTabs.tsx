@@ -1,5 +1,6 @@
 "use client";
 
+import { useDaily } from "@/features/daily/daily";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { HealthStatus } from "@/components/HealthStatus";
 import { HomeSections, type HomePart } from "@/features/home/HomeSections";
@@ -258,6 +259,7 @@ export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockP
 
 /** a chapter's opener: its clip looping edge to edge, the title over it and its numeral */
 function TabOpener({ id }: { id: HomeTabId }) {
+  const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);
   const voice = usePolish() ? chapterVoice[id] : undefined;
@@ -314,7 +316,7 @@ function TabOpener({ id }: { id: HomeTabId }) {
   return (
     <>
       {opener}
-      <SectionHead eyebrow={`Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={voice.sub} as="h3" />
+      <SectionHead eyebrow={tidy ? undefined : `Vibers Club · ${tab.n}`} lead={voice.lead} soft={voice.soft} sub={tidy ? undefined : voice.sub} as="h3" />
     </>
   );
 }

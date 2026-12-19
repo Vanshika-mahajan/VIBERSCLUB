@@ -1,5 +1,6 @@
 "use client";
 
+import { useDaily } from "@/features/daily/daily";
 import { useState } from "react";
 import { toast } from "@/components/ui";
 import { journeyActions, useJourney } from "@/lib/demo/journey";
@@ -19,6 +20,7 @@ const H = 260;
  * turned into a hexagon on this device; only the hexagon is kept.
  */
 export function NearbyPlans() {
+  const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const today = useToday();
   const area = useDemo((s) => s.me.area);
   const { nearby } = useJourney();
@@ -98,7 +100,7 @@ export function NearbyPlans() {
               );
             })()}
           </svg>
-          <figcaption className="mt-2 text-xs text-muted">Each hexagon is about 0.7 km². Dark: yours. Amber: has a plan.</figcaption>
+          <figcaption className="mt-2 text-xs text-muted">{tidy ? "Dark: you. Amber: a plan." : "Each hexagon is about 0.7 km². Dark: yours. Amber: has a plan."}</figcaption>
         </figure>
         <div className="min-w-0">
           <div className="flex flex-wrap items-end gap-4">
@@ -153,7 +155,7 @@ export function NearbyPlans() {
               ))
             )}
           </ul>
-          <p className="mt-3 text-xs text-muted">{nearby.on ? (anywhere ? "Every new plan, wherever it is, shows up under the bell." : "New plans in these hexagons show up under the bell.") : "Alerts are off. Turn them on to hear about new plans nearby."}</p>
+          {(!tidy || !nearby.on) && <p className="mt-3 text-xs text-muted">{nearby.on ? (anywhere ? "Every new plan, wherever it is, shows up under the bell." : "New plans in these hexagons show up under the bell.") : "Alerts are off. Turn them on to hear about new plans nearby."}</p>}
         </div>
       </div>
     </section>

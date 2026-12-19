@@ -1,5 +1,6 @@
 "use client";
 
+import { useDaily } from "@/features/daily/daily";
 import { FoldParts } from "@/components/FoldParts";
 import { usePolish } from "@/features/polish/polish";
 
@@ -40,6 +41,7 @@ type When = "all" | "today" | "tomorrow";
 
 /** Quick plans: small things to do together, today and tomorrow. Tap Join and the plan's chat opens. */
 export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
+  const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const polish = usePolish();
   const today = useToday();
   const now = today?.getTime() ?? 0;
@@ -98,7 +100,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   return (
     <div>
       {inline ? (
-        <p className="mb-6 max-w-xl text-ink2">Join something you already wanted to do. Meeting people happens along the way.</p>
+        tidy ? null : <p className="mb-6 max-w-xl text-ink2">Join something you already wanted to do. Meeting people happens along the way.</p>
       ) : (
         <PageHeader kicker="Manali, today and tomorrow" title={<>Quick <span className="accent-word">plans</span></>}>
           Join something you already wanted to do. Meeting people happens along the way.
@@ -109,7 +111,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         <button type="button" className="btn" onClick={() => setComposing(true)} aria-haspopup="dialog">
           + New plan
         </button>
-        <p className="text-sm text-ink2">Café, hike, sunset, jam. About 20 seconds to post.</p>
+        {!tidy && <p className="text-sm text-ink2">Café, hike, sunset, jam. About 20 seconds to post.</p>}
         {/* "You are" and "I approve who joins" are asked in the new-plan sheet and in Your vibe, not
             before anyone has seen a plan (2026-12-19) */}
       </div>
@@ -126,7 +128,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           parts={[
             ...(mine.length > 0 ? [{ id: "mine", title: "Your plans", line: "The ones you said yes to.", node: (
         <section aria-labelledby="mine" className="mb-12">
-          <h2 id="mine" className="kicker mb-3">Your plans</h2>
+          <h2 id="mine" className={tidy ? "sr-only" : "kicker mb-3"}>Your plans</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {mine.map((p) => {
               const st = planStatus(p, now);
@@ -188,7 +190,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         <>
       {mine.length > 0 && (
         <section aria-labelledby="mine" className="mb-12">
-          <h2 id="mine" className="kicker mb-3">Your plans</h2>
+          <h2 id="mine" className={tidy ? "sr-only" : "kicker mb-3"}>Your plans</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {mine.map((p) => {
               const st = planStatus(p, now);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDaily } from "@/features/daily/daily";
 import { FoldParts } from "@/components/FoldParts";
 import { usePolish } from "@/features/polish/polish";
 
@@ -32,6 +33,7 @@ type Filter = (typeof FILTERS)[number]["id"];
 
 /** Events: what's on in the valley, with a one-tap join (or waitlist when it's full). */
 export function Events() {
+  const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const polish = usePolish();
   const hosted = useDemo((st) => st.hosted);
   const rsvps = useDemo((st) => st.rsvps);
@@ -69,9 +71,9 @@ export function Events() {
           <h2 id="events-title" className={polish ? "sr-only" : s.h2}>
             What&apos;s on in the valley
           </h2>
-          <p className={`${s.muted} ${s.small}`} style={{ margin: "4px 0 0" }}>
+          {!tidy && <p className={`${s.muted} ${s.small}`} style={{ margin: "4px 0 0" }}>
             Treks, café crawls, bonfires and workshops, hosted by Vibers at verified properties in Manali.
-          </p>
+          </p>}
         </div>
         <Link href="/events/new" className={s.btn} style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
           Host an event

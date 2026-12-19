@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
 import { useInPreview } from "@/features/polish/polish";
 import type { HomeTabId } from "@/features/home/tabs/sections";
@@ -30,9 +30,9 @@ function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defa
 }
 
 /**
- * Every part open, side by side in lanes (ARPIT, 2026-12-20: "everything on the screen yet not
- * collapsible", chapters locked). Wide screens see the lanes next to each other; a phone swipes
- * sideways from lane to lane. The row of part names marks the lane in view and slides to a lane.
+ * Every part open (ARPIT, 2026-12-20: "everything on the screen yet not collapsible", chapters locked).
+ * The parts stack full width, one under another; the side-by-side lanes were too narrow on a laptop
+ * (2026-12-20). The sticky row of part names marks the part in view and jumps to a part.
  */
 function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
   // ids carry the group's name: two groups have a part "mine"
@@ -44,10 +44,10 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
     if (!root) return;
     const io = new IntersectionObserver(
       (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0];
+        const hit = entries.filter((e) => e.isIntersecting)[0];
         if (hit) setInView(hit.target.id.slice(pre.length));
       },
-      { root, threshold: [0.5, 0.75, 1] },
+      { rootMargin: "-30% 0px -60% 0px" },
     );
     root.querySelectorAll<HTMLElement>(":scope > section").forEach((e) => io.observe(e));
     return () => io.disconnect();
@@ -67,9 +67,8 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
               aria-current={inView === p.id ? "location" : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                const lane = document.getElementById(pre + p.id);
-                const t = track.current;
-                if (lane && t) t.scrollTo({ left: lane.offsetLeft - t.offsetLeft, behavior: "smooth" });
+                setInView(p.id);
+                document.getElementById(pre + p.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
               className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-ink px-4 font-display text-[0.95rem] font-bold no-underline transition-colors ${
                 inView === p.id ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5"
@@ -80,17 +79,9 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
           ))}
         </nav>
       )}
-      <div
-        ref={track}
-        className={`vc-lanes ${many ? "" : "vc-lanes--one"}`}
-        style={{ "--lanes": parts.length } as CSSProperties}
-      >
+      <div ref={track}>
         {parts.map((p) => (
-          <section key={p.id} id={pre + p.id} aria-labelledby={`${pre}${p.id}-h`} className="vc-lane pt-4">
-            <h3 id={`${pre}${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.6rem]">
-              {p.title}
-            </h3>
-            <p className="mt-1 mb-4 text-[0.9rem] text-ink2">{p.line}</p>
+          <section key={p.id} id={pre + p.id} aria-label={p.title} className="scroll-mt-40 pt-6">
             {p.node}
           </section>
         ))}

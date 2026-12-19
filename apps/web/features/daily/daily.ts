@@ -112,16 +112,36 @@ export function streak(visits: string[], today: number): number {
   return n;
 }
 
-/** one light either-or question a day; everyone in the club gets the same one */
-export const questions: [string, string][] = [
-  ["Sunrise hike", "Slow café morning"],
-  ["Bonfire with strangers", "Stargazing in silence"],
-  ["Maggi at a dhaba", "Wood-fired pizza"],
-  ["Snow day", "River day"],
-  ["Plan everything", "Wing it"],
-  ["Window seat, eyes open", "Sleep the whole ride"],
-  ["Café hopping", "Trail hopping"],
-  ["Live music night", "Board games and chai"],
-  ["Early to bed", "Last one at the fire"],
-  ["Hostel dorm", "Homestay with a view"],
+/** one light either-or question a day, with a quip for each side; everyone gets the same one */
+export const questions: [string, string, string, string][] = [
+  ["Sunrise hike", "Slow café morning", "Alarm at 5. Respect.", "Sleep is self-care. We get it."],
+  ["Bonfire with strangers", "Stargazing in silence", "Strangers now, storytellers by midnight.", "Main character, quietly."],
+  ["Maggi at a dhaba", "Wood-fired pizza", "The mountains approve.", "Bold choice at this altitude."],
+  ["Snow day", "River day", "Gloves on, dignity optional.", "Cold feet, warm heart."],
+  ["Plan everything", "Wing it", "Spreadsheet traveller. Iconic.", "Chaos, but make it scenic."],
+  ["Window seat, eyes open", "Sleep the whole ride", "You'll count every hairpin bend.", "Wake me up in Manali."],
+  ["Café hopping", "Trail hopping", "Caffeine is a personality.", "Calves of steel, loading."],
+  ["Live music night", "Board games and chai", "Front row, off-key, happy.", "Ludo ends friendships. Bring it."],
+  ["Early to bed", "Last one at the fire", "Sunrise club, founding member.", "Someone has to guard the embers."],
+  ["Hostel dorm", "Homestay with a view", "Bunk-bed friendships hit different.", "Aunty's parathas win. Always."],
 ];
+
+/** one line per kind of plan, for its story */
+export const storyLine: Record<string, string> = {
+  cafe: "Laptops welcome. Small talk compulsory.",
+  hike: "Legs will complain. The view will apologise.",
+  sunset: "Golden hour. Zero filters needed.",
+  jam: "Can't sing? Perfect. Neither can they.",
+  food: "Momos don't eat themselves.",
+  other: "Vague plan. Strong vibes.",
+};
+
+/** a picture for each kind of plan (ARPIT's chapter posters) */
+export const storyPoster: Record<string, string> = {
+  cafe: "/home/sections/plans-valley.webp",
+  hike: "/home/sections/explore-ridge.webp",
+  sunset: "/home/sections/this-week-ridge.webp",
+  jam: "/home/sections/events-dj.webp",
+  food: "/home/sections/plans-bonfire.webp",
+  other: "/home/sections/day-plans-clouds.webp",
+};
