@@ -8,6 +8,7 @@ import { Notification01Icon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui";
 import { PostButton } from "@/components/PostButton";
 import { MusicButton } from "@/components/BackgroundMusic";
+import { ThemeButton } from "@/features/palette/PaletteSwitcher";
 import { VibeyDenButton } from "@/features/vibey3d/pet/VibeyDen";
 import { notesFor, unseen } from "@/lib/demo/notifications";
 import { useNearby } from "@/features/trust/useNearby";
@@ -40,6 +41,8 @@ export function TopBar() {
       <div className="vc-top">
         <PostButton />
         <MusicButton />
+        {/* themes, /preview only like the palette itself (2026-12-20) */}
+        {pathname?.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <ThemeButton />}
         {/* Vibey's den, his door: /preview only until ARPIT approves (2026-12-16) */}
         {pathname?.startsWith("/preview") && <VibeyDenButton />}
         {(pathname === "/home" || pathname === "/preview") && <Bell />}
