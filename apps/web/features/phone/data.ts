@@ -1,0 +1,259 @@
+/**
+ * Sample people and plans for the phone templates at /preview/phone (ARPIT, 2026-12-20). The place is
+ * Arambol, Goa, because the club is going pan-India. Nothing here reaches the demo store.
+ */
+
+const pic = (name: string) => `/home/sections/${name}-phone.webp`;
+
+export type Viber = {
+  id: string;
+  name: string;
+  age: number;
+  from: string;
+  line: string;
+  likes: string[];
+  tint: string;
+  hosted: number;
+  vouched: number;
+  trips: { place: string; pic: string }[];
+  cover: string;
+};
+
+export type Plan = {
+  id: string;
+  title: string;
+  when: string;
+  whenNight: string;
+  where: string;
+  host: string;
+  approves: boolean;
+  bring: string;
+  going: string[];
+  spots: number;
+  pic: string;
+};
+
+const trips = {
+  arambol: { place: "Arambol", pic: pic("day-plans-clouds") },
+  kasol: { place: "Kasol", pic: pic("safe-trail") },
+  vagator: { place: "Vagator", pic: pic("events-dj") },
+  hampi: { place: "Hampi", pic: pic("this-week-ridge") },
+  rishikesh: { place: "Rishikesh", pic: pic("plans-bonfire") },
+  spiti: { place: "Spiti", pic: pic("explore-ridge") },
+};
+
+/** the tints cycle through the Mela washes, so a face reads as a person, not a button */
+export const vibers: Viber[] = [
+  {
+    id: "tara",
+    name: "Tara",
+    age: 27,
+    from: "Pune",
+    line: "Will hike for chai.",
+    likes: ["Sunrise people", "Slow cafés", "Treks"],
+    tint: "a",
+    hosted: 4,
+    vouched: 12,
+    trips: [
+      trips.arambol,
+      trips.kasol,
+      trips.vagator,
+      trips.hampi,
+      trips.rishikesh,
+    ],
+    cover: pic("explore-ridge"),
+  },
+  {
+    id: "rohan",
+    name: "Rohan",
+    age: 29,
+    from: "Delhi",
+    line: "Brings marshmallows, takes no photos.",
+    likes: ["Treks", "Bonfires"],
+    tint: "b",
+    hosted: 2,
+    vouched: 7,
+    trips: [trips.kasol, trips.spiti, trips.rishikesh],
+    cover: pic("safe-trail"),
+  },
+  {
+    id: "jas",
+    name: "Jas",
+    age: 25,
+    from: "Chandigarh",
+    line: "Knows a guy who knows a shack.",
+    likes: ["Live music", "Night markets"],
+    tint: "c",
+    hosted: 1,
+    vouched: 5,
+    trips: [trips.vagator, trips.arambol],
+    cover: pic("events-dj"),
+  },
+  {
+    id: "nikhil",
+    name: "Nikhil",
+    age: 31,
+    from: "Bengaluru",
+    line: "Up before the sun, asleep before the party.",
+    likes: ["Early swims", "Sunrises"],
+    tint: "d",
+    hosted: 6,
+    vouched: 15,
+    trips: [trips.arambol, trips.hampi, trips.spiti, trips.kasol],
+    cover: pic("day-plans-clouds"),
+  },
+  {
+    id: "aisha",
+    name: "Aisha",
+    age: 26,
+    from: "Mumbai",
+    line: "Here for the cafés, staying for the people.",
+    likes: ["Slow cafés", "Books"],
+    tint: "a",
+    hosted: 0,
+    vouched: 3,
+    trips: [trips.hampi, trips.arambol],
+    cover: pic("this-week-ridge"),
+  },
+  {
+    id: "kabir",
+    name: "Kabir",
+    age: 28,
+    from: "Jaipur",
+    line: "Will carry your camera if you carry the snacks.",
+    likes: ["Photowalks"],
+    tint: "b",
+    hosted: 3,
+    vouched: 9,
+    trips: [trips.spiti, trips.rishikesh, trips.vagator],
+    cover: pic("explore-ridge"),
+  },
+  {
+    id: "sana",
+    name: "Sana",
+    age: 30,
+    from: "Kochi",
+    line: "Yoga at 7, chaos at 9.",
+    likes: ["Yoga", "Beaches"],
+    tint: "c",
+    hosted: 2,
+    vouched: 8,
+    trips: [trips.arambol, trips.rishikesh],
+    cover: pic("day-plans-clouds"),
+  },
+  {
+    id: "dev",
+    name: "Dev",
+    age: 24,
+    from: "Indore",
+    line: "Tour guide for street food only.",
+    likes: ["Night markets", "Food"],
+    tint: "d",
+    hosted: 1,
+    vouched: 4,
+    trips: [trips.vagator, trips.hampi],
+    cover: pic("events-dj"),
+  },
+  {
+    id: "ira",
+    name: "Ira",
+    age: 27,
+    from: "Kolkata",
+    line: "Reads on the beach, judges your playlist.",
+    likes: ["Books", "Sunsets"],
+    tint: "a",
+    hosted: 0,
+    vouched: 6,
+    trips: [trips.arambol, trips.kasol],
+    cover: pic("this-week-ridge"),
+  },
+];
+
+export const me: Viber = {
+  id: "me",
+  name: "Meher",
+  age: 26,
+  from: "Lucknow",
+  line: "First solo trip. Be nice.",
+  likes: ["Sunsets", "Thalis", "Long walks"],
+  tint: "b",
+  hosted: 0,
+  vouched: 2,
+  trips: [trips.rishikesh, trips.kasol],
+  cover: pic("day-plans-clouds"),
+};
+
+export const plans: Plan[] = [
+  {
+    id: "bonfire",
+    title: "Bonfire. No playlist debates.",
+    when: "Tonight, 8 PM",
+    whenNight: "8 PM",
+    where: "Behind Lazy Dog café",
+    host: "tara",
+    approves: true,
+    bring: "a story, not a speaker. Marshmallows are on Rohan.",
+    going: ["rohan", "jas", "nikhil", "aisha"],
+    spots: 2,
+    pic: pic("plans-bonfire"),
+  },
+  {
+    id: "sunrise",
+    title: "Sunrise or bust",
+    when: "Sat, 5:40 AM",
+    whenNight: "Sat, 5:40 AM",
+    where: "Arambol cliff",
+    host: "nikhil",
+    approves: false,
+    bring: "a torch and low expectations of sleep.",
+    going: ["sana", "ira"],
+    spots: 3,
+    pic: pic("day-plans-clouds"),
+  },
+  {
+    id: "shack",
+    title: "Shack set, small crowd",
+    when: "Fri, 9 PM",
+    whenNight: "In 40 min",
+    where: "Vagator, the blue shack",
+    host: "jas",
+    approves: false,
+    bring: "dancing shoes you can lose in sand.",
+    going: ["dev", "kabir", "rohan"],
+    spots: 4,
+    pic: pic("events-dj"),
+  },
+  {
+    id: "walk",
+    title: "Ridge walk, slow pace",
+    when: "Sun, 7 AM",
+    whenNight: "Sun, 7 AM",
+    where: "Meet at Sweet Lake",
+    host: "kabir",
+    approves: true,
+    bring: "water, and patience for photo stops.",
+    going: ["aisha", "tara"],
+    spots: 4,
+    pic: pic("explore-ridge"),
+  },
+];
+
+/** how many Vibers are in town each day of your trip, for the day scrubber */
+export const week = [
+  { day: "Mon", n: 9 },
+  { day: "Tue", n: 14 },
+  { day: "Wed", n: 11 },
+  { day: "Thu", n: 6 },
+  { day: "Fri", n: 17 },
+  { day: "Sat", n: 21 },
+  { day: "Sun", n: 8 },
+];
+
+export const replyIdeas = [
+  "Window seat is mine",
+  "Best thali near the beach?",
+  "Sunset at the cliff later?",
+];
+
+export const byId = (id: string) => vibers.find((v) => v.id === id) ?? me;
+export const initials = (name: string) => name.slice(0, 2).toUpperCase();

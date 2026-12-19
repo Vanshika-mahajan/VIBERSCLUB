@@ -19,8 +19,9 @@ export function AppNav() {
       <TopBar />
       {/* the simplified Home demo has its own five steps instead of the contents */}
       {/* on the /preview Home (Club now, 2026-12-19) its own row of chapters takes the contents' place */}
-      {pathname !== "/preview" && !pathname.startsWith("/home-v2") && <Contents />}
-      <PhoneTabBar />
+      {/* the phone templates (2026-12-20) bring their own bar of five */}
+      {pathname !== "/preview" && pathname !== "/preview/phone" && !pathname.startsWith("/home-v2") && <Contents />}
+      {pathname !== "/preview/phone" && <PhoneTabBar />}
       {/* palette trials, /preview only (2026-12-19) */}
       {/* not on the unchosen profile layouts B to D, which keep their own colours */}
       {pathname.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <ClubPalette />}

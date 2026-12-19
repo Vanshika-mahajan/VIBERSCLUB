@@ -14,6 +14,13 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-20 (4:10 AM IST): phone templates at /preview/phone
+
+- What changed: ARPIT liked seven phone templates (professional, and still the trip; ideas from (Not Boring), Family, Partiful, Tide Guide, Moonlitt, CapWords). `/preview/phone` (`features/phone/`) builds them as one working page: the trip as a boarding pass, plans as posters (swipe rail on phones, grid on laptops), who's in town with a day scrubber, a chat that starts with a shared cab job and tap-to-send reply ideas, plan sheets with hold-to-join and a printed ticket, profiles with a trust stamp and trip stickers, and night words under Mela Nights. Sample place is Arambol, Goa. One design that stretches: phone first, laptop puts the chat beside the rest, the bar of five moves to the top and sheets come in from the right. `AppNav` hides the contents and the global phone bar on this route only; `/preview` and `/home` are unchanged.
+- Tests: lint 0 errors (6 old warnings); typecheck passed; unit 138/138 passed; e2e sweep (all routes, now including `/preview/phone`) and palette spec 74/74 passed.
+- Known issues: sample data only; joining and chats are not saved. Night colours were checked by eye, the sweep runs in the day palette.
+- Next: ARPIT reviews on phone and laptop, then picks which pieces go into Home.
+
 ## 2026-12-16 (12:20 AM IST): /intro-window is now the story reel
 
 - What changed: ARPIT wanted the intro to show what the club is, with no dates, times or counts, in a cinematic full-screen reel. `/intro-window` now plays `features/window-intro/ReelIntro.tsx`: Solo to Manali? → Vibers on your dates (name tags) → quick plans (Split the cab. Snow day? Zipline, anyone? River walk?) → Came alone. Left with a crew. → VIBERS CLUB over the paraglider → "Find your people in Manali." and Enter the club → `/home`. The clips are ARPIT's, graded and sharpened from 4K, in `public/intro-reel/` (about 28 MB). Widescreen bars on landscape screens, full screen on phones. The type-window version stays in `TypeWindowIntro.tsx`, one line away.
