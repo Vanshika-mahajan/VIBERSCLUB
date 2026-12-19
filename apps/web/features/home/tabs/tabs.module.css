@@ -18,6 +18,15 @@
   flex-direction: column;
   height: calc(100svh - 68px - env(safe-area-inset-top));
 }
+/* /preview locks phones too: the area stops above the bar of five, and parts stick inside the box */
+@media (max-width: 760px) {
+  .area[data-locked] {
+    height: calc(100svh - 68px - env(safe-area-inset-top) - 60px - env(safe-area-inset-bottom));
+  }
+}
+.area[data-locked] .panel {
+  --home-stick: 0px;
+}
 .area[data-locked] .scroller {
   flex: 1;
   min-height: 0;

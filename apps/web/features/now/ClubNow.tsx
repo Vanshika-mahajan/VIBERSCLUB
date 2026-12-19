@@ -4,19 +4,20 @@ import { useEffect, useSyncExternalStore } from "react";
 import { openPost } from "@/components/PostButton";
 import s from "@/features/club/club.module.css";
 import { Opening } from "@/features/home/Opening";
-import { HomeChapters } from "@/features/home/tabs/HomeTabs";
+import { HomeTabs } from "@/features/home/tabs/HomeTabs";
 
 /**
  * Club now, the preview Home (ARPIT, 2026-12-19): no new parts, the ones we have moved into one page.
- * First visit: the boy and girl opening, then every chapter one after another with its clip, all its
- * parts open, and the row of chapters jumping between them. Later visits start at the chapters.
+ * First visit: the boy and girl opening, then the chapters. Like an app (ARPIT, 2026-12-19): the top
+ * line and the row of chapters stay put, one chapter is open at a time and only it scrolls, with all
+ * its parts open (nothing folds). Later visits start at the chapters.
  */
 export function ClubNow() {
   const welcome = useWelcome();
   // once a first-time visitor has scrolled through the opening to the chapters, it does not play again
   useEffect(() => {
     if (!welcome) return;
-    const first = document.getElementById("chapter-your-vibe");
+    const first = document.querySelector("[data-tabs-area]");
     if (!first) return;
     const io = new IntersectionObserver(
       ([e]) => {
@@ -30,8 +31,12 @@ export function ClubNow() {
   return (
     <div className={s.club}>
       {welcome && <Opening line="Scroll to meet your vibe" />}
-      <HomeChapters
+      {/* mounted again once the opening shows, so the lock measures from where the chapters really are */}
+      <HomeTabs
+        key={welcome ? "after-opening" : "first"}
+        lockPhones
         post={
+          <>
           <button type="button" className={s.ignite} onClick={openPost}>
             <span>
               <span className={s.igniteTitle}>Ignite the vibe</span>
@@ -41,13 +46,14 @@ export function ClubNow() {
               Post <span className="arrow">→</span>
             </span>
           </button>
+          <p className="mt-4 text-center text-sm">
+            <a href="/preview?welcome" className="link inline-flex min-h-11 items-center">
+              Watch the opening again
+            </a>
+          </p>
+          </>
         }
       />
-      <p className="mt-6 text-center text-sm">
-        <a href="/preview?welcome" className="link inline-flex min-h-11 items-center">
-          Watch the opening again
-        </a>
-      </p>
     </div>
   );
 }

@@ -29,7 +29,7 @@ const phoneCut = (src: string) => src.replace(/\.(mp4|webp)$/, "-phone.$1");
  * the others. The open tab is kept in the address (#events), so old links into Home still land.
  * Once the tabs are in view the docked contents step aside, as the tabs take their place.
  */
-export function HomeTabs({ post }: { post?: ReactNode }) {
+export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockPhones?: boolean }) {
   const [active, setActive] = useState<HomeTabId>("your-vibe");
   const area = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -39,6 +39,11 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
   const [locked, setLocked] = useState(false);
   // after the wordmark unlocks, the page doesn't lock again until the tabs have left the top
   const away = useRef(false);
+  // /preview locks on phones too (ARPIT, 2026-12-19: "why is everything scrollable, nothing locked")
+  const phonesToo = useRef(lockPhones);
+  useEffect(() => {
+    phonesToo.current = lockPhones;
+  }, [lockPhones]);
 
   // bring the row of tabs to the top of the screen, under the top line
   const toTabs = useCallback((smooth = true) => {
@@ -96,7 +101,7 @@ export function HomeTabs({ post }: { post?: ReactNode }) {
       if (top > innerHeight * 0.5) away.current = false;
       // phones keep normal page scrolling (2026-12-19): a page that stops while a box inside it
       // scrolls keeps the address bar from hiding and feels stuck; the tabs simply stick
-      if (top <= TOP + 1 && !away.current && root.dataset.homeLock !== "on" && !phoneWidth()) {
+      if (top <= TOP + 1 && !away.current && root.dataset.homeLock !== "on" && (phonesToo.current || !phoneWidth())) {
         const el = area.current;
         if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - TOP, behavior: "auto" });
         root.dataset.homeLock = "on";
