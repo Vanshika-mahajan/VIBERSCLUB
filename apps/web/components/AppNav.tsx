@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Contents } from "@/components/contents/Contents";
 import { TopBar } from "@/components/TopBar";
 import { PhoneTabBar } from "@/components/PhoneTabBar";
-import { PaletteSwitcher } from "@/features/palette/PaletteSwitcher";
+import { ClubPalette } from "@/features/palette/PaletteSwitcher";
 import { isFullScreen } from "@/lib/nav";
 
 /**
@@ -23,7 +23,7 @@ export function AppNav() {
       <PhoneTabBar />
       {/* palette trials, /preview only (2026-12-19) */}
       {/* not on the unchosen profile layouts B to D, which keep their own colours */}
-      {pathname.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <PaletteSwitcher />}
+      {pathname.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <ClubPalette />}
     </>
   );
 }
