@@ -1371,3 +1371,14 @@ ARPIT asked to fix every problem found when using the site as a first-time phone
 - Tests: typecheck clean; lint 0 errors (4 old warnings); Vitest 136 passed. Playwright: sweep, club, discover 92 passed, 2 skipped; home.spec 15 passed, 2 skipped, "API OK" fails without the backend as known. e2e updated for the bar of five (dock-strip test skipped on phones, bell test uses Chats on phones, Places starts open).
 - Not done: Manali and mountain theme (ARPIT: later). Background music is still 3.4 MB on the first tap.
 - Next: ARPIT reviews on a phone; ideas to make the club more hooking are proposed.
+
+## 2026-12-19: Club now, palette and Live club on /preview
+
+All on `/preview` only; `/home` is unchanged. Branch `claude/project-thread-fq8eaj`.
+
+- Live club (ARPIT picked it): Happening now in Your vibe and Starting soon in Quick plans, with simulated joins and a one-tap Join (`features/live/`).
+- Palette: ARPIT disliked the beige and the plain look. After several rounds of trials, ARPIT liked After Dark, Sundowner and Marigold Mela and chose a blend: Marigold Mela by day and Mela Nights (Sundowner's dusk plum with Mela's magenta and marigold) from 6 pm to 6 am by the visitor's clock. That is the default on `/preview` (`PaletteSwitcher`, "Mela, day and night"); the switcher in the bottom right still offers the other trials and "Old beige". Gotcha: after editing `globals.css`, run `rm -rf .next` before `pnpm build`, or new rules can be missing from the CSS.
+- Club now (ARPIT: "everything on the screen", "no collapsable tabs", "don't invent new components, relocate the old ones in a new way"): `/preview` renders `ClubNow` (`features/now/ClubNow.tsx`). A first visit plays the boy and girl opening (`localStorage vc:welcomed`; `?welcome` or the footer link replays it). Then `HomeChapters` (in `HomeTabs.tsx`) stacks all eight chapters with their clip openers. The I to VIII row jumps to a chapter and marks the one in view. Nothing folds on `/preview`: `FoldParts`, `ExploreParts` and the Your vibe cards render open there, with a sticky jump row. On phones the bar of five's Plans and Vibers jump to their chapter. The old tabs stay at `/preview/tabs`. Component map: https://claude.ai/artifact/KZqMTewohz37E3sAYDYCeS
+- Contrast fixes for the trial palettes: bar labels and band words follow the palette; the profile feature (`profileV2.module.css`) reads site tokens under a palette; settings skins keep dark ink on dark palettes; Day plans numerals are brighter on the olive band (also on `/home`).
+- Tests: typecheck clean; lint 0 errors; Vitest 138 passed. New `e2e/palette.spec.ts` checks the preview pages in both Mela palettes (axe, AA). Sweep covers `/preview` and `/preview/tabs`. Playwright sweep, home, club, discover and palette: 114 passed, 4 skipped, "API OK" fails without the backend as known.
+- Next: ARPIT reviews `/preview` on a phone and a laptop; then Club now and the palette can move to `/home`.

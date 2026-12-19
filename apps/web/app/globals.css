@@ -1563,3 +1563,32 @@ html[data-palette="melanight"] {
   --color-accent: #ffb89d; --color-warn: #ffb89d;
   --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.32);
 }
+
+/* Any trial palette (/preview, 2026-12-19): the bar of five and the quiet words on a band follow the palette, so they keep AA contrast */
+html[data-palette] .vc-tabbar__item {
+  color: var(--color-muted);
+}
+html[data-palette] .vc-panel .kicker,
+html[data-palette] .vc-panel .text-muted,
+html[data-palette] .vc-panel .text-ink2 {
+  color: color-mix(in srgb, var(--color-ivory) 90%, transparent);
+}
+html[data-palette] .vc-panel .vc-num {
+  color: color-mix(in srgb, var(--color-ivory) 88%, transparent);
+}
+html[data-palette] .bg-\[\#B3261E\] {
+  color: #fff8f0;
+}
+/* dark trial palettes: the settings skins are real paper (notebook, stickers, safety kit), so they keep dark ink */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])
+  .vc-polish
+  :is([data-skin="notebook"], [data-skin="stickers"], [data-skin="shield"], [data-skin="pass"]) {
+  --color-ink: #2a1b13;
+  --color-ink2: #302219;
+  --color-muted: #5c4a3e;
+  color: #2a1b13;
+}
+/* dark trial palettes turn the espresso bands light, so their gold words go dark gold */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"]) {
+  --band-gold: #7a4a00;
+}

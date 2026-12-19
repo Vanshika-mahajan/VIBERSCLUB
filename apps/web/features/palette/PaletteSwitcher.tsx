@@ -7,7 +7,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * new ones, on a phone or a laptop. The choice is kept in this browser; nothing changes on /home.
  */
 const options = [
-  { id: "", label: "Now", swatch: ["#f7f2e8", "#2a1b13", "#3a442b", "#d5851f"] },
+  { id: "", label: "Mela, day and night", swatch: ["#fff9ee", "#a8285f", "#1c1030", "#ffb020"] },
+  { id: "now", label: "Old beige", swatch: ["#f7f2e8", "#2a1b13", "#3a442b", "#d5851f"] },
   { id: "melanight", label: "Mela Nights", swatch: ["#1c1030", "#fff1e6", "#f47aac", "#ffb020"] },
   { id: "blossom", label: "Blossom", swatch: ["#ffe8e7", "#443025", "#b7b15a", "#ec9c9d"] },
   { id: "sunny", label: "Sunny", swatch: ["#fff3c4", "#1f1a2e", "#2f6fdb", "#ff6b57"] },
@@ -39,11 +40,20 @@ export function PaletteSwitcher() {
   const current = pick ?? saved;
   const [open, setOpen] = useState(false);
 
+  // the default (ARPIT, 2026-12-19): Marigold Mela by day, Mela Nights from 6 pm to 6 am, by the
+  // visitor's own clock, checked each minute so the site turns at dusk
   useEffect(() => {
     const root = document.documentElement;
-    if (current) root.dataset.palette = current;
-    else delete root.dataset.palette;
+    const apply = () => {
+      const h = new Date().getHours();
+      const id = current === "" ? (h >= 18 || h < 6 ? "melanight" : "mela") : current;
+      if (id === "now") delete root.dataset.palette;
+      else root.dataset.palette = id;
+    };
+    apply();
+    const timer = current === "" ? setInterval(apply, 60_000) : undefined;
     return () => {
+      clearInterval(timer);
       delete root.dataset.palette;
     };
   }, [current]);
@@ -60,7 +70,7 @@ export function PaletteSwitcher() {
       {open && (
         <ul className="vc-palette__list" aria-label="Try a palette">
           {options.map((o) => (
-            <li key={o.id || "now"}>
+            <li key={o.id || "auto"}>
               <button type="button" aria-pressed={o.id === current} onClick={() => choose(o.id)}>
                 <span className="vc-palette__swatch" aria-hidden="true">
                   {o.swatch.map((c) => (

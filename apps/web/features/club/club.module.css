@@ -209,7 +209,7 @@
   font-weight: 700;
   font-style: normal;
   font-size: 2.6rem;
-  color: rgba(42, 27, 19, 0.72);
+  color: color-mix(in srgb, var(--color-ink) 72%, transparent);
 }
 .empty {
   padding: 40px 20px;
@@ -395,7 +395,7 @@
   z-index: 1;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(247, 242, 232, 0.92);
+  background: color-mix(in srgb, var(--color-ivory) 92%, transparent);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.06em;
