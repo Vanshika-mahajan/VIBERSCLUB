@@ -174,7 +174,7 @@ export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockP
   const more = homeTabs.filter((x) => x.id !== active);
 
   return (
-    <div ref={area} className={`vc-bleed ${t.area}`} data-tabs-area="" data-locked={locked ? "" : undefined}>
+    <div ref={area} className={`vc-bleed ${t.area}`} data-tabs-area="" data-locked={locked ? "" : undefined} data-app={lockPhones ? "" : undefined}>
       <div ref={bar} className={t.bar} role="tablist" aria-label="Chapters of Home" onKeyDown={onKey}>
         {homeTabs.map((x) => (
           <button

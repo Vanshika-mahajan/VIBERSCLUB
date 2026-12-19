@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
 import { useInPreview } from "@/features/polish/polish";
 import type { HomeTabId } from "@/features/home/tabs/sections";
@@ -29,55 +29,72 @@ function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defa
   return preview ? <OpenParts {...props} /> : <Folded {...props} />;
 }
 
-/** Every part open, one after another, with a sticky row of jump links that marks the part in view */
+/**
+ * Every part open, side by side in lanes (ARPIT, 2026-12-20: "everything on the screen yet not
+ * collapsible", chapters locked). Wide screens see the lanes next to each other; a phone swipes
+ * sideways from lane to lane. The row of part names marks the lane in view and slides to a lane.
+ */
 function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
-  // ids carry the group's name: several groups share one page on Club now (two have a part "mine")
+  // ids carry the group's name: two groups have a part "mine"
   const pre = `part-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-`;
   const [inView, setInView] = useState(parts[0]?.id);
+  const track = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const els = parts.map((p) => document.getElementById(pre + p.id)).filter((e): e is HTMLElement => !!e);
+    const root = track.current;
+    if (!root) return;
     const io = new IntersectionObserver(
       (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const hit = entries.filter((e) => e.isIntersecting).sort((x, y) => y.intersectionRatio - x.intersectionRatio)[0];
         if (hit) setInView(hit.target.id.slice(pre.length));
       },
-      { rootMargin: "-30% 0px -60% 0px" },
+      { root, threshold: [0.5, 0.75, 1] },
     );
-    els.forEach((e) => io.observe(e));
+    root.querySelectorAll<HTMLElement>(":scope > section").forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [parts, pre]);
+  const many = parts.length > 1;
   return (
     <div>
-      <nav
-        aria-label={label}
-        className={`sticky z-20 -mx-1 flex gap-2 overflow-x-auto bg-canvas px-1 py-2 ${inline ? "top-[var(--home-stick,0px)]" : "top-[68px] md:top-[88px]"}`}
+      {many && (
+        <nav
+          aria-label={label}
+          className={`sticky z-20 -mx-1 flex gap-2 overflow-x-auto bg-canvas px-1 py-2 ${inline ? "top-[var(--home-stick,0px)]" : "top-[68px] md:top-[88px]"}`}
+        >
+          {parts.map((p) => (
+            <a
+              key={p.id}
+              href={`#${pre}${p.id}`}
+              aria-current={inView === p.id ? "location" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                const lane = document.getElementById(pre + p.id);
+                const t = track.current;
+                if (lane && t) t.scrollTo({ left: lane.offsetLeft - t.offsetLeft, behavior: "smooth" });
+              }}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-ink px-4 font-display text-[0.95rem] font-bold no-underline transition-colors ${
+                inView === p.id ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5"
+              }`}
+            >
+              {p.title}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div
+        ref={track}
+        className={`vc-lanes ${many ? "" : "vc-lanes--one"}`}
+        style={{ "--lanes": parts.length } as CSSProperties}
       >
         {parts.map((p) => (
-          <a
-            key={p.id}
-            href={`#${pre}${p.id}`}
-            aria-current={inView === p.id ? "location" : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById(pre + p.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-ink px-4 font-display text-[0.95rem] font-bold no-underline transition-colors ${
-              inView === p.id ? "bg-espresso text-ivory" : "text-ink hover:bg-ink/5"
-            }`}
-          >
-            {p.title}
-          </a>
+          <section key={p.id} id={pre + p.id} aria-labelledby={`${pre}${p.id}-h`} className="vc-lane pt-4">
+            <h3 id={`${pre}${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.6rem]">
+              {p.title}
+            </h3>
+            <p className="mt-1 mb-4 text-[0.9rem] text-ink2">{p.line}</p>
+            {p.node}
+          </section>
         ))}
-      </nav>
-      {parts.map((p) => (
-        <section key={p.id} id={pre + p.id} aria-labelledby={`${pre}${p.id}-h`} className="scroll-mt-[calc(var(--home-stick,0px)+72px)] pt-6">
-          <h3 id={`${pre}${p.id}-h`} className="m-0 font-display text-[1.4rem] leading-tight font-bold tracking-[-0.02em] md:text-[1.7rem]">
-            {p.title}
-          </h3>
-          <p className="mt-1 mb-4 text-[0.9rem] text-ink2">{p.line}</p>
-          {p.node}
-        </section>
-      ))}
+      </div>
     </div>
   );
 }

@@ -1597,3 +1597,49 @@ html[data-palette] .bg-\[\#B3261E\] {
 :is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"]) {
   --band-gold: #7a4a00;
 }
+
+/* /preview: a locked chapter's parts as lanes side by side (2026-12-20). Wide screens see them next to
+   each other; phones swipe sideways from lane to lane. Nothing folds. */
+.vc-lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(420px, 1fr);
+  gap: 0;
+  align-items: start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.vc-lanes::-webkit-scrollbar {
+  display: none;
+}
+.vc-lanes--one {
+  grid-auto-columns: 100%;
+}
+.vc-lane {
+  min-width: 0;
+  scroll-snap-align: start;
+  padding-left: 24px;
+  padding-right: 24px;
+  border-left: 1px solid var(--color-line2);
+}
+.vc-lane:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.vc-lane:last-child {
+  padding-right: 0;
+}
+@media (max-width: 767px) {
+  .vc-lanes {
+    grid-auto-columns: 100%;
+  }
+  .vc-lane,
+  .vc-lane:first-child,
+  .vc-lane:last-child {
+    padding-left: 0;
+    padding-right: 16px;
+    border-left: 0;
+  }
+}
