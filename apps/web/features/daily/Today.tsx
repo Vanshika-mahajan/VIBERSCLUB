@@ -17,6 +17,8 @@ import { actions, useDemo } from "@/lib/demo/store";
 import { playSound } from "@/lib/sound";
 import { interestById } from "@/lib/taxonomy";
 import { daily, dayOf, questions, seed, storyLine, storyPoster, streak, useDailyState } from "./daily";
+import { BoredButton, ClubMap, ClubTexts, PolaroidWall, StampBook, SwipeDeck, TripSquad, WrappedBanner } from "./More";
+import m from "./more.module.css";
 import s from "./today.module.css";
 
 const DAY = 86_400_000;
@@ -39,10 +41,13 @@ export function TodayInTheClub() {
   return (
     <section className={s.today} aria-labelledby="today-title">
       <div className={s.head}>
-        <h2 id="today-title" className={s.title}>
-          Today in the club
-        </h2>
-        <p className={s.sub}>New every morning. Like chai, but social.</p>
+        <div>
+          <h2 id="today-title" className={s.title}>
+            Today in the club
+          </h2>
+          <p className={s.sub}>New every morning. Like chai, but social.</p>
+        </div>
+        {now ? <BoredButton now={now} /> : null}
       </div>
       {now ? (
         <>
@@ -53,6 +58,17 @@ export function TodayInTheClub() {
             <ThisOrThat day={day} />
             <Pass now={now} day={day} />
           </div>
+          <div className={m.grid}>
+            <SwipeDeck now={now} />
+            <ClubMap now={now} />
+            <ClubTexts now={now} />
+          </div>
+          <div className={`${m.grid} ${m.two}`}>
+            <TripSquad now={now} />
+            <StampBook now={now} />
+          </div>
+          <PolaroidWall now={now} />
+          <WrappedBanner now={now} />
         </>
       ) : (
         <div className={s.grid} aria-hidden="true">
@@ -67,7 +83,7 @@ export function TodayInTheClub() {
 
 /* ---------- stories: tonight's plans, one tap each ---------- */
 
-function useJoin() {
+export function useJoin() {
   return useCallback((p: Plan) => {
     const host = viberById[p.hostId];
     if (joinRule(genderOf(p.hostId)) === "approve") {
@@ -319,7 +335,7 @@ function UpNext({ now }: { now: number }) {
 
 /* ---------- today's pick, as a scratch card ---------- */
 
-function useOnMyDates(now: number) {
+export function useOnMyDates(now: number) {
   const me = useDemo((d) => d.me);
   const blocked = useDemo((d) => d.blocked);
   return useMemo(() => {

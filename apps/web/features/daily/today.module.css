@@ -8,9 +8,9 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
+  gap: 10px 16px;
   margin-bottom: 14px;
 }
 .title {
@@ -19,7 +19,7 @@
   letter-spacing: -0.03em;
 }
 .sub {
-  margin: 0;
+  margin: 6px 0 0;
   font-size: 14px;
   color: var(--color-muted);
 }
