@@ -387,4 +387,6 @@
 }
 .chapter {
   padding-bottom: 56px;
+  /* all chapters are on the page at once: no rise-in, which also left text half faded for a moment */
+  animation: none;
 }

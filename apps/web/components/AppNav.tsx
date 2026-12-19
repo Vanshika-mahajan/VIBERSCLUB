@@ -22,7 +22,8 @@ export function AppNav() {
       {pathname !== "/preview" && !pathname.startsWith("/home-v2") && <Contents />}
       <PhoneTabBar />
       {/* palette trials, /preview only (2026-12-19) */}
-      {pathname.startsWith("/preview") && <PaletteSwitcher />}
+      {/* not on the unchosen profile layouts B to D, which keep their own colours */}
+      {pathname.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <PaletteSwitcher />}
     </>
   );
 }
