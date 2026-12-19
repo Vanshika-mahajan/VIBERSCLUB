@@ -1406,3 +1406,9 @@ All on `/preview` only; `/home` is unchanged. Branch `claude/project-thread-fq8e
 - What changed: three layout demos for a chapter, all on Quick plans data, at `/preview/layouts` (`#feed` app feed with hero and rails, `#bento` mixed-size grid, `#magazine` feature story with side column and three columns). Files: `features/daily/Layouts.tsx`, `layouts.module.css`, `app/preview/layouts/page.tsx`. Nothing applied to real chapters yet; waiting for ARPIT's pick.
 - Tests: typecheck clean, lint 0 errors, sweep of /preview* routes 22 passed (sideways overflow on /preview/layouts fixed with min-width 0 on grid children).
 - Next: ARPIT picks a layout, then it is applied to the chapters on preview first.
+
+## 2026-12-20: App feed layout on the chapters (/preview/daily)
+
+- ARPIT picked the App feed layout ("feed works"). On /preview/daily every chapter's parts (Quick plans, Vibers like you, Events, Explore, Stay safe) now read as a feed: the part with the real things comes first, each part has its name and one-liner above it, and lists of plans, people, events and places become rails you swipe sideways, the first card of the leading part bigger. Rows turn into framed cards. Same components, only laid out differently. Files: `components/FoldParts.tsx` (feed mode when `useDaily()`), `components/feedParts.module.css`. /home and /preview unchanged.
+- Tests: typecheck clean, lint 0 errors, Vitest 138 passed, sweep of /preview* routes 22 passed.
+- Next: ARPIT reviews on the Mac.

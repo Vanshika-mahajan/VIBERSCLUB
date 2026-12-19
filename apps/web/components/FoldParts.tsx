@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
 import { useInPreview } from "@/features/polish/polish";
 import type { HomeTabId } from "@/features/home/tabs/sections";
+import { useDaily } from "@/features/daily/daily";
+import f from "./feedParts.module.css";
 
 export type FoldPart = { id: string; title: string; line: string; node: ReactNode };
 
@@ -26,7 +28,8 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
 function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
   // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
   const preview = useInPreview();
-  return preview ? <OpenParts {...props} /> : <Folded {...props} />;
+  const feed = useDaily();
+  return preview ? <OpenParts {...props} feed={feed} /> : <Folded {...props} />;
 }
 
 /**
@@ -34,7 +37,10 @@ function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defa
  * The parts stack full width, one under another; the side-by-side lanes were too narrow on a laptop
  * (2026-12-20). The sticky row of part names marks the part in view and jumps to a part.
  */
-function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label: string; inline?: boolean }) {
+function OpenParts({ parts: given, label, inline = false, feed = false, defaultOpen }: { parts: FoldPart[]; label: string; inline?: boolean; feed?: boolean; defaultOpen?: string }) {
+  // in the feed, the part with the real things comes first
+  const leadId = defaultOpen ?? given[0]?.id;
+  const parts = feed ? [...given.filter((p) => p.id === leadId), ...given.filter((p) => p.id !== leadId)] : given;
   // ids carry the group's name: two groups have a part "mine"
   const pre = `part-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-`;
   const [inView, setInView] = useState(parts[0]?.id);
@@ -52,6 +58,16 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
     root.querySelectorAll<HTMLElement>(":scope > section").forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [parts, pre]);
+  // in the feed the part's name sits above its rail, so the part's own same-named heading is kept for
+  // screen readers only
+  useEffect(() => {
+    if (!feed || !track.current) return;
+    track.current.querySelectorAll<HTMLElement>(":scope > section").forEach((sec) => {
+      const name = sec.getAttribute("aria-label");
+      const own = [...sec.querySelectorAll<HTMLElement>("h2, h3")].find((h) => !h.closest("header") && h.textContent?.trim() === name);
+      own?.classList.add("sr-only");
+    });
+  }, [feed, parts]);
   const many = parts.length > 1;
   return (
     <div>
@@ -79,9 +95,23 @@ function OpenParts({ parts, label, inline = false }: { parts: FoldPart[]; label:
           ))}
         </nav>
       )}
-      <div ref={track}>
+      {/* /preview/daily: the App feed layout ARPIT picked (2026-12-20, "feed works"): each part is a rail
+          you swipe sideways, under its name and one-liner; the part with the real things leads, its
+          first card big like a feed's hero */}
+      <div ref={track} className={feed ? f.feed : undefined}>
         {parts.map((p) => (
-          <section key={p.id} id={pre + p.id} aria-label={p.title} className="scroll-mt-40 pt-6">
+          <section
+            key={p.id}
+            id={pre + p.id}
+            aria-label={p.title}
+            className={feed ? `${f.part} ${p.id === leadId ? f.lead : ""}` : "scroll-mt-40 pt-6"}
+          >
+            {feed && (
+              <header className={f.head}>
+                <h3>{p.title}</h3>
+                <p>{p.line}</p>
+              </header>
+            )}
             {p.node}
           </section>
         ))}

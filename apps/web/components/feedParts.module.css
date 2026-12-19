@@ -1,0 +1,60 @@
+/* App feed layout for chapter parts on /preview/daily (ARPIT picked it, 2026-12-20). */
+.feed {
+  display: flex;
+  flex-direction: column;
+}
+.part {
+  scroll-margin-top: 10rem;
+  padding-top: 28px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.head h3 {
+  margin: 0;
+  font: 700 1.45rem/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-ink2);
+}
+/* lists of things become rails you swipe sideways (not bullet lists of text) */
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm)) {
+  display: flex !important;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 10px;
+  margin-inline: 0;
+  border: 0 !important;
+}
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm) > li) {
+  flex: 0 0 min(78%, 290px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+/* the leading part's first card is the big one */
+.lead :global(ul:has(> li:nth-child(2)):not(.text-sm) > li:first-child) {
+  flex-basis: min(92%, 560px);
+}
+.part > :last-child {
+  margin-bottom: 0 !important;
+}
+/* rows of a list become cards in the rail: one column, framed */
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm) > li) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-content: start;
+}
+.part :global(ul.border-t:has(> li:nth-child(2)) > li),
+.part :global(ul.border-b:has(> li:nth-child(2)):not(.text-sm) > li) {
+  border: 2px solid var(--color-espresso);
+  padding: 14px 16px;
+}
