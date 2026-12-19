@@ -400,34 +400,8 @@
   animation: none;
 }
 
-/* /preview (data-app, 2026-12-20): a locked chapter fits on the screen, so its clip is a slim band
-   and its parts start right under it */
-.area[data-app][data-locked] .opener,
-.area[data-app][data-locked] .opener:has(.voice) {
-  height: min(34svh, 320px);
-  min-height: 190px;
-}
-.area[data-app][data-locked] .voiceTitle {
-  font-size: clamp(2.4rem, 5.5vw, 5rem);
-}
-.area[data-app][data-locked] .tagline {
-  margin-top: 10px;
-}
-.area[data-app][data-locked] .scrollCue {
-  display: none;
-}
-@media (max-width: 760px) {
-  .area[data-app][data-locked] .opener,
-  .area[data-app][data-locked] .opener:has(.voice) {
-    height: 26svh;
-    min-height: 170px;
-  }
-}
 /* dark trial palettes turn ivory dark; words over a clip stay light */
 :global(:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])) .opener {
   --color-ivory: #f4ece4;
   --color-on-dark: #f4ece4;
-}
-.area[data-app][data-locked] .title {
-  font-size: clamp(2.4rem, 5.5vw, 5rem);
 }
