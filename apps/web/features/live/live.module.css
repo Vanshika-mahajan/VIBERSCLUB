@@ -74,7 +74,7 @@
   text-underline-offset: 3px;
 }
 .ago {
-  color: #6b5a4d;
+  color: var(--color-muted);
 }
 
 .rail {
@@ -122,7 +122,7 @@
 .kind {
   font-weight: 500;
   font-size: 12px;
-  color: #6b5a4d;
+  color: var(--color-muted);
 }
 .cardTitle {
   margin: 8px 0 12px;

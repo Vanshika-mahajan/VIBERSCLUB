@@ -442,7 +442,7 @@ a.rowTitle:hover {
   background: var(--ink);
   color: var(--paper);
   padding: 1.25rem 1.25rem 1.5rem;
-  outline: 1px solid rgba(247, 242, 232, 0.25);
+  outline: 1px solid color-mix(in srgb, var(--paper) 25%, transparent);
   outline-offset: -8px;
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -476,7 +476,7 @@ a.rowTitle:hover {
   font: 600 10px/1 var(--font-sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(247, 242, 232, 0.78);
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 .cardFacts dd {
   margin: 0.35rem 0 0;

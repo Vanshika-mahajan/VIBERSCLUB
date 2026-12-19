@@ -1545,23 +1545,23 @@ html[data-palette="blossom"] [aria-labelledby="tab-events"] { --bloom: #f4dfe6; 
 html[data-palette="blossom"] [aria-labelledby="tab-explore"] { --bloom: #d6e6ea; }
 html[data-palette="blossom"] [aria-labelledby="tab-safe"] { --bloom: #ffe8e7; }
 
-/* Mela Nights (2026-12-19, ARPIT liked After Dark, Sundowner, Marigold Mela): Sundowner dusk plum with Mela magenta and marigold. Night partner of mela. /preview only. */
+/* Mela Nights (2026-12-19). First a bright dusk plum with hot pink and marigold; ARPIT found that cheap, so now a deep aubergine night, warm cream type, dusty rose for people and burnished gold for action. Night partner of mela. /preview only. */
 html[data-palette="melanight"] {
-  --color-ivory: #1c1030; --color-canvas: #1c1030; --color-butter: #1c1030; --color-vanilla: #1c1030;
-  --color-forest: #2a1a45; --color-ivy: #2a1a45; --color-on-dark: #1c1030; --color-on-cta: #1c1030;
-  --color-almond: #2a1a45; --color-surface: #2a1a45; --color-raised: #2a1a45; --color-recess: #1c1030;
-  --color-espresso: #fff1e6; --color-deep-plum: #fff1e6; --color-cherry: #fff1e6; --color-mulberry: #fff1e6;
-  --color-ink: #fff1e6; --color-ink2: #f2e2d6; --color-brand-deep: #fff1e6; --color-brand-ink: #fff1e6;
-  --color-on-amber: #1c1030; --color-accent-hover: #fff1e6; --color-focus: #fff1e6; --color-on-forest: #fff1e6;
-  --color-plum: #e6d6e8; --color-muted: #cdbfd8; --color-silver: #cdbfd8;
-  --color-sage: #f47aac; --color-olive: #f47aac; --color-lavender: #f47aac; --color-leaf: #f47aac;
-  --color-brand: #f47aac; --color-rose: #f47aac; --color-support: #f47aac; --color-sage-num: #f47aac;
-  --color-brand-hover: #f9a3c6; --color-sage-ink: #f9a3c6; --color-sage-deep: #f9a3c6; --color-on-wine: #f9a3c6;
-  --color-accent-wash: #3d2458; --color-rose-wash: #3d2458; --color-mist: #3d2458; --color-forest-surface: #3d2458;
-  --color-mist-deep: #2f1d50; --color-moss: #2f1d50; --color-sand: #2f1d50;
-  --color-amber: #ffb020; --color-cta: #ffb020; --color-highlight: #ffb020; --color-cta-hover: #ffc24d;
-  --color-accent: #ffb89d; --color-warn: #ffb89d;
-  --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.32);
+  --color-ivory: #120d16; --color-canvas: #120d16; --color-butter: #120d16; --color-vanilla: #120d16;
+  --color-forest: #1d1622; --color-ivy: #1d1622; --color-on-dark: #120d16; --color-on-cta: #120d16;
+  --color-almond: #1d1622; --color-surface: #1d1622; --color-raised: #1d1622; --color-recess: #120d16;
+  --color-espresso: #f4ece4; --color-deep-plum: #f4ece4; --color-cherry: #f4ece4; --color-mulberry: #f4ece4;
+  --color-ink: #f4ece4; --color-ink2: #e6dcd2; --color-brand-deep: #f4ece4; --color-brand-ink: #f4ece4;
+  --color-on-amber: #120d16; --color-accent-hover: #f4ece4; --color-focus: #f4ece4; --color-on-forest: #f4ece4;
+  --color-plum: #d8ccd4; --color-muted: #b5a8b4; --color-silver: #b5a8b4;
+  --color-sage: #d9a1b4; --color-olive: #d9a1b4; --color-lavender: #d9a1b4; --color-leaf: #d9a1b4;
+  --color-brand: #d9a1b4; --color-rose: #d9a1b4; --color-support: #d9a1b4; --color-sage-num: #d9a1b4;
+  --color-brand-hover: #e8bccb; --color-sage-ink: #e8bccb; --color-sage-deep: #e8bccb; --color-on-wine: #e8bccb;
+  --color-accent-wash: #2a1f30; --color-rose-wash: #2a1f30; --color-mist: #2a1f30; --color-forest-surface: #2a1f30;
+  --color-mist-deep: #1d1622; --color-moss: #1d1622; --color-sand: #1d1622;
+  --color-amber: #d9a54a; --color-cta: #d9a54a; --color-highlight: #d9a54a; --color-cta-hover: #e4b766;
+  --color-accent: #e8bccb; --color-warn: #e8bccb;
+  --color-line: rgba(244, 236, 228, 0.14); --color-line2: rgba(244, 236, 228, 0.28);
 }
 
 /* Any trial palette (/preview, 2026-12-19): the bar of five and the quiet words on a band follow the palette, so they keep AA contrast */
@@ -1586,6 +1586,11 @@ html[data-palette] .bg-\[\#B3261E\] {
   --color-ink: #2a1b13;
   --color-ink2: #302219;
   --color-muted: #5c4a3e;
+  color: #2a1b13;
+}
+/* luggage tags stay paper coloured, so unpicked ones keep dark ink too */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])
+  .vc-polish [data-skin="luggage"] .chip:not([aria-pressed="true"]) {
   color: #2a1b13;
 }
 /* dark trial palettes turn the espresso bands light, so their gold words go dark gold */

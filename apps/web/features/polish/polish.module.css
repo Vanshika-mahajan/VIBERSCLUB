@@ -127,7 +127,7 @@
   letter-spacing: -0.045em;
 }
 .bandSoft {
-  color: rgb(247 242 232 / 0.62);
+  color: color-mix(in srgb, var(--color-ivory) 62%, transparent);
 }
 .list {
   margin: 32px 0 36px;
@@ -275,7 +275,7 @@
   font: 500 11px/1.2 var(--font-sans);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgb(247 242 232 / 0.75);
+  color: color-mix(in srgb, var(--color-ivory) 75%, transparent);
 }
 .bottomBar {
   display: grid;

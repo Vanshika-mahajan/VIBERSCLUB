@@ -7,9 +7,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * new ones, on a phone or a laptop. The choice is kept in this browser; nothing changes on /home.
  */
 const options = [
-  { id: "", label: "Mela, day and night", swatch: ["#fff9ee", "#a8285f", "#1c1030", "#ffb020"] },
+  { id: "", label: "Mela, day and night", swatch: ["#fff9ee", "#a8285f", "#120d16", "#d9a54a"] },
   { id: "now", label: "Old beige", swatch: ["#f7f2e8", "#2a1b13", "#3a442b", "#d5851f"] },
-  { id: "melanight", label: "Mela Nights", swatch: ["#1c1030", "#fff1e6", "#f47aac", "#ffb020"] },
+  { id: "melanight", label: "Mela Nights", swatch: ["#120d16", "#f4ece4", "#d9a1b4", "#d9a54a"] },
   { id: "blossom", label: "Blossom", swatch: ["#ffe8e7", "#443025", "#b7b15a", "#ec9c9d"] },
   { id: "sunny", label: "Sunny", swatch: ["#fff3c4", "#1f1a2e", "#2f6fdb", "#ff6b57"] },
   { id: "twilight", label: "Campfire Twilight", swatch: ["#f4f6fa", "#1b2436", "#3b5277", "#ff7a2f"] },
