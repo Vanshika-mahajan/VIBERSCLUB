@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import { PhoneClub } from "@/features/phone/PhoneClub";
+import { ClubHome } from "@/features/club/ClubHome";
+import { DailyBox } from "@/features/daily/DailyBox";
+import { PhoneBox } from "@/features/phone/PhoneBox";
 import { Polished } from "@/features/polish/PolishedHome";
 
 export const metadata: Metadata = { title: "Preview: the club on your phone" };
 
 /**
- * The seven phone templates ARPIT liked (2026-12-20) as one working page: boarding pass, plan posters,
- * who's in town, profile stickers, a chat that starts with a shared job, hold to join, and the night
- * words. A demo only; /preview and /home are unchanged.
+ * The phone templates ARPIT liked (2026-12-20) added into the full club Home: plan posters, who's in
+ * town, the cab chat, hold to join, profile stickers and the night words sit at the top of Your vibe,
+ * with every chapter and feature of /preview/daily below. A demo only; /home and /preview are unchanged.
  */
 export default function PhonePreviewPage() {
   return (
     <Polished>
-      <PhoneClub />
+      <DailyBox>
+        <PhoneBox>
+          <ClubHome />
+        </PhoneBox>
+      </DailyBox>
     </Polished>
   );
 }

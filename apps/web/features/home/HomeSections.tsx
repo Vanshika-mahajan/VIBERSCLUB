@@ -18,6 +18,8 @@ import { roadmaps, places } from "@/lib/demo/data";
 import { allEvents, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { WhoJoins } from "@/features/trust/WhoJoins";
+import { PhoneTop } from "@/features/phone/PhoneClub";
+import { usePhone } from "@/features/phone/phone";
 import { LiveClub } from "@/features/live/LiveClub";
 import { useDaily } from "@/features/daily/daily";
 import { TodayInTheClub } from "@/features/daily/Today";
@@ -48,6 +50,7 @@ export function HomeSections({
   const show = (id: HomePart) => !only || only === id;
   const polish = usePolish();
   const todayOn = useDaily();
+  const phoneOn = usePhone();
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -93,6 +96,8 @@ export function HomeSections({
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* /preview only: Live club, what is happening in the club right now (2026-12-19) */}
         {/* /preview/daily only: three new things every day (2026-12-19) */}
+        {/* /preview/phone only: the phone templates on top, every feature below (ARPIT, 2026-12-20) */}
+        {phoneOn && <PhoneTop pass={!todayOn} />}
         {todayOn && <TodayInTheClub />}
         <LiveClub />
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}

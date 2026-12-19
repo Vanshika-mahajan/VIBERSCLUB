@@ -18,7 +18,7 @@
   color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
-  padding-bottom: 24px;
+  margin-bottom: 40px;
 }
 :global(html[data-palette="melanight"]) .page {
   --passbg: var(--color-surface);
@@ -65,49 +65,6 @@
   justify-content: space-between;
   gap: 12px;
   margin: 26px 0 12px;
-}
-
-/* the bar of five: along the foot on a phone, a row under the top line on a laptop */
-.bar {
-  position: fixed;
-  z-index: 40;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: var(--paper);
-  border-top: 1px solid var(--color-line2);
-  padding: 6px 4px calc(10px + env(safe-area-inset-bottom));
-}
-.bar button {
-  all: unset;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-height: 44px;
-  font-size: 11.5px;
-  color: var(--mute);
-  cursor: pointer;
-}
-.bar button::before {
-  content: "";
-  width: 20px;
-  height: 20px;
-  border: 1.6px solid currentColor;
-  border-radius: 6px;
-}
-.bar button:first-child {
-  color: var(--ink);
-  font-weight: 600;
-}
-.bar button:first-child::before {
-  background: var(--gold);
-  border-color: var(--ink);
-}
-.bar button:focus-visible {
-  outline: 3px solid var(--mag);
-  outline-offset: -3px;
 }
 
 /* the page itself */
@@ -769,41 +726,11 @@
 /* a laptop: the bar moves up, posters sit in a grid, the chat sits beside the rest, sheets come in
    from the right */
 @media (min-width: 900px) {
-  .page {
-    padding-top: 48px;
-    padding-bottom: 0;
-  }
-  .bar {
-    position: sticky;
-    top: 92px;
-    bottom: auto;
-    border-top: 0;
-    border-bottom: 1px solid var(--color-line2);
-    padding: 0;
-    grid-template-columns: repeat(5, auto);
-    justify-content: start;
-    gap: 28px;
-    margin-bottom: 8px;
-  }
-  .bar button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-  }
-  .bar button::before {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-  }
   .grid {
     grid-template-columns: minmax(0, 1fr) 340px;
     align-items: start;
   }
-  .side {
-    position: sticky;
-    top: 150px;
-  }
+
   .rail {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -831,12 +758,6 @@
       transform: translateX(40px);
       opacity: 0;
     }
-  }
-}
-@media (max-width: 899px) {
-  .page {
-    padding-top: 56px;
-    padding-bottom: 72px;
   }
 }
 

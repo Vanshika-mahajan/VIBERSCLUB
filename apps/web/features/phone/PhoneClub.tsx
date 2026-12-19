@@ -11,7 +11,6 @@ import {
 import {
   byId,
   initials,
-  me,
   plans,
   replyIdeas,
   vibers,
@@ -22,8 +21,9 @@ import {
 import s from "./phone.module.css";
 
 /**
- * The phone templates as one working page (ARPIT, 2026-12-20): professional, and still the trip.
- * Phone first; on a laptop the same pieces sit side by side. Colours come from the club's theme, so
+ * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
+ * Your vibe on /preview/phone, above every feature of the club. Phone first; on a laptop the same
+ * pieces sit side by side. Colours come from the club's theme, so
  * Mela by day and Mela Nights after 6 PM follow the theme button, and the words change with them.
  */
 
@@ -72,15 +72,7 @@ function Faces({ ids, more }: { ids: string[]; more?: number }) {
   );
 }
 
-const sections = [
-  { id: "today", label: "Home" },
-  { id: "plans", label: "Plans" },
-  { id: "vibers", label: "Vibers" },
-  { id: "chats", label: "Chats" },
-  { id: "you", label: "You" },
-];
-
-export function PhoneClub() {
+export function PhoneTop({ pass = true }: { pass?: boolean }) {
   const night = useNight();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [viber, setViber] = useState<Viber | null>(null);
@@ -95,53 +87,34 @@ export function PhoneClub() {
     [],
   );
 
-  const go = (id: string) => {
-    if (id === "you") return setViber(me);
-    document
-      .getElementById(`ph-${id}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <div className={s.page}>
-      <h1 className="sr-only">Vibers Club on your phone</h1>
-      <nav className={s.bar} aria-label="Phone club">
-        {sections.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            onClick={() => go(x.id)}
-            data-icon={x.id}
-          >
-            {x.label}
-          </button>
-        ))}
-      </nav>
-
       <div className={s.grid}>
         <div className={s.main}>
-          {/* your trip as a boarding pass */}
-          <section id="ph-today" className={s.pass} aria-label="Your trip">
-            <div>
-              <p className={s.k}>
-                {night ? "Tonight in Arambol" : "Your trip"}
-              </p>
-              <p className={s.passTitle}>
-                {night ? "3 plans, 1 bonfire" : "Arambol, Goa"}
-              </p>
-              <p className={s.passSub}>
-                {night
-                  ? "The beach gets louder after 9."
-                  : "12 to 16 Jan, solo for now"}
-              </p>
-            </div>
-            <div className={s.stub}>
-              <b>{night ? 11 : 14}</b>
-              <span>
-                {night ? "Vibers out tonight" : "Vibers on your dates"}
-              </span>
-            </div>
-          </section>
+          {/* your trip as a boarding pass (Today in the club has its own, so it can stay out) */}
+          {pass && (
+            <section id="ph-today" className={s.pass} aria-label="Your trip">
+              <div>
+                <p className={s.k}>
+                  {night ? "Tonight in Arambol" : "Your trip"}
+                </p>
+                <p className={s.passTitle}>
+                  {night ? "3 plans, 1 bonfire" : "Arambol, Goa"}
+                </p>
+                <p className={s.passSub}>
+                  {night
+                    ? "The beach gets louder after 9."
+                    : "12 to 16 Jan, solo for now"}
+                </p>
+              </div>
+              <div className={s.stub}>
+                <b>{night ? 11 : 14}</b>
+                <span>
+                  {night ? "Vibers out tonight" : "Vibers on your dates"}
+                </span>
+              </div>
+            </section>
+          )}
 
           {/* plans as posters */}
           <section id="ph-plans" aria-labelledby="ph-plans-h">

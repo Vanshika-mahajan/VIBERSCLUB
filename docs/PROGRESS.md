@@ -20,6 +20,8 @@ M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/00
 - Tests: lint 0 errors (6 old warnings); typecheck passed; unit 138/138 passed; e2e sweep (all routes, now including `/preview/phone`) and palette spec 74/74 passed.
 - Known issues: sample data only; joining and chats are not saved. Night colours were checked by eye, the sweep runs in the day palette.
 - Next: ARPIT reviews on phone and laptop, then picks which pieces go into Home.
+- 4:15 AM IST: ARPIT asked where every feature went. `/preview/phone` is now the full club Home (all chapters I to VIII, Live club, Today in the club, chats, profiles) with the templates added at the top of Your vibe (`PhoneTop`, switched on by `PhoneBox`, like `DailyBox`); its own bar of five is gone in favour of the club's navigation, and its trip pass stays out where Today in the club already shows one. Tests: lint 0 errors, typecheck passed, unit 138/138, sweep for the preview routes 24/24.
+- Next: restyle each chapter's own cards in the template look, chapter by chapter, if ARPIT wants it.
 
 ## 2026-12-16 (12:20 AM IST): /intro-window is now the story reel
 
