@@ -1385,3 +1385,15 @@ All on `/preview` only; `/home` is unchanged. Branch `claude/project-thread-fq8e
 - Later on 2026-12-19: ARPIT asked why `/preview` scrolled as one long page with nothing locked. `/preview` is back to one chapter at a time (`HomeTabs lockPhones`): the top line, the I to VIII row and, on phones, the bar of five stay put; only the open chapter scrolls, with all its parts open. `HomeChapters` is kept but unused. The first-visit opening still plays before the lock.
 - Tests for these two: Vitest 138 passed; typecheck clean; lint 0 errors; Playwright sweep and palette for `/preview*` 30 passed; axe AA clean for every chapter in Mela and Mela Nights.
 - Next: ARPIT reviews `/preview` on a phone and a laptop; then Club now and the palette can move to `/home`.
+
+## 2026-12-20: Today in the club (/preview/daily)
+
+- ARPIT asked for a preview of features inspired by apps with the best user flows, made our own, that give Vibers a reason to open the club every day while staying simple. Built on a new route, `/preview/daily` (the `/preview` Home with `DailyContext` on); `/home` and `/preview` are unchanged.
+- At the top of Your vibe (`features/daily/`):
+  - Up next: your next plan with a countdown and three steps (in, meet at the spot, tell us how it went), after ride and food-order tracking. After a plan ends it becomes a check-in, "How was it?", with It went well and Something was off (which leads to Raise a flag).
+  - Today's pick: one Viber on your dates a day, face down until you tap (after Hinge's daily pick and Timeleft's reveal); then you say hi about one shared interest (after Hinge's "like one thing"). New pick at midnight.
+  - Question of the day: one either-or question, two big buttons, then the split and "Make it a plan".
+  - Your trip: countdown, who is new on your dates since yesterday, the dates inline when missing (after Airbnb's one-sheet search), and days in a row (after Duolingo).
+- Stand-ins: the question split, "picked the same" and "new since yesterday" counts are made up per day until the API counts them. Daily state is in localStorage `vibers.daily.v1`.
+- Tests: typecheck clean; lint 0 errors; Vitest 138 passed; Playwright sweep for `/preview/daily` 2 passed (phone, desktop).
+- Next: ARPIT tries it; picks what moves to `/preview` or `/home`.

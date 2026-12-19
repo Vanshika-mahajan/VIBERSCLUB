@@ -1,0 +1,373 @@
+/* Today in the club (/preview/daily): three square tiles under one hairline band, in the palette's
+   own tokens, so Mela by day and Mela Nights by night carry through. Amber is the one action. */
+.today {
+  margin: 0 0 40px;
+  padding: 18px 0 0;
+  border-top: 2px solid var(--color-espresso);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+.title {
+  margin: 0;
+  font: 700 clamp(1.5rem, 4.6vw, 2.1rem) / 1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 300px;
+  padding: 18px;
+  border: 2px solid var(--color-espresso);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.dark {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+.dark .note {
+  color: color-mix(in srgb, var(--color-ivory) 82%, transparent);
+}
+.sage {
+  background: var(--color-mist);
+}
+.reveal {
+  animation: turn 0.5s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+@keyframes turn {
+  from {
+    transform: perspective(700px) rotateY(-70deg);
+    opacity: 0;
+  }
+}
+.label {
+  margin: 0;
+  font: 700 13px/1 var(--font-sans);
+}
+.big {
+  margin: 0;
+  font: 700 clamp(1.25rem, 2.4vw, 1.55rem) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-ink2);
+}
+.foot {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line2);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.dark .foot {
+  color: inherit;
+  border-color: currentColor;
+}
+.cta {
+  margin-top: auto;
+  width: 100%;
+  min-height: 44px;
+}
+
+/* up next: your next plan, tracked like a ride */
+.upnext {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-espresso);
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font: 400 15px/1.35 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.upnext:hover .upGo,
+.upnext:focus-visible .upGo {
+  text-decoration: underline;
+}
+.upLabel {
+  padding: 4px 8px;
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+  font-weight: 700;
+  font-size: 13px;
+}
+.upWhen,
+.upGo {
+  font-weight: 700;
+}
+button.upGo,
+a.upGo {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.steps span {
+  padding-top: 6px;
+  border-top: 3px solid var(--color-line2);
+}
+.steps .stepOn {
+  border-color: var(--color-amber);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .upnext {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .upWhen,
+  .upGo,
+  .how {
+    grid-column: 1 / -1;
+  }
+}
+
+/* today's pick */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.face {
+  width: 76px;
+  height: 92px;
+  flex: none;
+  object-fit: cover;
+  border: 2px solid var(--color-espresso);
+}
+.name {
+  font: 700 1.35rem/1.05 var(--font-display);
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.ask {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hi {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--color-espresso);
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1.2 var(--font-sans);
+  cursor: pointer;
+}
+.hi:hover,
+.hi:focus-visible {
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  border-color: var(--color-amber);
+}
+.done {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: var(--color-mist);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* question of the day */
+.either {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+.option {
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--color-espresso);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: 700 16px/1.2 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.option:hover,
+.option:focus-visible {
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+}
+.split {
+  display: grid;
+  gap: 8px;
+}
+.row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--color-espresso);
+  background: var(--color-canvas);
+  font-size: 14px;
+  overflow: hidden;
+}
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--color-espresso) 12%, transparent);
+  animation: grow 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  transform-origin: left;
+}
+.mine {
+  border-color: var(--color-amber);
+  font-weight: 700;
+}
+.mine .bar {
+  background: color-mix(in srgb, var(--color-amber) 45%, transparent);
+}
+.rowText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row > :not(.bar) {
+  position: relative;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* your trip */
+.fresh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 14px/1.3 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.faces {
+  display: flex;
+  flex: none;
+}
+.faces img {
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  object-fit: cover;
+  border: 2px solid var(--color-canvas);
+  border-radius: 50%;
+}
+.faces img:first-child {
+  margin-left: 0;
+}
+.dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.dates label {
+  font-size: 13px;
+}
+.dates label span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-muted);
+}
+.dates .cta {
+  grid-column: 1 / -1;
+}
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--color-espresso);
+}
+.dots i.on {
+  background: var(--color-amber);
+  border-color: var(--color-amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .bar {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tile {
+    min-height: 0;
+  }
+}

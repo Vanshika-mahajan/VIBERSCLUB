@@ -19,6 +19,8 @@ import { allEvents, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { WhoJoins } from "@/features/trust/WhoJoins";
 import { LiveClub } from "@/features/live/LiveClub";
+import { useDaily } from "@/features/daily/daily";
+import { TodayInTheClub } from "@/features/daily/Today";
 import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
@@ -45,6 +47,7 @@ export function HomeSections({
 }) {
   const show = (id: HomePart) => !only || only === id;
   const polish = usePolish();
+  const todayOn = useDaily();
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -89,6 +92,8 @@ export function HomeSections({
       {opener?.("your-vibe", "I", "Your vibe")}
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* /preview only: Live club, what is happening in the club right now (2026-12-19) */}
+        {/* /preview/daily only: three new things every day (2026-12-19) */}
+        {todayOn && <TodayInTheClub />}
         <LiveClub />
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <Perched tab="your-vibe">
