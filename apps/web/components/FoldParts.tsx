@@ -1,5 +1,6 @@
 "use client";
 
+import { useBlock } from "@/features/bar/block";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
 import { useInPreview } from "@/features/polish/polish";
@@ -25,7 +26,10 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
   return <Folds {...props} />;
 }
 
-function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string; stickHead?: boolean }) {
+function Folds(all: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string; stickHead?: boolean }) {
+  // the bottom-bar demo asks for one part at a time
+  const want = useBlock();
+  const props = want && all.parts.some((p) => p.id === want) ? { ...all, parts: all.parts.filter((p) => p.id === want) } : all;
   // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
   const preview = useInPreview();
   const feed = useDaily();

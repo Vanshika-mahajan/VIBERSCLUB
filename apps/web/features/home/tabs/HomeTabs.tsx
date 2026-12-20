@@ -258,7 +258,7 @@ export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockP
 }
 
 /** a chapter's opener: its clip looping edge to edge, the title over it and its numeral */
-function TabOpener({ id }: { id: HomeTabId }) {
+export function TabOpener({ id }: { id: HomeTabId }) {
   const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const tab = homeTabs.find((x) => x.id === id)!;
   const video = useRef<HTMLVideoElement>(null);

@@ -1,5 +1,6 @@
 "use client";
 
+import { Block } from "@/features/bar/block";
 import { useDaily } from "@/features/daily/daily";
 import { FoldParts } from "@/components/FoldParts";
 import { usePolish } from "@/features/polish/polish";
@@ -85,6 +86,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
 
   return (
     <div>
+      <Block id="dates">
       {inline ? (
         <div className="mb-6">
           <h3 className="display text-[1.9rem] leading-none md:text-[2.6rem]">Vibers on your dates</h3>
@@ -95,7 +97,9 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.
         </PageHeader>
       )}
+      </Block>
 
+      <Block id="dates">
       <div className="mb-12 flex flex-wrap items-end gap-4 border-y border-ink py-4">
         <p className="w-full font-semibold sm:w-auto sm:pb-2.5">You are in Manali</p>
         <label className="text-sm">
@@ -115,6 +119,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           Tap Connect under anyone. Once they say yes, the chat suggests a small first message, like splitting the cab from the bus stand or asking for one local tip.
         </p>
       </aside>}
+      </Block>
 
       {polish ? (
         <FoldParts

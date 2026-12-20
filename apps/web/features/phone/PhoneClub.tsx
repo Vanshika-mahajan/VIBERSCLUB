@@ -1,5 +1,6 @@
 "use client";
 
+import { Block } from "@/features/bar/block";
 import {
   useEffect,
   useRef,
@@ -97,6 +98,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
         <div className={s.main}>
           {/* your trip as a boarding pass (Today in the club has its own, so it can stay out) */}
           {pass && (
+            <Block id="trip">
             <section id="ph-today" className={s.pass} aria-label="Your trip">
               <div>
                 <p className={s.k}>
@@ -118,9 +120,11 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                 </span>
               </div>
             </section>
+            </Block>
           )}
 
           {/* plans as posters */}
+          <Block id="today">
           <section id="ph-plans" aria-labelledby="ph-plans-h">
             <div className={s.head}>
               <h2 id="ph-plans-h">
@@ -150,13 +154,18 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
             </div>
           </section>
 
+          </Block>
           {/* who is in town, one gesture */}
-          <WhoIsIn onOpen={setViber} />
+          <Block id="who">
+            <WhoIsIn onOpen={setViber} />
+          </Block>
         </div>
 
         <aside className={s.side}>
           {/* the trip's group chat replaces the one-to-one nudge (ARPIT, 2026-12-20, Trip rooms plan) */}
-          <TripChat onOpen={setViber} />
+          <Block id="chat">
+            <TripChat onOpen={setViber} />
+          </Block>
         </aside>
       </div>
 

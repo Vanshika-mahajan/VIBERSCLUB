@@ -1,5 +1,6 @@
 "use client";
 
+import { Block, useBlock } from "@/features/bar/block";
 import { Perched } from "@/features/polish/Vibey";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -49,6 +50,7 @@ export function HomeSections({
   opener?: (id: HomePart, n: string, title: string) => ReactNode;
 }) {
   const show = (id: HomePart) => !only || only === id;
+  const block = useBlock();
   const polish = usePolish();
   const todayOn = useDaily();
   const phoneOn = usePhone();
@@ -94,17 +96,22 @@ export function HomeSections({
       <>
       {/* /preview/phone: your trip first, at the top of chapter I, so it can always be scrolled back to
           (above the chapters it was out of reach once they locked; ARPIT, 2026-12-20) */}
+      <Block id="trip">
       {phoneOn && <TripBar />}
       {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
       {opener?.("your-vibe", "I", "Your vibe")}
+      </Block>
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
         {/* /preview only: Live club, what is happening in the club right now (2026-12-19) */}
         {/* /preview/daily only: three new things every day (2026-12-19) */}
         {/* /preview/phone only: the phone templates on top, every feature below (ARPIT, 2026-12-20) */}
         {phoneOn && <PhoneTop pass={!todayOn} />}
+        <Block id="today">
         {todayOn && <TodayInTheClub />}
         <LiveClub />
+        </Block>
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
+        <Block id="trip">
         <Perched tab="your-vibe">
         <div className="grid items-start gap-5 md:grid-cols-3">
           <Card n="1" title="Your vibe" id="vibe" tone="espresso" line="No bios. Just vibes." className="md:col-span-2">
@@ -146,13 +153,14 @@ export function HomeSections({
           </Card>
         </div>
         </Perched>
+        </Block>
       </section>
       </>
       )}
 
-      {show("your-vibe") && post && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
+      {show("your-vibe") && post && !block && <div id="post" className="mt-16 scroll-mt-6">{post}</div>}
       {/* /preview only: the club's promise, after Vibers Connect's numbered points */}
-      {show("your-vibe") && polish && (
+      {show("your-vibe") && polish && !block && (
         <>
           <ClubPromise />
           <VerifiedBand onSafe={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "safe" }))} />

@@ -14,6 +14,12 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-21 (2:50 AM IST): demo, chapters as the bottom bar (ARPIT)
+
+- What changed: `/preview/bar` (phone frame) and `/preview/bar/app`: today's chapters become a bar of five along the foot (Home, Plans, Events raised in the centre in amber as the highlight, Vibers, Chats), and the blocks inside them become tabs along the top (Home: Your trip, Today, Who's in town, Group chat, Stay safe; Plans: Quick plans, This week, Day plans, Explore; Vibers: On your dates, In your plans, Anywhere). You stays on your initial in the top line. Blocks are marked with `<Block>` (`features/bar/block.tsx`); outside the demo nothing asks for a block, so /home is unchanged.
+- Tests: typecheck passed; lint 0 errors; unit 138/138; sweep (now with both demo routes), palette, discover, home and home-v2 specs on both projects: 125 passed, 4 failed (API OK needs the backend; woman's-plan approval failed before too).
+- Next: ARPIT tries the demo and decides.
+
 ## 2026-12-21 (1:45 AM IST): the preview is now the real Home (ARPIT: "push preview to being the actual")
 
 - What changed: `/home` now shows what `/preview/phone/app` showed: the trip question over the two Vibers on a first visit, then the club in Mela colours (Mela by day, Mela Nights 6 PM to 6 AM) with the phone templates, Today in the club, the trip group chat and every chapter. The Mela palette, the theme button and the preview look (parts open, Live club, Vibey moments) now apply on every page except `/home-classic`, `/palette-preview` and `/preview/profile-v2`. Nothing was removed: the previous Home is kept at `/home-classic`. Night-time contrast fixes: the Explore option wheel and the low "spots left" note in Plans now use palette tokens. Old-Home e2e tests now answer the trip question first (`e2e/trip.ts`), use the chapter tabs, and expect parts open.
