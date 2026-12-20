@@ -35,6 +35,7 @@ const tag = (i: string) => hashtag(interestById[i]?.label ?? i);
  */
 export function TodayInTheClub() {
   const now = useNow();
+  const phone = usePhone();
   const day = now ? dayOf(now) : "";
   useEffect(() => {
     if (day) daily.visit(day);
@@ -63,7 +64,8 @@ export function TodayInTheClub() {
           <div className={m.grid}>
             <SwipeDeck now={now} />
             <ClubMap now={now} />
-            <ClubTexts now={now} />
+            {/* the texts are push notifications, not a card on the page (ARPIT, 2026-12-20) */}
+            {!phone && <ClubTexts now={now} />}
           </div>
           <div className={`${m.grid} ${m.two}`}>
             <TripSquad now={now} />
