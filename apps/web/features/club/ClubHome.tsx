@@ -12,12 +12,13 @@ import s from "./club.module.css";
  * From there a row of tabs, I to VII, shows one chapter at a time: Your vibe, Vibers like you, this
  * week, day plans, Discover, Events and Explore.
  */
-export function ClubHome() {
+export function ClubHome({ opening = true }: { opening?: boolean } = {}) {
   // /preview locks the chapters on phones too (ARPIT, 2026-12-20: "i want chapters to be locked")
   const preview = useInPreview();
   return (
     <div className={s.club}>
-      <Opening line="Scroll to meet your vibe" />
+      {/* the phone preview plays the opening once, as its start, instead of scrolling it */}
+      {opening && <Opening line="Scroll to meet your vibe" />}
       <HomeTabs
         lockPhones={preview}
         post={

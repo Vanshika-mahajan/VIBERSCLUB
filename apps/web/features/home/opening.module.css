@@ -193,3 +193,14 @@
   --color-ivory: #f4ece4;
   --color-espresso: #120d16;
 }
+
+/* the phone preview's start: the stage fills the screen and plays by itself, no scrolling */
+.driven {
+  position: absolute;
+  inset: 0;
+}
+.driven .stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}

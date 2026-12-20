@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Dust, clamp, ease, plain, span, toned } from "./dust";
 import s from "./opening.module.css";
 
@@ -26,8 +26,17 @@ const GIRL = { x: 194, y: 80, w: 657, h: 775 },
  *      (the live three.js planet from the journey fades in over the still and keeps turning)
  *   5. chapter I, Your vibe, rises                                          p .80 to .98
  * Scrolling back plays it in reverse. With reduced motion it is a still: the Earth and chapter I.
+ *
+ * With `drive` (the phone preview's start, ARPIT 2026-12-20) it doesn't scroll: it fills the screen,
+ * `drive.current` is the progress, and the pair stand aside (above the trip question on phones, right
+ * of it on wider screens) until the progress moves, when they glide to the middle and meet.
  */
-export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vibe" }: { line?: string; num?: string; word?: string } = {}) {
+export function Opening({
+  line,
+  num: numeral = "I",
+  word: chapterWord = "Your vibe",
+  drive,
+}: { line?: string; num?: string; word?: string; drive?: RefObject<number | null> } = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -62,7 +71,7 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
 
     // the live planet, only where the 3D journey runs (it shares the same tests)
     import("@/features/journey/world/support").then(({ canUse3D }) => {
-      if (!alive || !canUse3D() || !globe.current) return;
+      if (!alive || drive || !canUse3D() || !globe.current) return;
       import("./openingPlanet")
         .then(({ makeOpeningPlanet }) =>
           makeOpeningPlanet(globe.current!).then((p) => {
@@ -85,24 +94,30 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
         return;
       }
       const total = r.height - innerHeight;
-      const p = reduce ? 0.99 : clamp(-r.top / total);
+      const driven = drive?.current != null;
+      const p = driven ? drive!.current! : reduce ? 0.99 : clamp(-r.top / total);
       const W = st.clientWidth,
         H = st.clientHeight;
       const wide = W > 760;
-      // the burst point: the middle of the screen, right of the docked contents on wider screens
-      const ox = wide ? (W + 268) / 2 : W / 2,
-        oy = H * 0.5;
+      // the burst point: the middle of the screen, right of the docked contents on wider screens;
+      // when driven, they start beside the question and glide to the middle as they meet
+      const mid = driven ? ease(span(p, 0, 0.22)) : 1;
+      const side = wide ? 480 : 0;
+      const ox = driven
+          ? (wide ? (W + side) / 2 : W / 2) * (1 - mid) + (W / 2) * mid
+          : wide ? (W + 268) / 2 : W / 2,
+        oy = driven ? H * ((wide ? 0.5 : 0.19) * (1 - mid) + 0.5 * mid) : H * 0.5;
 
       // 1. the two Vibers float apart, idling before you scroll, then leap in until their
       //    fingertips almost touch at the burst point, as in the illustration
       const meet = ease(span(p, 0.04, 0.3));
       const k = Math.min(
-        (H * (wide ? 0.66 : 0.5)) / PAIR_H,
-        ((wide ? W - 268 : W) * 0.96) / PAIR_W,
+        (H * (wide ? 0.66 : 0.5) * (driven ? (wide ? 0.82 : 0.6) + (wide ? 0.18 : 0.4) * mid : 1)) / PAIR_H,
+        ((wide ? W - (driven ? side * (1 - mid) : 268) : W) * (driven ? 0.8 : 0.96)) / PAIR_W,
       );
-      const apart = (1 - meet) * Math.min(W * 0.16, 260);
+      const apart = (1 - meet) * Math.min(W * (driven ? 0.04 : 0.16), 260);
       // on a phone they come in once the contents have moved aside, as they cover the list there
-      const show = wide ? 1 : span(p, 0.01, 0.06);
+      const show = wide || driven ? 1 : span(p, 0.01, 0.06);
       const fade = Math.min(show, 1 - span(p, 0.36, 0.44));
       const place = (
         el: HTMLImageElement,
@@ -126,7 +141,7 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
       // the spark and the burst start between the fingertips
       const tx = ox,
         ty = oy + (TOUCH.y - PAIR_MID) * k;
-      aside.current!.style.opacity = String(1 - span(p, 0.02, 0.1));
+      if (aside.current) aside.current.style.opacity = String(1 - span(p, 0.02, 0.1));
 
       // 2 and 3. the meadow breaks into stardust, then 4. the stars gather into the Earth
       const out = span(p, 0.34, 0.56),
@@ -155,7 +170,7 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
       planet?.render(live > 0, time);
 
       // 5. chapter I rises
-      const rise = ease(span(p, 0.8, 0.98));
+      const rise = driven ? 0 : ease(span(p, 0.8, 0.98));
       word.current!.style.transform = `translateY(${(1 - rise) * 60}%)`;
       word.current!.style.opacity = String(rise);
       num.current!.style.opacity = String(rise);
@@ -172,10 +187,10 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
       removeEventListener("resize", onResize);
       planet?.dispose();
     };
-  }, []);
+  }, [drive]);
 
   return (
-    <div ref={wrap} className={`vc-bleed ${s.opening}`}>
+    <div ref={wrap} className={drive ? s.driven : `vc-bleed ${s.opening}`}>
       <div ref={stage} className={s.stage} data-tone="dark">
         <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
         <div ref={globe} className={s.globe} aria-hidden="true" />
@@ -195,6 +210,7 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
         <h2 ref={word} className={s.word} aria-hidden="true">
           {chapterWord}
         </h2>
+        {!drive && (
         <div ref={aside} className={s.aside} aria-hidden="true">
           {line ? (
             <p className={s.line}>
@@ -209,6 +225,7 @@ export function Opening({ line, num: numeral = "I", word: chapterWord = "Your vi
             32.32° N · 77.16° E
           </p>
         </div>
+        )}
       </div>
     </div>
   );

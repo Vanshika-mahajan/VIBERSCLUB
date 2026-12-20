@@ -17,10 +17,10 @@ export default function PhonePreviewPage() {
     <Polished>
       <DailyBox>
         <PhoneBox>
-          {/* the trip comes first: where and when, before anything else (ARPIT, 2026-12-20) */}
+          {/* the trip comes first, over the two Vibers, who then meet and spark into the club (ARPIT, 2026-12-20) */}
           <TripStart />
           <TripBar />
-          <ClubHome />
+          <ClubHome opening={false} />
         </PhoneBox>
       </DailyBox>
     </Polished>

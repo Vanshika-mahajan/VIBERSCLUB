@@ -222,3 +222,109 @@
     margin-top: 8px;
   }
 }
+
+/* the first visit: the question over the two Vibers (Home's opening), which play once you answer */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--color-espresso);
+}
+.step.onScene {
+  position: absolute;
+  background: none;
+  color: #f7f2e8;
+}
+.onScene .inner {
+  /* the pair stand in the top part on phones, so the question starts below them */
+  padding-top: calc(44svh + env(safe-area-inset-top));
+  padding-bottom: 32px;
+  background: linear-gradient(to bottom, transparent calc(40svh - 40px), rgba(20, 12, 8, 0.82) 44svh);
+  min-height: 100%;
+  max-width: none;
+  gap: 12px;
+}
+.onScene .inner > * {
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+}
+.onScene .logo {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  left: 20px;
+  width: auto;
+  margin: 0;
+  background: #f7f2e8;
+  color: #2a1b13;
+}
+.onScene .q {
+  font-size: clamp(28px, 8vw, 40px);
+  color: #f7f2e8;
+}
+.onScene .pick {
+  position: relative;
+  color: rgba(247, 242, 232, 0.8);
+}
+.onScene .list {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #f7f2e8;
+  border: 1.5px solid #2a1b13;
+  border-top: 0;
+}
+.onScene .list button {
+  color: #2a1b13;
+}
+.onScene .list button[aria-pressed="true"] {
+  background: #2a1b13;
+  color: #f7f2e8;
+}
+.onScene .pick input {
+  background: #f7f2e8;
+  color: #2a1b13;
+  border-color: #f7f2e8;
+}
+.onScene .pick input::placeholder {
+  color: #6b5a4e;
+}
+.onScene .when {
+  color: #f7f2e8;
+}
+.onScene .quick button,
+.onScene .dates input {
+  background: rgba(20, 12, 8, 0.55);
+  color: #f7f2e8;
+  border-color: rgba(247, 242, 232, 0.7);
+}
+.onScene .dates span {
+  color: rgba(247, 242, 232, 0.8);
+}
+.onScene .dates input {
+  color-scheme: dark;
+}
+.onScene .skip {
+  color: #f7f2e8;
+}
+@media (min-width: 761px) {
+  /* wider screens: the question on the left, the pair to its right */
+  .onScene .inner {
+    width: 480px;
+    max-width: 480px;
+    margin: 0;
+    padding: calc(96px + env(safe-area-inset-top)) 40px 40px;
+    background: linear-gradient(to right, rgba(20, 12, 8, 0.86) 70%, transparent);
+    align-content: center;
+  }
+  .onScene .logo {
+    left: 40px;
+    top: 28px;
+  }
+}
+.onScene .go:disabled {
+  color: rgba(247, 242, 232, 0.78);
+  border-color: rgba(247, 242, 232, 0.45);
+}
