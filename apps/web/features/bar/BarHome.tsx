@@ -27,6 +27,9 @@ const vibe = (block: string) =>
       </OnlyBlock>
     );
   };
+const WhoBlock = vibe("who");
+const TripBlock = vibe("trip");
+
 /** parts of Vibers like you, one at a time (the chapter's clip opens the first) */
 const people = (block: string, withOpener = false) =>
   function PeopleBlock() {
@@ -47,9 +50,18 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
     id: "home",
     label: "Home",
     tabs: [
-      { id: "trip", label: "Your trip", body: vibe("trip") },
+      {
+        id: "trip",
+        label: "Your trip",
+        // who is in town opens Your trip, at the very top (ARPIT, 2026-12-21)
+        body: () => (
+          <>
+            <WhoBlock />
+            <TripBlock />
+          </>
+        ),
+      },
       { id: "today", label: "Today", body: vibe("today") },
-      { id: "who", label: "Who's in town", body: vibe("who") },
       { id: "chat", label: "Group chat", body: vibe("chat") },
       { id: "safe", label: "Stay safe", body: () => <HomeMore only="safe" opener={opener} /> },
     ],
