@@ -601,7 +601,7 @@ body::after {
 /* the count on the bell: an amber bead */
 .vc-profile__badge {
   background: var(--color-amber);
-  color: var(--color-espresso);
+  color: var(--color-on-amber);
 }
 /* small labels carry the sage */
 .kicker {
@@ -1142,7 +1142,7 @@ html[data-polish] .vc-band {
     padding: 0 5px;
     border-radius: 9px;
     background: var(--color-amber);
-    color: var(--color-espresso);
+    color: var(--color-on-amber);
     font: 700 11px/18px var(--font-sans);
     text-align: center;
   }

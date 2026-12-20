@@ -152,5 +152,13 @@ const planOwn: Record<string, string> = {
   "p-breakfast": "/phone/photos/p-breakfast.webp",
   "p-solang": "/phone/photos/p-solang.webp",
   "p-coffee": "/phone/photos/p-coffee.webp",
+  "p-thali": "/phone/photos/p-thali.webp",
+  "p-laptops": "/phone/photos/p-laptops.webp",
+  "p-openmic": "/phone/photos/p-openmic.webp",
+  "p-games": "/phone/photos/p-games.webp",
+  "p-stars": "/phone/photos/p-stars.webp",
+  "p-pancakes": "/phone/photos/p-pancakes.webp",
+  "p-lake": "/phone/photos/p-lake.webp",
+  "p-quiz": "/phone/photos/p-quiz.webp",
 };
 export const planPhoto = (p: { id: string; kind: string }) => planOwn[p.id] ?? storyPoster[p.kind] ?? storyPoster.other;

@@ -82,6 +82,47 @@ const seeds: SeedPlan[] = [
     time: "09:30", day: -1, durationHours: 1.5, spots: 4, hostId: "pema", goingIds: ["tashi"], sample: true,
     chat: [["pema", "Grabbed a table outside!"], ["me", "On my way, 5 minutes"], ["tashi", "That was lovely, same time tomorrow?"]],
   },
+  // more sample plans, so Quick plans shows a fuller day (ARPIT, 2026-12-21)
+  {
+    id: "p-thali", kind: "food", title: "Himachali thali lunch", area: "vashisht", spot: "Vashisht dhaba lane",
+    time: "13:00", durationHours: 1.5, spots: 5, hostId: "zoya-khan", goingIds: ["aditya-verma"], sample: true,
+    chat: [["zoya-khan", "Order the siddu. Trust me, and also my column."]],
+  },
+  {
+    id: "p-laptops", kind: "cafe", title: "Laptops and chai at The Slow Pine", area: "old_manali", spot: "The Slow Pine",
+    time: "14:00", durationHours: 3, spots: 5, hostId: "ananya-rao", goingIds: ["ishaan-malhotra", "naina-kapoor"], sample: true,
+    chat: [["ananya-rao", "Big table by the window. Silent hour, then we talk."]],
+  },
+  {
+    id: "p-openmic", kind: "jam", title: "Open mic warm-up", area: "old_manali", spot: "Drifters café",
+    time: "19:30", durationHours: 2, spots: 8, hostId: "amara-okafor", goingIds: ["kwame-mensah", "sahil"], sample: true,
+    chat: [["amara-okafor", "Two songs each. Kwame promised one clean joke."], ["kwame-mensah", "I promised nothing."]],
+  },
+  {
+    id: "p-games", kind: "other", title: "Board games by the fire", area: "old_manali", spot: "Harish's rooftop guesthouse",
+    time: "20:30", durationHours: 2.5, spots: 6, hostId: "ishaan-malhotra", goingIds: ["mei-lin"], sample: true,
+    chat: [["ishaan-malhotra", "Bringing Codenames and a dangerous amount of competitiveness."]],
+  },
+  {
+    id: "p-stars", kind: "other", title: "Stargazing at the meadow", area: "solang", spot: "Solang meadows",
+    time: "22:00", durationHours: 2, spots: 6, hostId: "elias-berg", goingIds: ["arya"], sample: true,
+    chat: [["elias-berg", "Clear sky tonight. Thermos of chai is on me, blankets are on you."]],
+  },
+  {
+    id: "p-pancakes", kind: "food", title: "Pancake breakfast", area: "old_manali", spot: "Pine Bunk hostel",
+    time: "08:30", day: 1, durationHours: 1.5, spots: 4, hostId: "riya-sharma", goingIds: ["ananya-rao"], sample: true,
+    chat: [["riya-sharma", "Banana and honey. The hostel cook said yes, so it's happening."]],
+  },
+  {
+    id: "p-lake", kind: "hike", title: "Morning walk on the Lamadugh trail", area: "old_manali", spot: "Lamadugh trail start",
+    time: "07:30", day: 1, durationHours: 4, spots: 5, hostId: "dev-bhatia", goingIds: ["sofia-mendes", "elias-berg"], sample: true,
+    chat: [["dev-bhatia", "Steady pace. Carry water, there's none on the way."]],
+  },
+  {
+    id: "p-quiz", kind: "other", title: "Pub quiz on Mall Road", area: "mall_road", spot: "Mall Road",
+    time: "21:00", day: 1, durationHours: 2, spots: 6, hostId: "kwame-mensah", goingIds: ["luca-romano"], sample: true,
+    chat: [["kwame-mensah", "Team name ideas welcome. Ours is currently 'Altitude Sickness'."]],
+  },
 ];
 
 type Stored = { version: 1; created: Plan[]; joined: string[]; left: string[]; messages: Record<string, PlanMessage[]> };

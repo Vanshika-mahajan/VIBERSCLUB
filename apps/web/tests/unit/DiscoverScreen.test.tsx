@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { createSampleAdapter } from "@/features/discover/adapter";
+import { sampleVibers } from "@/features/discover/sample-data";
 import { DiscoverScreen, formationSlots } from "@/features/discover/DiscoverScreen";
 import { actions, getState } from "@/lib/demo/store";
 
@@ -116,7 +117,7 @@ describe("DiscoverScreen", () => {
     await act(async () => {});
     await user.click(screen.getByRole("button", { name: "List view" }));
     const list = screen.getByRole("region", { name: "Discover as a list" });
-    expect(within(list).getByText("40 Vibers")).toBeInTheDocument();
+    expect(within(list).getByText(`${sampleVibers.length} Vibers`)).toBeInTheDocument();
   });
 });
 
@@ -149,6 +150,6 @@ describe("formationSlots", () => {
     await act(async () => {});
     expect(screen.getByRole("button", { name: "Use my vibe" })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "List view" }));
-    expect(within(screen.getByRole("region", { name: "Discover as a list" })).getByText("39 Vibers")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Discover as a list" })).getByText(`${sampleVibers.length - 1} Vibers`)).toBeInTheDocument();
   });
 });

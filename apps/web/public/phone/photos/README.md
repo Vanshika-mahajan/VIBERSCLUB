@@ -32,3 +32,17 @@ Demo photos for the phone preview, from Pexels (free to use under the Pexels lic
 - p-coffee.webp: https://www.pexels.com/photo/312418/
 - footer.webp: https://www.pexels.com/photo/2662116/
 - verified.webp: https://www.pexels.com/photo/3889843/
+- p-thali.webp: https://www.pexels.com/photo/3184183/
+- p-laptops.webp: https://www.pexels.com/photo/1438072/
+- p-openmic.webp: https://www.pexels.com/photo/1309240/
+- p-games.webp: https://www.pexels.com/photo/1708601/
+- p-stars.webp: https://www.pexels.com/photo/1252869/
+- p-pancakes.webp: https://www.pexels.com/photo/376464/
+- p-lake.webp: https://www.pexels.com/photo/3933881/
+- p-quiz.webp: https://www.pexels.com/photo/1269043/
+- cover-zara.webp: https://www.pexels.com/photo/712513/
+- cover-arjun.webp: https://www.pexels.com/photo/1043471/
+- cover-leela.webp: https://www.pexels.com/photo/733872/
+- cover-omar.webp: https://www.pexels.com/photo/614810/
+- plan-swim.webp: https://www.pexels.com/photo/3155729/
+- plan-camp.webp: https://www.pexels.com/photo/2422265/
