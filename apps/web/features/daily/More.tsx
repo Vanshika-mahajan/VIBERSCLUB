@@ -12,6 +12,8 @@ import { useDemo } from "@/lib/demo/store";
 import { areas, interestById, type AreaId } from "@/lib/taxonomy";
 import { seed, storyLine, storyPoster } from "./daily";
 import { useJoin, useOnMyDates } from "./Today";
+import { usePhone } from "@/features/phone/phone";
+import { TripRoom } from "@/features/phone/TripRoom";
 import m from "./more.module.css";
 
 /**
@@ -250,6 +252,8 @@ export function TripSquad({ now }: { now: number }) {
   const g = truths[seed(new Date(now).toDateString()) % truths.length];
   const host = viberById[g.who];
   const [guess, setGuess] = useState<number | null>(null);
+  const phone = usePhone();
+  const [room, setRoom] = useState(false);
   const faces = around.slice(0, 6);
   return (
     <article className={m.tile}>
@@ -279,9 +283,19 @@ export function TripSquad({ now }: { now: number }) {
         ))}
         {guess !== null && <p className={m.reveal}>{guess === g.lie ? `Nailed it. ${g.reveal}` : `Nope. ${g.reveal}`}</p>}
       </div>
-      <button type="button" className={m.again} onClick={() => toast(me.dateFrom ? "The squad chat opens 3 days before you land." : "Add your dates first, then meet your squad.")}>
-        Open squad chat
+      <button
+        type="button"
+        className={m.again}
+        onClick={() =>
+          // phone preview: the trip room is open from the moment you set dates (ARPIT, Trip rooms plan)
+          phone && me.dateFrom
+            ? setRoom(true)
+            : toast(me.dateFrom ? "The squad chat opens 3 days before you land." : "Add your dates first, then meet your squad.")
+        }
+      >
+        {phone ? "Open trip room" : "Open squad chat"}
       </button>
+      {room && <TripRoom now={now} onClose={() => setRoom(false)} />}
     </article>
   );
 }
