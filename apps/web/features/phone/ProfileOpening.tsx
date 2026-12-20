@@ -19,6 +19,9 @@ export function ProfileOpening({
   line,
   tags,
   stamp,
+  kicker,
+  meta,
+  chips = [],
   children,
 }: {
   cover?: string;
@@ -29,6 +32,12 @@ export function ProfileOpening({
   tags: string[];
   /** the stamp's two lines under "ID and age checked" */
   stamp: [string, string];
+  /** a small line above the name, such as where they are staying */
+  kicker?: string;
+  /** a line under the name, such as dates */
+  meta?: ReactNode;
+  /** outlined chips after the tags, such as what they are here for */
+  chips?: string[];
   children?: ReactNode;
 }) {
   return (
@@ -39,14 +48,21 @@ export function ProfileOpening({
           <span className={`${s.av} ${s.xl}`} data-tint={tint} aria-hidden="true">
             {initialsOf(name)}
           </span>
+          {kicker && <p className={o.kicker}>{kicker}</p>}
           <h1 className={o.name}>
             {name}, {age}
           </h1>
+          {meta && <p className={o.meta}>{meta}</p>}
           <p>{line}</p>
           <div className={s.tags}>
             {tags.map((t) => (
               <span key={t} className={s.tag}>
                 {t}
+              </span>
+            ))}
+            {chips.map((c) => (
+              <span key={c} className={o.chip}>
+                {c}
               </span>
             ))}
           </div>

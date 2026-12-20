@@ -107,3 +107,32 @@
 .actions .connect {
   min-height: 40px;
 }
+.kicker {
+  margin: 12px 0 0 !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--magd);
+}
+:global(html[data-palette="melanight"]) .kicker {
+  color: var(--ink);
+}
+.kicker + .name {
+  margin-top: 4px;
+}
+.meta {
+  font-size: 14px;
+  color: var(--mute);
+}
+.meta b {
+  color: var(--ink);
+}
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--ink);
+  padding: 2px 8px;
+  white-space: nowrap;
+}

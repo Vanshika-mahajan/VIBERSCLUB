@@ -77,4 +77,3 @@ Full profile photo strips (2026-12-21):
 
 Your own profile (2026-12-21):
 - you-cover.webp: https://www.pexels.com/photo/4652275/
-- you-feature.webp: https://www.pexels.com/photo/2832039/

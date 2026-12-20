@@ -20,18 +20,40 @@ import s from "./profileV2.module.css";
 export function ProfileV2() {
   const p = useProfile();
   const { me, name, tags, intentLabels, where, figures } = p;
-  const Name = p.polish ? "h1" : "h2";
+
+  // your profile on /profile is one page (ARPIT, 2026-12-21): the quick-sheet opening holds who you
+  // are, where and when, your vibe and tags; the figures, chapters, members' card and lists follow.
+  // The option previews at /preview/profile-v2 keep The Feature's own masthead.
+  if (!p.polish)
+    return (
+      <article className={`${s.page} ${s.one}`} aria-label={`${name}'s profile`}>
+        <YouOpening p={p} />
+        <dl className={s.figures}>
+          {figures.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{String(f.n).padStart(2, "0")}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={s.body}>
+          <Chapters p={p} id="pv2" className={s.main} />
+          <aside className={s.aside} aria-label={`Trust certificate of ${name}`}>
+            <MemberCard name={name} />
+            <Checks p={p} />
+          </aside>
+        </div>
+        {!p.asViber && <YourLists />}
+      </article>
+    );
 
   return (
     <article className={s.page} aria-labelledby="pv2-name">
       {p.polish && <OptionSwitcher current="A" />}
-      {/* opens like the quick sheet, the same as every full profile (ARPIT, 2026-12-21) */}
-      {!p.polish && <YouOpening p={p} />}
-
-      {/* the cover: a full-bleed photo (a fresh one; the chapter clip still was used elsewhere) */}
+      {/* the cover: a full-bleed photo */}
       <div className={`${s.cover} vc-bleed`} data-tone="dark">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed demo photo */}
-        <img src="/phone/photos/you-feature.webp" alt="" className={s.coverImg} />
+        <img src={SAMPLE.photos[0]} alt="" className={s.coverImg} />
       </div>
 
       {/* masthead: portrait, name, where and when, one action */}
@@ -41,8 +63,7 @@ export function ProfileV2() {
         </div>
         <div className={s.mastText}>
           <p className={s.kicker}>{where}</p>
-          {/* the opening holds the page's h1; the option previews have no opening */}
-          <Name id="pv2-name" className={s.name}>{name}</Name>
+          <h1 id="pv2-name" className={s.name}>{name}</h1>
           <p className={s.when}>
             In town <b>{SAMPLE.arrives}</b> to <b>{SAMPLE.leaves}</b>
             <span className={s.dot} aria-hidden="true">·</span>
@@ -97,19 +118,23 @@ export function ProfileV2() {
         </aside>
       </div>
 
-      {/* your saved things: only you see them, so they hide when viewing as a Viber */}
-      {!p.asViber && (
-        <section aria-labelledby="pv2-lists" className={s.lists}>
-          <h2 id="pv2-lists" className={s.h2}>
-            Your lists
-            <span className={s.onlyYou}>
-              <HugeiconsIcon icon={LockIcon} size={13} /> Only you can see this
-            </span>
-          </h2>
-          <ProfileLists />
-        </section>
-      )}
+      {!p.asViber && <YourLists />}
     </article>
+  );
+}
+
+/** your saved things: only you see them, so they hide when viewing as a Viber */
+function YourLists() {
+  return (
+    <section aria-labelledby="pv2-lists" className={s.lists}>
+      <h2 id="pv2-lists" className={s.h2}>
+        Your lists
+        <span className={s.onlyYou}>
+          <HugeiconsIcon icon={LockIcon} size={13} /> Only you can see this
+        </span>
+      </h2>
+      <ProfileLists />
+    </section>
   );
 }
 

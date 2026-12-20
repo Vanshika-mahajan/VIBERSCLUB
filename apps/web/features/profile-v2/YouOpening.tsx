@@ -16,7 +16,7 @@ import { MainAction, SAMPLE, type Profile } from "./shared";
  * into a visitor's view (Connect instead of Edit, private lists hidden), not a second copy.
  */
 export function YouOpening({ p }: { p: Profile }) {
-  const { me, name, asViber, setAsViber } = p;
+  const { me, name, asViber, setAsViber, where, intentLabels } = p;
   // pages stay mounted after you leave them, so the page is yours again when you come back
   useEffect(() => () => setAsViber(false), [setAsViber]);
   const likes = me.interests.slice(0, 4).map((i) => interestById[i]?.label ?? i);
@@ -29,6 +29,13 @@ export function YouOpening({ p }: { p: Profile }) {
       tint="b"
       line={me.vibe || "No bio. Just vibes."}
       tags={likes}
+      chips={intentLabels}
+      kicker={where}
+      meta={
+        <>
+          In town <b>{SAMPLE.arrives}</b> to <b>{SAMPLE.leaves}</b> · Age verified ✓
+        </>
+      }
       stamp={[`${SAMPLE.pastPlans.length} plans done, all went fine`, `Vouched for by ${SAMPLE.vouches.length} Vibers`]}
     >
       {asViber ? (

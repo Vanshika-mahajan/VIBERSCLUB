@@ -665,3 +665,8 @@ a.rowTitle:hover {
 :global(html[data-palette]) .primary {
   color: var(--color-on-amber);
 }
+
+/* your one-page profile (2026-12-21): the opening sits on top, the figures follow with room */
+.one .figures {
+  margin-top: 0.5rem;
+}
