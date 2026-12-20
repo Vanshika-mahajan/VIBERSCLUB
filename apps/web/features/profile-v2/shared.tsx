@@ -10,6 +10,7 @@ import { useInPreview } from "@/features/polish/polish";
 import { viberById } from "@/lib/demo/people";
 import { useDemo } from "@/lib/demo/store";
 import { areas, intents, interestById } from "@/lib/taxonomy";
+import { setVouchHidden, useHiddenVouches } from "./hiddenVouches";
 import s from "./profileV2.module.css";
 
 /**
@@ -67,6 +68,7 @@ export function useProfile() {
   const [asViber, setAsViber] = useState(false);
   const [idChecked, setIdChecked] = useState(true);
   const [asked, setAsked] = useState(false);
+  const hiddenVouches = useHiddenVouches();
 
   const posts = useMemo(() => allPosts.filter((p) => p.authorId === "me"), [allPosts]);
   const connected = useMemo(
@@ -95,7 +97,7 @@ export function useProfile() {
   ];
   return {
     me, name, polish, settingsHref, tags, intentLabels, where, figures, posts, connected, myEvents,
-    tab, setTab, asViber, setAsViber, idChecked, setIdChecked, asked, setAsked,
+    tab, setTab, asViber, setAsViber, idChecked, setIdChecked, asked, setAsked, hiddenVouches,
   };
 }
 export type Profile = ReturnType<typeof useProfile>;
@@ -180,14 +182,28 @@ export function Chapters({ p, id, className }: { p: Profile; id: string; classNa
                 <ul className={s.vouches}>
                   {SAMPLE.vouches.map((v) => {
                     const who = viberById[v.from];
+                    const hidden = p.hiddenVouches.includes(v.from);
+                    // a hidden vouch stays yours to read; other Vibers never see it
+                    if (hidden && p.asViber) return null;
                     return (
-                      <li key={v.from}>
+                      <li key={v.from} className={hidden ? s.vouchHidden : undefined}>
+                        {hidden && <p className={s.vouchNote}>Hidden. Only you can see this one.</p>}
                         <p className={s.vouchText}>&ldquo;{v.text}&rdquo;</p>
                         <p className={s.vouchBy}>
                           <Avatar name={who?.name ?? v.from} src={who?.photoUrl} size={28} />
                           <span>
                             <b>{who?.name ?? v.from}</b> after {v.plan}
                           </span>
+                          {!p.asViber && !p.polish && (
+                            <button
+                              type="button"
+                              className={s.vouchToggle}
+                              onClick={() => setVouchHidden(v.from, !hidden)}
+                              aria-label={`${hidden ? "Show" : "Hide"} ${who?.name ?? v.from}'s vouch on your profile`}
+                            >
+                              {hidden ? "Show on profile" : "Hide"}
+                            </button>
+                          )}
                         </p>
                       </li>
                     );
