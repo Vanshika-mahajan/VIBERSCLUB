@@ -11,6 +11,7 @@ import { chapterVoice, usePolish } from "@/features/polish/polish";
 import { PolishFooter } from "@/features/polish/PolishFooter";
 import { SectionHead } from "@/features/polish/SectionHead";
 import { LivePill } from "@/features/live/LiveClub";
+import { usePhone } from "@/features/phone/phone";
 
 const TOP = 68; // the height of the top line (wordmark, + Post, your initial)
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -172,6 +173,8 @@ export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockP
 
   const opener = (id: HomePart | MorePart) => <TabOpener id={id} />;
   const polish = usePolish();
+  // the phone preview: tiles get photos of their own instead of the chapter clips seen everywhere (ARPIT, 2026-12-20)
+  const phoneTiles = usePhone();
   const more = homeTabs.filter((x) => x.id !== active);
 
   return (
@@ -222,7 +225,7 @@ export function HomeTabs({ post, lockPhones = false }: { post?: ReactNode; lockP
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a small still of the chapter's clip */}
-                    <img src={x.poster} alt="" className={t.tileImg} loading="lazy" />
+                    <img src={phoneTiles ? `/phone/photos/tile-${x.id}.webp` : x.poster} alt="" className={t.tileImg} loading="lazy" />
                     <span className={t.tileText}>
                       <i aria-hidden="true">{x.n}</i>
                       <b>{x.label}</b>

@@ -3,7 +3,8 @@
  * Arambol, Goa, because the club is going pan-India. Nothing here reaches the demo store.
  */
 
-const pic = (name: string) => `/home/sections/${name}-phone.webp`;
+// fresh photos for each place, person and plan, none reused (ARPIT, 2026-12-20); public/phone/photos/README.md
+const pic = (name: string) => `/phone/photos/${name}.webp`;
 
 export type Viber = {
   id: string;
@@ -34,12 +35,12 @@ export type Plan = {
 };
 
 const trips = {
-  arambol: { place: "Arambol", pic: pic("day-plans-clouds") },
-  kasol: { place: "Kasol", pic: pic("safe-trail") },
-  vagator: { place: "Vagator", pic: pic("events-dj") },
-  hampi: { place: "Hampi", pic: pic("this-week-ridge") },
-  rishikesh: { place: "Rishikesh", pic: pic("plans-bonfire") },
-  spiti: { place: "Spiti", pic: pic("explore-ridge") },
+  arambol: { place: "Arambol", pic: pic("place-arambol") },
+  kasol: { place: "Kasol", pic: pic("place-kasol") },
+  vagator: { place: "Vagator", pic: pic("place-vagator") },
+  hampi: { place: "Hampi", pic: pic("place-hampi") },
+  rishikesh: { place: "Rishikesh", pic: pic("place-rishikesh") },
+  spiti: { place: "Spiti", pic: pic("place-spiti") },
 };
 
 /** the tints cycle through the Mela washes, so a face reads as a person, not a button */
@@ -61,7 +62,7 @@ export const vibers: Viber[] = [
       trips.hampi,
       trips.rishikesh,
     ],
-    cover: pic("explore-ridge"),
+    cover: pic("cover-tara"),
   },
   {
     id: "rohan",
@@ -74,7 +75,7 @@ export const vibers: Viber[] = [
     hosted: 2,
     vouched: 7,
     trips: [trips.kasol, trips.spiti, trips.rishikesh],
-    cover: pic("safe-trail"),
+    cover: pic("cover-rohan"),
   },
   {
     id: "jas",
@@ -87,7 +88,7 @@ export const vibers: Viber[] = [
     hosted: 1,
     vouched: 5,
     trips: [trips.vagator, trips.arambol],
-    cover: pic("events-dj"),
+    cover: pic("cover-jas"),
   },
   {
     id: "nikhil",
@@ -100,7 +101,7 @@ export const vibers: Viber[] = [
     hosted: 6,
     vouched: 15,
     trips: [trips.arambol, trips.hampi, trips.spiti, trips.kasol],
-    cover: pic("day-plans-clouds"),
+    cover: pic("cover-nikhil"),
   },
   {
     id: "aisha",
@@ -113,7 +114,7 @@ export const vibers: Viber[] = [
     hosted: 0,
     vouched: 3,
     trips: [trips.hampi, trips.arambol],
-    cover: pic("this-week-ridge"),
+    cover: pic("cover-aisha"),
   },
   {
     id: "kabir",
@@ -126,7 +127,7 @@ export const vibers: Viber[] = [
     hosted: 3,
     vouched: 9,
     trips: [trips.spiti, trips.rishikesh, trips.vagator],
-    cover: pic("explore-ridge"),
+    cover: pic("cover-kabir"),
   },
   {
     id: "sana",
@@ -139,7 +140,7 @@ export const vibers: Viber[] = [
     hosted: 2,
     vouched: 8,
     trips: [trips.arambol, trips.rishikesh],
-    cover: pic("day-plans-clouds"),
+    cover: pic("cover-sana"),
   },
   {
     id: "dev",
@@ -152,7 +153,7 @@ export const vibers: Viber[] = [
     hosted: 1,
     vouched: 4,
     trips: [trips.vagator, trips.hampi],
-    cover: pic("events-dj"),
+    cover: pic("cover-dev"),
   },
   {
     id: "ira",
@@ -165,7 +166,7 @@ export const vibers: Viber[] = [
     hosted: 0,
     vouched: 6,
     trips: [trips.arambol, trips.kasol],
-    cover: pic("this-week-ridge"),
+    cover: pic("cover-ira"),
   },
 ];
 
@@ -180,7 +181,7 @@ export const me: Viber = {
   hosted: 0,
   vouched: 2,
   trips: [trips.rishikesh, trips.kasol],
-  cover: pic("day-plans-clouds"),
+  cover: pic("cover-me"),
 };
 
 export const plans: Plan[] = [
@@ -195,7 +196,7 @@ export const plans: Plan[] = [
     bring: "a story, not a speaker. Marshmallows are on Rohan.",
     going: ["rohan", "jas", "nikhil", "aisha"],
     spots: 2,
-    pic: pic("plans-bonfire"),
+    pic: pic("plan-bonfire"),
   },
   {
     id: "sunrise",
@@ -208,7 +209,7 @@ export const plans: Plan[] = [
     bring: "a torch and low expectations of sleep.",
     going: ["sana", "ira"],
     spots: 3,
-    pic: pic("day-plans-clouds"),
+    pic: pic("plan-sunrise"),
   },
   {
     id: "shack",
@@ -221,7 +222,7 @@ export const plans: Plan[] = [
     bring: "dancing shoes you can lose in sand.",
     going: ["dev", "kabir", "rohan"],
     spots: 4,
-    pic: pic("events-dj"),
+    pic: pic("plan-shack"),
   },
   {
     id: "walk",
@@ -234,7 +235,7 @@ export const plans: Plan[] = [
     bring: "water, and patience for photo stops.",
     going: ["aisha", "tara"],
     spots: 4,
-    pic: pic("explore-ridge"),
+    pic: pic("plan-walk"),
   },
 ];
 

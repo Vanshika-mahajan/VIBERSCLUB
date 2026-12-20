@@ -137,11 +137,20 @@ export const storyLine: Record<string, string> = {
 };
 
 /** a picture for each kind of plan (ARPIT's chapter posters) */
+// fresh photos per kind of plan, not the chapter clips again (ARPIT, 2026-12-20)
 export const storyPoster: Record<string, string> = {
-  cafe: "/home/sections/plans-valley.webp",
-  hike: "/home/sections/explore-ridge.webp",
-  sunset: "/home/sections/this-week-ridge.webp",
-  jam: "/home/sections/events-dj.webp",
-  food: "/home/sections/plans-bonfire.webp",
-  other: "/home/sections/day-plans-clouds.webp",
+  cafe: "/phone/photos/kind-cafe.webp",
+  hike: "/phone/photos/kind-hike.webp",
+  sunset: "/phone/photos/kind-sunset.webp",
+  jam: "/phone/photos/kind-jam.webp",
+  food: "/phone/photos/kind-food.webp",
+  other: "/phone/photos/kind-other.webp",
 };
+/** sample plans of the same kind get their own photo, so no two in a list look the same */
+const planOwn: Record<string, string> = {
+  "p-momos": "/phone/photos/p-momos.webp",
+  "p-breakfast": "/phone/photos/p-breakfast.webp",
+  "p-solang": "/phone/photos/p-solang.webp",
+  "p-coffee": "/phone/photos/p-coffee.webp",
+};
+export const planPhoto = (p: { id: string; kind: string }) => planOwn[p.id] ?? storyPoster[p.kind] ?? storyPoster.other;

@@ -1,6 +1,6 @@
 "use client";
 
-import { storyPoster, useDaily } from "@/features/daily/daily";
+import { planPhoto, useDaily } from "@/features/daily/daily";
 import { usePhone } from "@/features/phone/phone";
 import skin from "@/features/phone/skin.module.css";
 import { FoldParts } from "@/components/FoldParts";
@@ -302,7 +302,7 @@ function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; no
     <li className="grid gap-3 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
         {poster && (
-          <div className={skin.planCover} style={{ backgroundImage: `url(${storyPoster[p.kind] ?? storyPoster.other})` }} aria-hidden="true">
+          <div className={skin.planCover} style={{ backgroundImage: `url(${planPhoto(p)})` }} aria-hidden="true">
             <span>{whenLabel(p.startsAt, now)}</span>
             <b>{p.title}</b>
           </div>

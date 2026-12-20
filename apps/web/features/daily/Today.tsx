@@ -18,7 +18,7 @@ import { joinRule } from "@/lib/demo/trust";
 import { actions, useDemo } from "@/lib/demo/store";
 import { playSound } from "@/lib/sound";
 import { interestById } from "@/lib/taxonomy";
-import { daily, dayOf, questions, seed, storyLine, storyPoster, streak, useDailyState } from "./daily";
+import { daily, dayOf, questions, seed, storyLine, planPhoto, streak, useDailyState } from "./daily";
 import { BoredButton, ClubMap, ClubTexts, PolaroidWall, StampBook, SwipeDeck, TripSquad, WrappedBanner } from "./More";
 import m from "./more.module.css";
 import s from "./today.module.css";
@@ -138,7 +138,7 @@ function Stories({ now }: { now: number }) {
             >
               <span className={s.ring}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={storyPoster[p.kind]} alt="" />
+                <img src={planPhoto(p)} alt="" />
               </span>
               <span className={s.storyTime}>{when(p, now)}</span>
               <span className={s.storyName}>{p.spot.split(" ").slice(0, 2).join(" ")}</span>
@@ -202,7 +202,7 @@ function Viewer({ plans, start, now, onSeen, onClose }: { plans: Plan[]; start: 
   return (
     <div className={s.viewer} role="dialog" aria-modal="true" aria-label={`Plan: ${p.title}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={storyPoster[p.kind]} alt="" className={s.viewerBg} />
+      <img src={planPhoto(p)} alt="" className={s.viewerBg} />
       <div className={s.bars} aria-hidden="true">
         {plans.map((x, n) => (
           <span key={x.id}>

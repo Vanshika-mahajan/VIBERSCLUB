@@ -1,6 +1,7 @@
 "use client";
 
 import { HealthStatus } from "@/components/HealthStatus";
+import { usePhone } from "@/features/phone/phone";
 import { VIBERS_CONNECT_URL } from "@/features/events/VibersConnect";
 import { homeTabs } from "@/features/home/tabs/sections";
 import s from "./polish.module.css";
@@ -8,11 +9,13 @@ import { Vibey } from "./Vibey";
 
 /** a footer like Vibers Connect's: a picture band with a two-tone line, big "+" links, a hairline bottom bar */
 export function PolishFooter({ onOpen }: { onOpen: (id: (typeof homeTabs)[number]["id"]) => void }) {
+  // the phone preview uses a photo of its own, not a chapter clip again (ARPIT, 2026-12-20)
+  const phone = usePhone();
   return (
     <footer className="vc-bleed mt-24 bg-espresso text-ivory" data-tone="dark">
       <div className={s.footBand}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/home/sections/day-plans-clouds.webp" alt="" loading="lazy" />
+        <img src={phone ? "/phone/photos/footer.webp" : "/home/sections/day-plans-clouds.webp"} alt="" loading="lazy" />
         <p className={s.footLine}>
           Find your stay. Find your
           <br />

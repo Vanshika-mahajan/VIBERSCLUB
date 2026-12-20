@@ -1,10 +1,12 @@
 "use client";
 
 import { VIBERS_CONNECT_URL } from "@/features/events/VibersConnect";
+import { usePhone } from "@/features/phone/phone";
 import s from "./polish.module.css";
 
 /** a dark band like Vibers Connect's Elite section: why verified places matter, with a way to the stays */
 export function VerifiedBand({ onSafe }: { onSafe?: () => void }) {
+  const phone = usePhone();
   return (
     <section aria-labelledby="verified-title" className={`vc-bleed ${s.band}`} data-tone="dark">
       <div className={s.bandInner}>
@@ -46,7 +48,7 @@ export function VerifiedBand({ onSafe }: { onSafe?: () => void }) {
         </div>
         <div className={s.photo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/home/sections/explore-ridge.webp" alt="" loading="lazy" />
+          <img src={phone ? "/phone/photos/verified.webp" : "/home/sections/explore-ridge.webp"} alt="" loading="lazy" />
           <p className={s.photoTag}>
             <span>Manali, HP</span>
             <span>Verified stays</span>
