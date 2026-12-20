@@ -1460,3 +1460,9 @@ ARPIT liked how the quick sheet opens and asked for the same on the full profile
 - New `/people/[id]` (PhoneProfile): full profiles for the club Home's people (Jas, Kabir, Tara and the rest): opening, Say hi, two photos of their own, plans they're in, trip stickers, what Vibers say, Raise a flag. 26 fresh Pexels photos (`public/phone/photos/strip-*.webp`, listed in the README), used nowhere else.
 - The quick sheet has "See {name}'s full profile" under the trust stamp (your own sheet goes to /profile). Nothing removed.
 - Tests: typecheck OK, lint 0 errors, unit 138/138. e2e sweep + home-v2 + club, both projects: 119 passed; new /people pages failed axe (role on a list item), fixed, then 4/4 passed. Still failing as before: home-v2 "a woman's plan needs her approval".
+
+## 2026-12-21 (4:45 AM IST): "You" opens like the quick sheet too
+
+- `/profile` (option A, The Feature) now starts with the same opening as every full profile (`features/profile-v2/YouOpening.tsx`): fresh cover photo, your initial, name and age, vibe line, tags, trust stamp, then Edit profile, the settings gear and "See what others see" (your quick sheet as other Vibers get it).
+- Everything of The Feature follows unchanged; its cover is now a fresh photo (`you-feature.webp`) instead of the Plans chapter still. The masthead name is an h2 on /profile (h1 on the /preview/profile-v2 options page, which keeps no opening).
+- Tests: typecheck OK, lint 0 errors, unit 138/138; e2e on every spec that opens a profile, both projects: 137 passed. Fixed: two Settings links now (tests use the first), the opening's tags failed contrast on /preview/profile-v2 (not shown there now). "Your initial opens your profile" on phone failed once on the trip question, then passed twice. "API OK" needs the backend.

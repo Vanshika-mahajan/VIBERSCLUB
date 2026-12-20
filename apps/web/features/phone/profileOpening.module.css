@@ -86,3 +86,13 @@
   padding-top: 12px;
   font-size: 14px;
 }
+.actions .main {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+.actions .icon {
+  width: 40px;
+  justify-content: center;
+  padding: 0;
+}

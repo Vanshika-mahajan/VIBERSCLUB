@@ -32,7 +32,7 @@ test("sounds: quiet on arrival, play on a tap, and can be muted in settings", as
 
   // turn them off in settings (your profile, then the gear)
   await page.getByRole("link", { name: "Your profile" }).first().click();
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings" }).first().click();
   const sw = page.getByRole("switch", { name: /^Sounds/ });
   await expect(sw).toBeChecked();
   await expect(page.getByLabel("Sound volume")).toBeVisible();

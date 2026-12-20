@@ -74,3 +74,7 @@ Full profile photo strips (2026-12-21):
 - strip-leela-2.webp: https://www.pexels.com/photo/1365428/
 - strip-omar-1.webp: https://www.pexels.com/photo/4825701/
 - strip-omar-2.webp: https://www.pexels.com/photo/3375903/
+
+Your own profile (2026-12-21):
+- you-cover.webp: https://www.pexels.com/photo/4652275/
+- you-feature.webp: https://www.pexels.com/photo/2832039/

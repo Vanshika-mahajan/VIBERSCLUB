@@ -738,8 +738,17 @@ function HoldToJoin({
 }
 
 /** no bio wall: a one-liner, a trust stamp, and every trip as a die-cut sticker */
-function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
-  const mine = v.id === "me";
+export function ProfileSheet({
+  v,
+  onClose,
+  asOther = false,
+}: {
+  v: Viber;
+  onClose: () => void;
+  /** your own sheet the way other Vibers see it ("See what others see" on /profile) */
+  asOther?: boolean;
+}) {
+  const mine = v.id === "me" && !asOther;
   return (
     <Sheet label={`${v.name}'s profile`} onClose={onClose} flush>
       <div className={s.profCover} style={bg(v.cover)} />
@@ -778,7 +787,7 @@ function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
         </div>
         {/* a way from the quick look to everything (ARPIT, 2026-12-21) */}
         <Link
-          href={mine ? "/profile" : `/people/${v.id}`}
+          href={v.id === "me" ? "/profile" : `/people/${v.id}`}
           className={`${s.btn2} ${s.full}`}
           onClick={onClose}
         >

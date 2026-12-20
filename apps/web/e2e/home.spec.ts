@@ -111,7 +111,7 @@ test("your initial opens your profile; the gear opens settings", async ({ page }
   await expect(page.getByRole("heading", { name: "Albums" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Posts/ })).toBeVisible();
   await expect(page.getByText("Only you can see this")).toBeVisible();
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings" }).first().click();
   for (const h of ["Your profile", "YOUR VIBE LINE", /WHAT'S YOUR VIBE/, "LOOKING FOR", "PRIVACY AND SAFETY"])
     await expect(page.getByRole("heading", { name: h }).first()).toBeVisible();
 });

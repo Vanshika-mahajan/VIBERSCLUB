@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui";
 import { ProfileLists } from "@/features/profile/ProfileLists";
 import { VibeySeal } from "@/features/vibey3d/moments";
 import { useInPreview } from "@/features/polish/polish";
+import { YouOpening } from "./YouOpening";
 import { Chapters, Checks, MainAction, OptionSwitcher, SAMPLE, useProfile } from "./shared";
 import s from "./profileV2.module.css";
 
@@ -19,14 +20,18 @@ import s from "./profileV2.module.css";
 export function ProfileV2() {
   const p = useProfile();
   const { me, name, tags, intentLabels, where, figures } = p;
+  const Name = p.polish ? "h1" : "h2";
 
   return (
     <article className={s.page} aria-labelledby="pv2-name">
       {p.polish && <OptionSwitcher current="A" />}
-      {/* the cover: a full-bleed photo */}
+      {/* opens like the quick sheet, the same as every full profile (ARPIT, 2026-12-21) */}
+      {!p.polish && <YouOpening p={p} />}
+
+      {/* the cover: a full-bleed photo (a fresh one; the chapter clip still was used elsewhere) */}
       <div className={`${s.cover} vc-bleed`} data-tone="dark">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed demo photo */}
-        <img src={SAMPLE.photos[0]} alt="" className={s.coverImg} />
+        <img src="/phone/photos/you-feature.webp" alt="" className={s.coverImg} />
       </div>
 
       {/* masthead: portrait, name, where and when, one action */}
@@ -36,7 +41,8 @@ export function ProfileV2() {
         </div>
         <div className={s.mastText}>
           <p className={s.kicker}>{where}</p>
-          <h1 id="pv2-name" className={s.name}>{name}</h1>
+          {/* the opening holds the page's h1; the option previews have no opening */}
+          <Name id="pv2-name" className={s.name}>{name}</Name>
           <p className={s.when}>
             In town <b>{SAMPLE.arrives}</b> to <b>{SAMPLE.leaves}</b>
             <span className={s.dot} aria-hidden="true">·</span>
