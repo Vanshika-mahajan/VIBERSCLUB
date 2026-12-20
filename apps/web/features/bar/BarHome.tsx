@@ -19,7 +19,7 @@ type Tab = { id: string; label: string; body: () => ReactNode };
 const opener = (id: Parameters<typeof TabOpener>[0]["id"]) => <TabOpener id={id} />;
 
 /** blocks of Your vibe, shown one at a time */
-const vibe = (block: string) =>
+const vibe = (block: string | string[]) =>
   function VibeBlock() {
     return (
       <OnlyBlock id={block}>
@@ -27,10 +27,8 @@ const vibe = (block: string) =>
       </OnlyBlock>
     );
   };
-const TripBarBlock = vibe("tripbar");
-const CrashBlock = vibe("crash");
-const WhoBlock = vibe("who");
-const TripBlock = vibe("trip");
+// one pass over the chapter keeps the blocks in page order without empty boxes between them
+const TripBlocks = vibe(["tripbar", "crash", "who", "trip"]);
 
 /** parts of Vibers like you, one at a time (the chapter's clip opens the first) */
 const people = (block: string, withOpener = false) =>
@@ -56,14 +54,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
         id: "trip",
         label: "Your trip",
         // Your trip line on top, then Plans you could crash, Who's in town and the rest (ARPIT, 2026-12-21)
-        body: () => (
-          <>
-            <TripBarBlock />
-            <CrashBlock />
-            <WhoBlock />
-            <TripBlock />
-          </>
-        ),
+        body: TripBlocks,
       },
       { id: "today", label: "Today", body: vibe("today") },
       { id: "chat", label: "Group chat", body: vibe("chat") },

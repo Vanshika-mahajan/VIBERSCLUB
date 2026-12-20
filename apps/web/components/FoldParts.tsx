@@ -29,7 +29,7 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
 function Folds(all: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string; stickHead?: boolean }) {
   // the bottom-bar demo asks for one part at a time
   const want = useBlock();
-  const props = want && all.parts.some((p) => p.id === want) ? { ...all, parts: all.parts.filter((p) => p.id === want) } : all;
+  const props = want && all.parts.some((p) => want.includes(p.id)) ? { ...all, parts: all.parts.filter((p) => want.includes(p.id)) } : all;
   // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
   const preview = useInPreview();
   const feed = useDaily();
