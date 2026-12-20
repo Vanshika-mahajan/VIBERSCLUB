@@ -4,7 +4,8 @@ import { useDaily } from "@/features/daily/daily";
 import { FoldParts } from "@/components/FoldParts";
 import { usePolish } from "@/features/polish/polish";
 
-import { VibersConnectBand } from "@/features/events/VibersConnect";
+import { VibersConnectBand, VibersConnectNote } from "@/features/events/VibersConnect";
+import { usePhone } from "@/features/phone/phone";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { areas, interestById } from "@/lib/taxonomy";
@@ -35,6 +36,7 @@ type Filter = (typeof FILTERS)[number]["id"];
 export function Events() {
   const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const polish = usePolish();
+  const phone = usePhone();
   const hosted = useDemo((st) => st.hosted);
   const rsvps = useDemo((st) => st.rsvps);
   const blocked = useDemo((st) => st.blocked);
@@ -65,6 +67,8 @@ export function Events() {
 
   return (
     <section aria-labelledby="events-title" className={s.issue}>
+      {/* phone preview: the verified-property promise comes first, as a plain line, not a part */}
+      {phone && <VibersConnectNote />}
       <div className={s.sectionHead}>
         <div>
           {/* the folded part below already says it in big type on Home, so the heading is only for screen readers there */}
@@ -85,6 +89,7 @@ export function Events() {
           perch="events"
           perchSide="left"
           inline
+          stickHead={phone}
           label="Parts of Events"
           parts={[
             { id: "on", title: "What's on in the valley", line: "Treks, crawls, bonfires. Pick one.", node: (
@@ -233,7 +238,9 @@ export function Events() {
       )}
               </>
             ) },
-            { id: "verified", title: "Every event is at a verified property", line: "Real venues, staff who show up.", node: <VibersConnectBand /> },
+            ...(phone
+              ? []
+              : [{ id: "verified", title: "Every event is at a verified property", line: "Real venues, staff who show up.", node: <VibersConnectBand /> }]),
           ]}
         />
       ) : (

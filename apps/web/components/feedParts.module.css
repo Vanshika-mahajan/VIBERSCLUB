@@ -58,3 +58,15 @@
   border: 2px solid var(--color-espresso);
   padding: 14px 16px;
 }
+
+/* a part's name locked at the top of the chapter while its list scrolls under it */
+.stuck {
+  position: sticky;
+  /* at the top of a locked chapter, or under the top line and the tabs where the page scrolls */
+  top: var(--home-stick, 0px);
+  z-index: 15;
+  margin: 0 -4px 12px;
+  padding: 10px 4px;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line2);
+}

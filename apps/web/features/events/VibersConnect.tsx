@@ -39,3 +39,18 @@ export function VibersConnectBand() {
     </aside>
   );
 }
+
+/**
+ * The same promise as a plain line at the very top of Events, not a part of its own (phone preview,
+ * ARPIT 2026-12-20: "placed prior to everything and i dont want it to be a section heading").
+ */
+export function VibersConnectNote() {
+  return (
+    <p className="mb-5 border-l-4 border-brand bg-surface px-4 py-3 text-[0.95rem] leading-snug text-ink">
+      Every event is at a property verified by Vibers Connect, with staff on hand if anything goes wrong.{" "}
+      <a href={VIBERS_CONNECT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold whitespace-nowrap underline underline-offset-2">
+        See the properties<span className="sr-only"> on Vibers Connect (opens in a new tab)</span>
+      </a>
+    </p>
+  );
+}

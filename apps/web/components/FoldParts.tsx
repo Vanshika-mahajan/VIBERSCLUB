@@ -14,7 +14,7 @@ export type FoldPart = { id: string; title: string; line: string; node: ReactNod
  * tabs also collapse all headings but keep them accessible while scrolling"). Opening one keeps the other
  * titles beside it (a column on wide screens, a row on phones) that rides along while you scroll.
  */
-export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: boolean; perch?: HomeTabId; perchSide?: "left" | "right"; defaultOpen?: string }) {
+export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: boolean; perch?: HomeTabId; perchSide?: "left" | "right"; defaultOpen?: string; stickHead?: boolean }) {
   // on /preview, Vibey stands on the top rule of the chapter's parts
   if (props.perch)
     return (
@@ -25,7 +25,7 @@ export function FoldParts(props: { parts: FoldPart[]; label: string; inline?: bo
   return <Folds {...props} />;
 }
 
-function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string }) {
+function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defaultOpen?: string; stickHead?: boolean }) {
   // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
   const preview = useInPreview();
   const feed = useDaily();
@@ -37,7 +37,7 @@ function Folds(props: { parts: FoldPart[]; label: string; inline?: boolean; defa
  * The parts stack full width, one under another; the side-by-side lanes were too narrow on a laptop
  * (2026-12-20). The sticky row of part names marks the part in view and jumps to a part.
  */
-function OpenParts({ parts: given, label, inline = false, feed = false, defaultOpen }: { parts: FoldPart[]; label: string; inline?: boolean; feed?: boolean; defaultOpen?: string }) {
+function OpenParts({ parts: given, label, inline = false, feed = false, defaultOpen, stickHead = false }: { parts: FoldPart[]; label: string; inline?: boolean; feed?: boolean; defaultOpen?: string; stickHead?: boolean }) {
   // in the feed, the part with the real things comes first
   const leadId = defaultOpen ?? given[0]?.id;
   const parts = feed ? [...given.filter((p) => p.id === leadId), ...given.filter((p) => p.id !== leadId)] : given;
@@ -107,7 +107,8 @@ function OpenParts({ parts: given, label, inline = false, feed = false, defaultO
             className={feed ? `${f.part} ${p.id === leadId ? f.lead : ""}` : "scroll-mt-40 pt-6"}
           >
             {feed && (
-              <header className={f.head}>
+              // stickHead: the part's name stays at the top while its list scrolls (phone preview, ARPIT 2026-12-20)
+              <header className={stickHead ? `${f.head} ${f.stuck}` : f.head}>
                 <h3>{p.title}</h3>
                 <p>{p.line}</p>
               </header>
