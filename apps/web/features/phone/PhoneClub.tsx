@@ -124,7 +124,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           )}
 
           {/* plans as posters */}
-          <Block id="today">
+          <Block id="crash">
           <section id="ph-plans" aria-labelledby="ph-plans-h">
             <div className={s.head}>
               <h2 id="ph-plans-h">

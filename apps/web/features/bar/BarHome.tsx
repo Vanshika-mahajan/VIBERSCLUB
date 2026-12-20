@@ -27,6 +27,7 @@ const vibe = (block: string) =>
       </OnlyBlock>
     );
   };
+const CrashBlock = vibe("crash");
 const WhoBlock = vibe("who");
 const TripBlock = vibe("trip");
 
@@ -53,9 +54,10 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
       {
         id: "trip",
         label: "Your trip",
-        // who is in town opens Your trip, at the very top (ARPIT, 2026-12-21)
+        // Your trip opens on Plans you could crash, then Who's in town, then the rest (ARPIT, 2026-12-21)
         body: () => (
           <>
+            <CrashBlock />
             <WhoBlock />
             <TripBlock />
           </>
