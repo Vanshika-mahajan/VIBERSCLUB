@@ -156,13 +156,13 @@ function Step({
   const start = from || (to ? today : "");
   const end = to || start;
   const problem = !typed
-    ? "Type or pick a place first."
+    ? "Somewhere first. Type a place or pick one."
     : !start
-      ? "Pick your dates, or tap I'm already here."
+      ? "Now the dates. Roughly is fine."
       : end < start
-        ? "Your trip ends before it starts. Check the dates."
+        ? "That trip ends before it starts."
         : "";
-  // the button always works; tapped too early, it says what's missing
+  // the button always works (ARPIT: Ready to be a Viber, in Mela magenta); tapped too early, it says what's missing
   const [tried, setTried] = useState(false);
 
   return (
@@ -290,7 +290,7 @@ function Step({
             });
           }}
         >
-          Enter the club
+          Ready to be a Viber
         </button>
         <button type="button" className={s.skip} onClick={() => onFinish(() => trip.skip())}>
           Just looking around

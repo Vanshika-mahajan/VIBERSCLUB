@@ -138,9 +138,9 @@
 .go {
   margin-top: 16px;
   min-height: 54px;
-  border: 1.5px solid var(--color-ink);
-  background: var(--color-amber);
-  color: var(--color-on-amber);
+  border: 1.5px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-cta);
   font: 600 16px var(--font-sans);
   cursor: pointer;
   transition: transform 0.12s;
