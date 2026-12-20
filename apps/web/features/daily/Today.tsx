@@ -112,11 +112,12 @@ const when = (p: Plan, now: number) => {
 
 function Stories({ now }: { now: number }) {
   const ps = usePlansState();
-  // the plans you could still join in the next day and a half, soonest first
+  // the plans in the next day and a half, soonest first; plans you are already in stay too, so the
+  // circles never vanish once you have joined everything nearby (ARPIT, 2026-12-21)
   const list = useMemo(
     () =>
       allPlans(ps, now)
-        .filter((p) => p.hostId !== "me" && !isIn(ps, p) && planStatus(p, now) !== "ended" && p.startsAt - now < 36 * 3_600_000)
+        .filter((p) => planStatus(p, now) !== "ended" && p.startsAt - now < 36 * 3_600_000)
         .sort((a, b) => a.startsAt - b.startsAt)
         .slice(0, 8),
     [ps, now],
@@ -142,7 +143,7 @@ function Stories({ now }: { now: number }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={planPhoto(p)} alt="" />
               </span>
-              <span className={s.storyTime}>{when(p, now)}</span>
+              <span className={s.storyTime}>{isIn(ps, p) ? (p.hostId === "me" ? "Yours" : "You're in") : when(p, now)}</span>
               <span className={s.storyName}>{p.spot.split(" ").slice(0, 2).join(" ")}</span>
             </button>
           </li>
