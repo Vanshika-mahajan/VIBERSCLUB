@@ -96,8 +96,10 @@ export function HomeSections({
       <>
       {/* /preview/phone: your trip first, at the top of chapter I, so it can always be scrolled back to
           (above the chapters it was out of reach once they locked; ARPIT, 2026-12-20) */}
-      <Block id="trip">
+      <Block id="tripbar">
       {phoneOn && <TripBar />}
+      </Block>
+      <Block id="trip">
       {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
       {opener?.("your-vibe", "I", "Your vibe")}
       </Block>
