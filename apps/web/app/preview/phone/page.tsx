@@ -5,8 +5,8 @@ export const metadata: Metadata = { title: "Preview: the club on your phone" };
 
 /**
  * ARPIT (2026-12-20): on a laptop, show the phone version inside a phone, to see how it will look.
- * The phone screen is /preview/phone/app at phone width; on a phone it simply fills the screen.
+ * The phone screen is the real /home at phone width (so whatever goes on the site shows here too; ARPIT, 2026-12-21); on a phone it simply fills the screen.
  */
 export default function PhoneFramePage() {
-  return <PhoneFrame src="/preview/phone/app" />;
+  return <PhoneFrame src="/home" />;
 }
