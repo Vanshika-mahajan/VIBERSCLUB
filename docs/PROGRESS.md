@@ -1451,3 +1451,12 @@ All on `/preview` only; `/home` is unchanged. Branch `claude/project-thread-fq8e
 - ARPIT picked the App feed layout ("feed works"). On /preview/daily every chapter's parts (Quick plans, Vibers like you, Events, Explore, Stay safe) now read as a feed: the part with the real things comes first, each part has its name and one-liner above it, and lists of plans, people, events and places become rails you swipe sideways, the first card of the leading part bigger. Rows turn into framed cards. Same components, only laid out differently. Files: `components/FoldParts.tsx` (feed mode when `useDaily()`), `components/feedParts.module.css`. /home and /preview unchanged.
 - Tests: typecheck clean, lint 0 errors, Vitest 138 passed, sweep of /preview* routes 22 passed.
 - Next: ARPIT reviews on the Mac.
+
+## 2026-12-21 (4:30 AM IST): full profiles open like the quick sheet
+
+ARPIT liked how the quick sheet opens and asked for the same on the full profile, plus a way from one to the other.
+- New `features/phone/ProfileOpening.tsx`: cover photo edge to edge, round initials over it, name and age, one line, tags, trust stamp.
+- `/vibers/[id]` (ViberProfile) now starts with that opening; everything that was there follows unchanged (the old name heading is now an h2, and the big photo starts on photo 2 so the same picture isn't shown twice in a row).
+- New `/people/[id]` (PhoneProfile): full profiles for the club Home's people (Jas, Kabir, Tara and the rest): opening, Say hi, two photos of their own, plans they're in, trip stickers, what Vibers say, Raise a flag. 26 fresh Pexels photos (`public/phone/photos/strip-*.webp`, listed in the README), used nowhere else.
+- The quick sheet has "See {name}'s full profile" under the trust stamp (your own sheet goes to /profile). Nothing removed.
+- Tests: typecheck OK, lint 0 errors, unit 138/138. e2e sweep + home-v2 + club, both projects: 119 passed; new /people pages failed axe (role on a list item), fixed, then 4/4 passed. Still failing as before: home-v2 "a woman's plan needs her approval".

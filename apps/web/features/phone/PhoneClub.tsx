@@ -1,6 +1,7 @@
 "use client";
 
 import { Block } from "@/features/bar/block";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -775,6 +776,14 @@ function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
           </span>
           <span>Vouched for by {v.vouched} Vibers</span>
         </div>
+        {/* a way from the quick look to everything (ARPIT, 2026-12-21) */}
+        <Link
+          href={mine ? "/profile" : `/people/${v.id}`}
+          className={`${s.btn2} ${s.full}`}
+          onClick={onClose}
+        >
+          {mine ? "See your full profile" : `See ${v.name}'s full profile`}
+        </Link>
         <div className={s.head}>
           <h3>Trip stickers</h3>
           <span className={s.k}>

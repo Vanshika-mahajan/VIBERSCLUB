@@ -12,6 +12,7 @@ import { actions, useDemo } from "@/lib/demo/store";
 import { joinRule, joinRuleText } from "@/lib/demo/trust";
 import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById, intents } from "@/lib/taxonomy";
+import { ProfileOpening } from "@/features/phone/ProfileOpening";
 import { VerifiedBadge } from "./bits";
 import { FlagSheet } from "./FlagSheet";
 import { sampleCertificate, TrustCertificate } from "./TrustCertificate";
@@ -34,7 +35,8 @@ export function ViberProfile({ id }: { id: string }) {
   const journey = useJourney();
   const sent = journey.starters[id];
   const plansState = usePlansState();
-  const [photo, setPhoto] = useState(0);
+  // the opening shows the first photo, so the big one below starts on the next (no picture twice in a row)
+  const [photo, setPhoto] = useState(1);
   const [flagging, setFlagging] = useState(false);
   const x = useMemo(() => (v ? extrasOf(v) : null), [v]);
 
@@ -64,6 +66,16 @@ export function ViberProfile({ id }: { id: string }) {
         ← Back to Vibers like you
       </Link>
 
+      {/* opens like the quick sheet (ARPIT, 2026-12-21); everything that was here follows unchanged */}
+      <ProfileOpening
+        cover={v.photoUrl?.replace(/w=\d+/, "w=1600")}
+        name={v.name}
+        age={x.age}
+        line={v.role}
+        tags={v.interests.slice(0, 4).map((i) => interestById[i]?.label ?? i)}
+        stamp={[`Been on ${x.pastPlans.length} ${x.pastPlans.length === 1 ? "plan" : "plans"}, all went fine`, `Vouched for by ${x.vouches.length} Vibers`]}
+      />
+
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12">
         {/* photos */}
         <div>
@@ -88,9 +100,9 @@ export function ViberProfile({ id }: { id: string }) {
           <p className="text-sm text-muted">
             {v.status === "local" ? "Local" : "Visiting"} · {areas[v.area].label} (general area)
           </p>
-          <h1 className="display mt-1 text-[2.6rem] leading-[0.92] md:text-[3.6rem]">
+          <h2 className="display mt-1 text-[2.6rem] leading-[0.92] md:text-[3.6rem]">
             {v.name}, {x.age}
-          </h1>
+          </h2>
           <p className="mt-2 text-lg text-ink2">{v.role}</p>
           <p className="mt-1 text-sm text-ink2">Speaks {x.languages.join(", ")}</p>
 

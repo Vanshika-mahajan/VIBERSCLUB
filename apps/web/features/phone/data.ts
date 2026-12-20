@@ -4,7 +4,7 @@
  */
 
 // fresh photos for each place, person and plan, none reused (ARPIT, 2026-12-20); public/phone/photos/README.md
-const pic = (name: string) => `/phone/photos/${name}.webp`;
+export const pic = (name: string) => `/phone/photos/${name}.webp`;
 
 export type Viber = {
   id: string;

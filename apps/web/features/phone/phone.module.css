@@ -1046,3 +1046,13 @@
   }
 }
 
+
+/* quick sheet to full profile (2026-12-21) */
+.full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0 20px;
+  color: var(--ink);
+  text-decoration: none;
+}

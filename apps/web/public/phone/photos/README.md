@@ -46,3 +46,31 @@ Demo photos for the phone preview, from Pexels (free to use under the Pexels lic
 - cover-omar.webp: https://www.pexels.com/photo/614810/
 - plan-swim.webp: https://www.pexels.com/photo/3155729/
 - plan-camp.webp: https://www.pexels.com/photo/2422265/
+
+Full profile photo strips (2026-12-21):
+- strip-tara-1.webp: https://www.pexels.com/photo/2398220/
+- strip-tara-2.webp: https://www.pexels.com/photo/1761279/
+- strip-rohan-1.webp: https://www.pexels.com/photo/2440024/
+- strip-rohan-2.webp: https://www.pexels.com/photo/1179229/
+- strip-jas-1.webp: https://www.pexels.com/photo/1652353/
+- strip-jas-2.webp: https://www.pexels.com/photo/6150432/
+- strip-nikhil-1.webp: https://www.pexels.com/photo/1430677/
+- strip-nikhil-2.webp: https://www.pexels.com/photo/2253821/
+- strip-aisha-1.webp: https://www.pexels.com/photo/3007370/
+- strip-aisha-2.webp: https://www.pexels.com/photo/7525161/
+- strip-kabir-1.webp: https://www.pexels.com/photo/1821684/
+- strip-kabir-2.webp: https://www.pexels.com/photo/2876511/
+- strip-sana-1.webp: https://www.pexels.com/photo/1591373/
+- strip-sana-2.webp: https://www.pexels.com/photo/3601425/
+- strip-dev-1.webp: https://www.pexels.com/photo/2007401/
+- strip-dev-2.webp: https://www.pexels.com/photo/2526878/
+- strip-ira-1.webp: https://www.pexels.com/photo/3622517/
+- strip-ira-2.webp: https://www.pexels.com/photo/4321069/
+- strip-zara-1.webp: https://www.pexels.com/photo/2166711/
+- strip-zara-2.webp: https://www.pexels.com/photo/3278215/
+- strip-arjun-1.webp: https://www.pexels.com/photo/2754200/
+- strip-arjun-2.webp: https://www.pexels.com/photo/1574843/
+- strip-leela-1.webp: https://www.pexels.com/photo/1770809/
+- strip-leela-2.webp: https://www.pexels.com/photo/1365428/
+- strip-omar-1.webp: https://www.pexels.com/photo/4825701/
+- strip-omar-2.webp: https://www.pexels.com/photo/3375903/

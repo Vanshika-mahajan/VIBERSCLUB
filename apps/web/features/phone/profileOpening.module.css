@@ -1,0 +1,88 @@
+/* the full profile's opening, the quick sheet at page size (2026-12-21) */
+.opening {
+  margin: 0 0 32px;
+}
+.opening .cover {
+  height: 230px;
+  background-size: cover;
+  background-position: center 30%;
+  background-color: var(--wash);
+}
+/* on a phone the photo runs to both edges of the screen, like the sheet */
+@media (max-width: 767px) {
+  .opening .cover {
+    margin-left: calc(-1 * var(--main-pl));
+    width: calc(100% + 2 * var(--main-pl));
+  }
+}
+.body {
+  max-width: 640px;
+  padding: 0 4px;
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  font-size: 34px;
+  margin: 10px 0 0;
+}
+@media (min-width: 900px) {
+  .opening .cover {
+    height: 400px;
+    background-position: center 42%;
+  }
+  .name {
+    font-size: 46px;
+  }
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 16px;
+}
+.actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.rest {
+  max-width: 640px;
+  display: grid;
+  gap: 30px;
+}
+.headGap {
+  margin-bottom: 12px;
+}
+.photos {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.photos li div {
+  aspect-ratio: 4 / 5;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--wash);
+}
+.list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.flag {
+  border-top: 1px solid var(--ink);
+  padding-top: 12px;
+  font-size: 14px;
+}
