@@ -19,6 +19,7 @@ import {
 } from "./data";
 import s from "./phone.module.css";
 import { useTrip } from "./trip";
+import { AskCard, MakeCard, PollCard, type Ask, type Card, type Poll } from "./GroupCards";
 import { toast } from "@/components/ui";
 import { parseDay } from "@/lib/demo/dates";
 import { useDemo } from "@/lib/demo/store";
@@ -279,6 +280,10 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
 
 const short = (d: Date) =>
   d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const sampleCards: Card[] = [
+  { kind: "ask", id: "cab", by: "rohan", title: "Split the cab from the bus stand", need: 4, when: "06:30", cost: 1200, joined: 3, mine: false },
+  { kind: "poll", id: "sunset", by: "jas", q: "Sunset tonight: the cliff or the river?", options: ["The cliff", "The river", "Both, obviously"], votes: [6, 3, 2], my: null },
+];
 const groupLines = [
   { from: "rohan", text: "Landed. Warmer than the weather app promised." },
   { from: "jas", text: "Anyone know a café that opens before 9?" },
@@ -298,8 +303,10 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const me = useDemo((d) => d.me);
   const place = trip?.place || "Arambol, Goa";
   const to = me.dateTo ? parseDay(me.dateTo) : me.dateFrom ? parseDay(me.dateFrom) : null;
-  const [inCab, setInCab] = useState(false);
+  const [cards, setCards] = useState<Card[]>(sampleCards);
   const [sent, setSent] = useState<string[]>([]);
+  const [mineFeed, setMineFeed] = useState<({ kind: "msg"; text: string } | { kind: "card"; id: string })[]>([]);
+  const [making, setMaking] = useState(false);
   const [draft, setDraft] = useState("");
   const [view, setView] = useState<"chat" | "people" | "leave">("chat");
   const [left, setLeft] = useState(false);
@@ -309,6 +316,18 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const ideas = ["Who's on the early bus?", "Count me in for sunset", "Best thali nearby?"].filter(
     (x) => !sent.includes(x),
   );
+
+  const say = (t: string) => {
+    setSent((v) => [...v, t]);
+    setMineFeed((v) => [...v, { kind: "msg", text: t }]);
+  };
+  const update = (id: string, f: (c: Card) => Card) => setCards((v) => v.map((c) => (c.id === id ? f(c) : c)));
+  const card = (c: Card) =>
+    c.kind === "ask" ? (
+      <AskCard key={c.id} a={c} onToggle={() => update(c.id, (x) => ({ ...(x as Ask), mine: !(x as Ask).mine }))} />
+    ) : (
+      <PollCard key={c.id} p={c} onVote={(i) => update(c.id, (x) => ({ ...(x as Poll), my: (x as Poll).my === i ? null : i }))} />
+    );
 
   if (left)
     return (
@@ -376,26 +395,7 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
               Coincidence is a strong word.
             </p>
             <p className={s.groupNote}>You joined today. You can read back 7 days, nothing older.</p>
-            <div className={s.task}>
-              <div className={s.row}>
-                <b>Split the cab from the bus stand</b>
-                <span className={s.k}>{inCab ? "4 of 4 in. Sorted." : "3 of 4 in"}</span>
-              </div>
-              <div className={s.meter}>
-                <i style={{ width: inCab ? "100%" : "75%" }} />
-              </div>
-              <div className={s.row}>
-                <span className={s.k}>About ₹300 each</span>
-                <button
-                  type="button"
-                  className={s.btn2}
-                  aria-pressed={inCab}
-                  onClick={() => setInCab(!inCab)}
-                >
-                  {inCab ? "You're in" : "Count me in"}
-                </button>
-              </div>
-            </div>
+            {cards.slice(0, 1).map(card)}
             <div className={s.msgs}>
               {groupLines.map((m) => (
                 <p key={m.text} className={s.them}>
@@ -403,24 +403,44 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
                   {m.text}
                 </p>
               ))}
-              {sent.map((m) => (
-                <p key={m} className={s.mine}>
-                  {m}
-                </p>
-              ))}
             </div>
+            {cards.slice(1, 2).map(card)}
+            <div className={s.msgs}>
+              {mineFeed.map((f, i) =>
+                f.kind === "msg" ? (
+                  <p key={i} className={s.mine}>
+                    {f.text}
+                  </p>
+                ) : null,
+              )}
+            </div>
+            {mineFeed.filter((f) => f.kind === "card").map((f) => {
+              const c = cards.find((x) => x.id === (f as { id: string }).id);
+              return c ? card(c) : null;
+            })}
             {ideas.length > 0 && (
               <div className={s.ideas} aria-label="Reply ideas">
                 {ideas.map((x) => (
                   <button
                     key={x}
                     type="button"
-                    onClick={() => setSent((v) => [...v, x])}
+                    onClick={() => say(x)}
                   >
                     {x}
                   </button>
                 ))}
               </div>
+            )}
+            {making && (
+              <MakeCard
+                onClose={() => setMaking(false)}
+                onPost={(c) => {
+                  setCards((v) => [...v, c]);
+                  setMineFeed((v) => [...v, { kind: "card", id: c.id }]);
+                  setMaking(false);
+                  toast(c.kind === "poll" ? "Poll posted. Democracy, but for momos." : "Posted. Now we wait for the yeses.");
+                }}
+              />
             )}
             <form
               className={s.compose}
@@ -428,10 +448,19 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
                 e.preventDefault();
                 const t = draft.trim();
                 if (!t) return;
-                setSent((v) => [...v, t]);
+                say(t);
                 setDraft("");
               }}
             >
+              <button
+                type="button"
+                className={s.plus}
+                aria-label="Post a count-me-in card or a poll"
+                aria-expanded={making}
+                onClick={() => setMaking(!making)}
+              >
+                +
+              </button>
               <label className="sr-only" htmlFor="ph-group-msg">
                 Message the {place} group
               </label>

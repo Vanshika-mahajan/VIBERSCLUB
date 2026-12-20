@@ -194,17 +194,37 @@ export function LivePill({ hidden = false }: { hidden?: boolean }) {
   return <Pill />;
 }
 
+/** true while the phone preview's trip chat is on screen, so the pill never covers it (ARPIT, 2026-12-20) */
+function useChatInView() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let io: IntersectionObserver | undefined;
+    const t = setInterval(() => {
+      const el = document.getElementById("ph-chats");
+      if (!el || io) return;
+      io = new IntersectionObserver(([e]) => setOn(e.isIntersecting));
+      io.observe(el);
+    }, 1000);
+    return () => {
+      clearInterval(t);
+      io?.disconnect();
+    };
+  }, []);
+  return on;
+}
+
 function Pill() {
   const { plans } = useSoonPlans();
+  const chatOn = useChatInView();
   const { feed } = useLive();
   // nudges each time someone joins
   const bump = feed[0]?.id ?? "none";
-  if (!plans.length) return null;
+  if (!plans.length || chatOn) return null;
   return (
     <button type="button" className={l.pill} onClick={() => dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "plans" }))} key={bump}>
       <span className={l.tick} aria-hidden="true" />
       <span>
-        <b>Live</b> · {plans.length} plans today
+        <b>Live</b> · {plans.length} {plans.length === 1 ? "plan" : "plans"} today
       </span>
     </button>
   );
