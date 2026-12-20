@@ -43,7 +43,7 @@ function Step({
   const [to, setTo] = useState(to0);
   // only ever drawn in the browser (useTrip is null while prerendering), so reading the clock is safe
   const [today] = useState(() => iso(new Date()));
-  const first = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     first.current?.focus();
@@ -84,19 +84,23 @@ function Step({
           Tell us where and when. We&apos;ll find who&apos;s there with you.
         </p>
 
-        <div className={s.places} role="group" aria-label="Place">
-          {places.map((p, i) => (
-            <button
-              key={p}
-              ref={i === 0 ? first : undefined}
-              type="button"
-              aria-pressed={place === p}
-              onClick={() => setPlace(p)}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
+        <label className={s.pick}>
+          <span>Place</span>
+          <select
+            ref={first}
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+          >
+            <option value="" disabled>
+              Choose a place
+            </option>
+            {places.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <h3 className={s.when}>When?</h3>
         <div className={s.quick}>

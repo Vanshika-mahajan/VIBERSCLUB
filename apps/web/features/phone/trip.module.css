@@ -37,13 +37,11 @@
   color: var(--color-muted);
   font-size: 16px;
 }
-.places,
 .quick {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.places button,
 .quick button {
   min-height: 44px;
   padding: 0 14px;
@@ -54,17 +52,11 @@
   cursor: pointer;
   transition: transform 0.12s;
 }
-:global(html[data-palette="melanight"]) .places button,
 :global(html[data-palette="melanight"]) .quick button {
   color: var(--color-ink);
 }
-.places button:active,
 .quick button:active {
   transform: scale(0.96);
-}
-.places button[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-ivory);
 }
 .quick button {
   background: transparent;
@@ -79,6 +71,25 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+.pick {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.pick select {
+  appearance: none;
+  min-height: 52px;
+  padding: 0 44px 0 14px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-ivory)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a8285f' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 16px center;
+  color: var(--color-ink);
+  font: 600 17px var(--font-sans);
+  cursor: pointer;
 }
 .dates label {
   display: grid;
@@ -127,7 +138,8 @@
   cursor: pointer;
 }
 .step button:focus-visible,
-.step input:focus-visible {
+.step input:focus-visible,
+.step select:focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
