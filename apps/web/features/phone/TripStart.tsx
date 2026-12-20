@@ -43,7 +43,14 @@ function Step({
   const [to, setTo] = useState(to0);
   // only ever drawn in the browser (useTrip is null while prerendering), so reading the clock is safe
   const [today] = useState(() => iso(new Date()));
-  const first = useRef<HTMLSelectElement>(null);
+  const first = useRef<HTMLInputElement>(null);
+  const typed = place.trim();
+  const exact = places.some((p) => p.toLowerCase() === typed.toLowerCase());
+  // the list narrows as you type; a place we don't list yet is fine too
+  const shown =
+    exact || !typed
+      ? places
+      : places.filter((p) => p.toLowerCase().includes(typed.toLowerCase()));
 
   useEffect(() => {
     first.current?.focus();
@@ -64,7 +71,7 @@ function Step({
     const toSat = (6 - now.getDay() + 7) % 7;
     quick(toSat === 0 && now.getDay() === 6 ? 0 : toSat, 1);
   };
-  const ready = !!place && !!from && !!to && to >= from;
+  const ready = !!typed && !!from && !!to && to >= from;
 
   return (
     <div
@@ -84,23 +91,39 @@ function Step({
           Tell us where and when. We&apos;ll find who&apos;s there with you.
         </p>
 
-        <label className={s.pick}>
-          <span>Place</span>
-          <select
+        <div className={s.pick}>
+          <label htmlFor="trip-place">Place</label>
+          <input
+            id="trip-place"
             ref={first}
+            type="text"
+            aria-describedby="trip-places"
+            autoComplete="off"
+            placeholder="Type a place, or pick one below"
             value={place}
             onChange={(e) => setPlace(e.target.value)}
+          />
+          <ul
+            id="trip-places"
+            aria-label="Places"
+            className={s.list}
           >
-            <option value="" disabled>
-              Choose a place
-            </option>
-            {places.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
+            {shown.map((p) => (
+              <li key={p}>
+                <button type="button" aria-pressed={place === p} onClick={() => setPlace(p)}>
+                  {p}
+                </button>
+              </li>
             ))}
-          </select>
-        </label>
+            {typed && !exact && (
+              <li>
+                <button type="button" onClick={() => setPlace(typed)}>
+                  Go with &ldquo;{typed}&rdquo;
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
 
         <h3 className={s.when}>When?</h3>
         <div className={s.quick}>
@@ -141,7 +164,9 @@ function Step({
           disabled={!ready}
           onClick={() => {
             actions.updateMe({ dateFrom: from, dateTo: to });
-            trip.setPlace(place);
+            trip.setPlace(typed);
+            // land on Home with the trip line at the top, where it lives from now on
+            scrollTo({ top: 0 });
           }}
         >
           {ready
@@ -152,6 +177,34 @@ function Step({
           Just looking around
         </button>
       </div>
+    </div>
+  );
+}
+
+/** your trip, the first line of the phone Home, one tap to change it */
+export function TripBar() {
+  const t = useTrip();
+  const me = useDemo((x) => x.me);
+  if (!t) return <div className={s.bar} aria-hidden="true" />;
+  const short = (d: string) =>
+    new Date(`${d}T00:00`).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+    });
+  const set = !!t.place && !!me.dateFrom;
+  return (
+    <div className={s.bar}>
+      <span>
+        <small>Your trip</small>
+        <b>
+          {set
+            ? `${t.place}, ${short(me.dateFrom)} to ${short(me.dateTo || me.dateFrom)}`
+            : "Not picked yet"}
+        </b>
+      </span>
+      <button type="button" onClick={() => trip.change()}>
+        {set ? "Change" : "Pick where and when"}
+      </button>
     </div>
   );
 }
