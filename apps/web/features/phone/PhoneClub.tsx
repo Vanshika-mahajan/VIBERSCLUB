@@ -12,13 +12,16 @@ import {
   byId,
   initials,
   plans,
-  replyIdeas,
   vibers,
   week,
   type Plan,
   type Viber,
 } from "./data";
 import s from "./phone.module.css";
+import { useTrip } from "./trip";
+import { toast } from "@/components/ui";
+import { parseDay } from "@/lib/demo/dates";
+import { useDemo } from "@/lib/demo/store";
 
 /**
  * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
@@ -151,24 +154,8 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
         </div>
 
         <aside className={s.side}>
-          <section className={s.nudge} aria-label="Landing the same week">
-            <Faces ids={["tara", "rohan", "jas", "nikhil"]} more={10} />
-            <p>
-              {night
-                ? "Tara checked in at the bonfire. Want her to save you a spot?"
-                : "Tara is on the 7 AM bus from Thivim too. Small world, big cab."}
-            </p>
-            <button
-              type="button"
-              className={s.btn2}
-              onClick={() =>
-                night ? setPlan(plans[0]) : setViber(byId("tara"))
-              }
-            >
-              {night ? "Save me a spot" : "Say hi to Tara"}
-            </button>
-          </section>
-          <Chat onOpen={() => setViber(byId("tara"))} />
+          {/* the trip's group chat replaces the one-to-one nudge (ARPIT, 2026-12-20, Trip rooms plan) */}
+          <TripChat onOpen={setViber} />
         </aside>
       </div>
 
@@ -290,68 +277,179 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
   );
 }
 
-/** a chat that starts with a small shared job, so nobody has to open with "hey" */
-function Chat({ onOpen }: { onOpen: () => void }) {
+const short = (d: Date) =>
+  d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const groupLines = [
+  { from: "rohan", text: "Landed. Warmer than the weather app promised." },
+  { from: "jas", text: "Anyone know a café that opens before 9?" },
+  { from: "tara", text: "The blue one behind the bakery. Skip the coffee, get the chai." },
+  { from: "nikhil", text: "Sunset at the cliff today, 5:30. Bring a jacket." },
+];
+
+/**
+ * The trip's group chat (ARPIT, 2026-12-20, Trip rooms plan): everyone on your dates for your place,
+ * in the same layout the one-to-one nudge and chat had. You join when you set your trip and leave
+ * after your last day; you read the last 7 days from before you joined; everyone shows in People
+ * (no quiet mode); you can leave or move to another group any time. Groups are never numbered.
+ * Sample data until the API makes groups, seats and messages real.
+ */
+function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
+  const trip = useTrip();
+  const me = useDemo((d) => d.me);
+  const place = trip?.place || "Arambol, Goa";
+  const to = me.dateTo ? parseDay(me.dateTo) : me.dateFrom ? parseDay(me.dateFrom) : null;
   const [inCab, setInCab] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
-  const ideas = replyIdeas.filter((x) => !sent.includes(x));
+  const [view, setView] = useState<"chat" | "people" | "leave">("chat");
+  const [left, setLeft] = useState(false);
+  const [crowd, setCrowd] = useState(0);
+  const members = [...vibers.slice(crowd * 3), ...vibers.slice(0, crowd * 3)];
+  const count = 24 - crowd * 5;
+  const ideas = ["Who's on the early bus?", "Count me in for sunset", "Best thali nearby?"].filter(
+    (x) => !sent.includes(x),
+  );
+
+  if (left)
+    return (
+      <section id="ph-chats" className={s.nudge} aria-label={`${place} group chat`}>
+        <p>You left the {place} group. Your trip is still on, you&apos;re just not in a chat.</p>
+        <button type="button" className={s.btn2} onClick={() => setLeft(false)}>
+          Join again
+        </button>
+      </section>
+    );
+
   return (
-    <section id="ph-chats" className={s.chat} aria-label="Chat with Tara">
-      <button type="button" className={s.chatHead} onClick={onOpen}>
-        <Face v={byId("tara")} />
-        <span>
-          <b>Tara</b>
-          <small>Lands with you on the 12th</small>
-        </span>
-      </button>
-      <div className={s.task}>
-        <div className={s.row}>
-          <b>Split the cab from Thivim</b>
-          <span className={s.k}>
-            {inCab ? "3 of 3 in. Sorted." : "2 of 3 in"}
-          </span>
-        </div>
-        <div className={s.meter}>
-          <i style={{ width: inCab ? "100%" : "66%" }} />
-        </div>
-        <div className={s.row}>
-          <span className={s.k}>About ₹400 each</span>
-          <button
-            type="button"
-            className={s.btn2}
-            aria-pressed={inCab}
-            onClick={() => setInCab(!inCab)}
-          >
-            {inCab ? "You're in" : "Count me in"}
-          </button>
-        </div>
-      </div>
-      <div className={s.msgs}>
-        <p className={s.them}>
-          Train gets in at 7. Coffee first or straight to the beach?
+    <>
+      <section className={s.nudge} aria-label="On your dates">
+        <Faces ids={members.slice(0, 4).map((v) => v.id)} more={count - 4} />
+        <p>
+          {count} Vibers on your dates in {place} are already talking. You&apos;re in
+          {to ? ` until ${short(to)}` : ""}.
         </p>
-        <p className={s.mine}>Coffee. I&apos;m not a person before coffee.</p>
-        <p className={s.them}>Respect. Rohan&apos;s in for the cab too.</p>
-        {sent.map((m) => (
-          <p key={m} className={s.mine}>
-            {m}
-          </p>
-        ))}
-      </div>
-      {ideas.length > 0 && (
-        <div className={s.ideas} aria-label="Reply ideas">
-          {ideas.map((x) => (
-            <button
-              key={x}
-              type="button"
-              onClick={() => setSent((v) => [...v, x])}
-            >
-              {x}
-            </button>
-          ))}
+        <button
+          type="button"
+          className={s.btn2}
+          onClick={() => document.getElementById("ph-group-msg")?.focus()}
+        >
+          Say hi to the group
+        </button>
+      </section>
+      <section id="ph-chats" className={s.chat} aria-label={`${place} group chat`}>
+        <button
+          type="button"
+          className={s.chatHead}
+          aria-expanded={view === "people"}
+          onClick={() => setView(view === "people" ? "chat" : "people")}
+        >
+          <Faces ids={members.slice(0, 3).map((v) => v.id)} />
+          <span>
+            <b>{place}</b>
+            <small>
+              {count} on your dates{to ? ` · you're in until ${short(to)}` : ""} · {view === "people" ? "Back to chat" : "See people"}
+            </small>
+          </span>
+        </button>
+
+        {view === "people" ? (
+          <ul className={s.who} aria-label="People in this chat">
+            {members.map((v) => (
+              <li key={v.id}>
+                <button type="button" onClick={() => onOpen(v)}>
+                  <Face v={v} />
+                  <span>
+                    <b>{v.name}</b>
+                    <small>From {v.from}, {v.likes[0].toLowerCase()}</small>
+                  </span>
+                  <span className={s.tag}>Profile</span>
+                </button>
+              </li>
+            ))}
+            <li className={s.groupNote}>Everyone in the chat shows here. No lurking.</li>
+          </ul>
+        ) : (
+          <>
+            {/* ARPIT: the group you land in should feel meant, not random */}
+            <p className={s.fate}>
+              Of all the groups in {place.split(",")[0]} on these dates, you walked into this one.
+              Coincidence is a strong word.
+            </p>
+            <p className={s.groupNote}>You joined today. You can read back 7 days, nothing older.</p>
+            <div className={s.task}>
+              <div className={s.row}>
+                <b>Split the cab from the bus stand</b>
+                <span className={s.k}>{inCab ? "4 of 4 in. Sorted." : "3 of 4 in"}</span>
+              </div>
+              <div className={s.meter}>
+                <i style={{ width: inCab ? "100%" : "75%" }} />
+              </div>
+              <div className={s.row}>
+                <span className={s.k}>About ₹300 each</span>
+                <button
+                  type="button"
+                  className={s.btn2}
+                  aria-pressed={inCab}
+                  onClick={() => setInCab(!inCab)}
+                >
+                  {inCab ? "You're in" : "Count me in"}
+                </button>
+              </div>
+            </div>
+            <div className={s.msgs}>
+              {groupLines.map((m) => (
+                <p key={m.text} className={s.them}>
+                  <small className={s.from}>{byId(m.from).name}</small>
+                  {m.text}
+                </p>
+              ))}
+              {sent.map((m) => (
+                <p key={m} className={s.mine}>
+                  {m}
+                </p>
+              ))}
+            </div>
+            {ideas.length > 0 && (
+              <div className={s.ideas} aria-label="Reply ideas">
+                {ideas.map((x, i) => (
+                  <button
+                    key={x}
+                    id={i === 0 ? "ph-group-msg" : undefined}
+                    type="button"
+                    onClick={() => setSent((v) => [...v, x])}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        <div className={s.groupFoot}>
+          {view === "leave" ? (
+            <>
+              <span>Leave the chat? Everyone sees you go.</span>
+              <button type="button" onClick={() => setLeft(true)}>Leave</button>
+              <button type="button" onClick={() => setView("chat")}>Stay</button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setCrowd((c) => (c + 1) % 3);
+                  setView("chat");
+                  toast("Same dates, new crowd. Move again whenever you like.");
+                }}
+              >
+                Move to another group
+              </button>
+              <button type="button" onClick={() => setView("leave")}>Leave</button>
+            </>
+          )}
         </div>
-      )}
-    </section>
+      </section>
+    </>
   );
 }
 
