@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { lookAroundFirst } from "./trip";
 
 // The simplified Home demo (ARPIT, 2026-12-09): dates, who's here, plans, places, stay safe.
+test.beforeEach(async ({ page }) => {
+  await lookAroundFirst(page);
+});
+
 test("the Viber journey works end to end", async ({ page }) => {
   await page.goto("/home-v2");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Start small.");
@@ -51,7 +56,7 @@ test("Home's Quick plans: a woman's plan needs her approval", async ({ page }) =
 
 test("Home has a Stay safe chapter", async ({ page }) => {
   await page.goto("/home#safe");
-  await expect(page.getByRole("heading", { name: "What happens after a flag?" })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("heading", { name: "What happens after a flag?" }).first()).toBeVisible({ timeout: 15000 });
 });
 
 test("an event can be shared with a connected Viber", async ({ page }) => {
@@ -142,17 +147,13 @@ test("the site's music has an on/off speaker in the top line", async ({ page }) 
   await expect(page.getByRole("button", { name: "Background music" })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("Explore's parts fold, and places to stay are all verified with a Vibers Connect profile", async ({ page }) => {
+test("Explore's parts are all open, and places to stay are all verified with a Vibers Connect profile", async ({ page }) => {
   await page.goto("/explore");
-  const stay = page.getByRole("button", { name: /Places to stay and meet/ });
-  await expect(stay).toHaveAttribute("aria-expanded", "false");
-  await stay.click();
+  // nothing folds since the preview look became the site (ARPIT, 2026-12-21)
   const list = page.getByRole("region", { name: "Places to stay and meet" });
   await expect(list.getByText("Not verified")).toHaveCount(0);
   const visit = list.getByRole("link", { name: /Visit The Slow Pine's profile on Vibers Connect/ });
   await expect(visit).toHaveAttribute("href", /vibersconnect\.com/);
   await expect(visit).toHaveAttribute("target", "_blank");
-  // the other parts stay reachable beside the open one
-  await page.getByRole("button", { name: /Posts like yours/ }).click();
-  await expect(page.getByRole("region", { name: "Posts like yours" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Posts like yours" }).first()).toBeVisible();
 });

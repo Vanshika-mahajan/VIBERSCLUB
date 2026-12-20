@@ -14,6 +14,13 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-21 (1:45 AM IST): the preview is now the real Home (ARPIT: "push preview to being the actual")
+
+- What changed: `/home` now shows what `/preview/phone/app` showed: the trip question over the two Vibers on a first visit, then the club in Mela colours (Mela by day, Mela Nights 6 PM to 6 AM) with the phone templates, Today in the club, the trip group chat and every chapter. The Mela palette, the theme button and the preview look (parts open, Live club, Vibey moments) now apply on every page except `/home-classic`, `/palette-preview` and `/preview/profile-v2`. Nothing was removed: the previous Home is kept at `/home-classic`. Night-time contrast fixes: the Explore option wheel and the low "spots left" note in Plans now use palette tokens. Old-Home e2e tests now answer the trip question first (`e2e/trip.ts`), use the chapter tabs, and expect parts open.
+- Tests: typecheck passed; lint 0 errors (6 old warnings); unit 138/138; e2e sweep + palette 76/76 (both projects); full e2e desktop 90 passed, 6 failed; phone 88 passed, 6 failed before the last test updates, then the three contents tests skip on phones (no contents list there; the bar of five test covers it). The remaining failures failed before this change too (entry door tests, woman's-plan approval, API OK without the backend). One phone profile test is flaky under load and passes alone.
+- Known issues: "API OK" needs the backend; the entry door tests and the woman's-plan approval test failed before this change as well.
+- Next: ARPIT reviews the new Home on the Mac.
+
 ## 2026-12-20 (4:10 AM IST): phone templates at /preview/phone
 
 - What changed: ARPIT liked seven phone templates (professional, and still the trip; ideas from (Not Boring), Family, Partiful, Tide Guide, Moonlitt, CapWords). `/preview/phone` (`features/phone/`) builds them as one working page: the trip as a boarding pass, plans as posters (swipe rail on phones, grid on laptops), who's in town with a day scrubber, a chat that starts with a shared cab job and tap-to-send reply ideas, plan sheets with hold-to-join and a printed ticket, profiles with a trust stamp and trip stickers, and night words under Mela Nights. Sample place is Arambol, Goa. One design that stretches: phone first, laptop puts the chat beside the rest, the bar of five moves to the top and sheets come in from the right. `AppNav` hides the contents and the global phone bar on this route only; `/preview` and `/home` are unchanged.

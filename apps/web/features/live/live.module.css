@@ -155,7 +155,7 @@
   animation: flip 0.45s cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 .spots[data-low] {
-  color: #9a5a0c;
+  color: var(--color-brand);
 }
 @keyframes flip {
   from {

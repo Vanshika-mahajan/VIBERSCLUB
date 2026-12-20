@@ -30,7 +30,7 @@ const previewItems = (base: string): Item[] => [
   { id: "plans", label: "Plans", href: `${base}#plans`, tab: "plans" },
   { id: "vibers", label: "Vibers", href: `${base}#vibers-like-you`, tab: "vibers-like-you" },
   { id: "chats", label: "Chats", href: "/inbox" },
-  { id: "you", label: "You", href: "/preview/profile" },
+  { id: "you", label: "You", href: base === "/home" ? "/profile" : "/preview/profile" },
 ];
 
 export function PhoneTabBar() {
@@ -38,7 +38,7 @@ export function PhoneTabBar() {
   // on /preview (Club now as Home, 2026-12-19) the bar opens the preview screens
   if (pathname === "/preview") return <PreviewBar base={pathname} />;
   // the phone preview keeps Home, Plans and Vibers on its own page, not the old /home (2026-12-20)
-  if (pathname === "/preview/phone/app") return <PreviewBar base={pathname} phone />;
+  if (pathname === "/preview/phone/app" || pathname === "/home") return <PreviewBar base={pathname} phone />;
   return <HomeBar pathname={pathname} />;
 }
 

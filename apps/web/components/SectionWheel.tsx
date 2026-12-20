@@ -63,8 +63,8 @@ export function SectionWheel({
         smoothing={220}
         inset={inline ? 6 : 0}
         draggable
-        textColor="#4a382c"
-        activeColor="#2a1b13"
+        textColor="var(--color-ink2)"
+        activeColor="var(--color-ink)"
         soundUrl={sound.enabled ? "/sounds/wheel-tick.wav" : ""}
         soundVolume={sound.volume * 0.6}
         onChange={(i: number) => {

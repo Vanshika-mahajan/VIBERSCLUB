@@ -23,7 +23,8 @@ export function AppNav() {
       <PhoneTabBar />
       {/* palette trials, /preview only (2026-12-19) */}
       {/* not on the unchosen profile layouts B to D, which keep their own colours */}
-      {pathname.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <ClubPalette />}
+      {/* Mela by day, Mela Nights by night: the whole site since 2026-12-21, except the kept classic Home */}
+      {!pathname.startsWith("/preview/profile-v2") && !pathname.startsWith("/home-classic") && pathname !== "/palette-preview" && <ClubPalette />}
     </>
   );
 }

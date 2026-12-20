@@ -42,9 +42,9 @@ export function TopBar() {
         <PostButton />
         <MusicButton />
         {/* themes, /preview only like the palette itself (2026-12-20) */}
-        {pathname?.startsWith("/preview") && !pathname.startsWith("/preview/profile-v2") && <ThemeButton />}
+        {!pathname?.startsWith("/preview/profile-v2") && !pathname?.startsWith("/home-classic") && <ThemeButton />}
         {/* Vibey's den, his door: /preview only until ARPIT approves (2026-12-16) */}
-        {pathname?.startsWith("/preview") && <VibeyDenButton />}
+        {!pathname?.startsWith("/home-classic") && <VibeyDenButton />}
         {(pathname === "/home" || pathname === "/preview") && <Bell />}
         <Link
           href="/profile"

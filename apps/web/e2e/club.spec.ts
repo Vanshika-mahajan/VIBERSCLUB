@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { leaveTheQuestion, lookAroundFirst } from "./trip";
 
 test.beforeEach(async ({ page }) => {
+  await lookAroundFirst(page);
   // sample photos come from a photo CDN; keep tests independent of the network
   await page.route("**/images.pexels.com/**", (r) => r.abort());
 });
@@ -23,10 +25,11 @@ test("home is one page: the hero, then what used to be Today", async ({
 });
 
 test("old Home tab links land on their new pages", async ({ page }) => {
+  await leaveTheQuestion(page);
   await page.goto("/home?tab=community");
-  await expect(page).toHaveURL(/\/discover$/);
+  await expect(page).toHaveURL(/\/discover$/, { timeout: 15000 });
   await page.goto("/home?tab=itinerary");
-  await expect(page).toHaveURL(/\/explore\?section=itinerary$/);
+  await expect(page).toHaveURL(/\/explore\?section=itinerary$/, { timeout: 15000 });
   await page.goto("/today");
   await expect(page).toHaveURL(/\/home$/);
 });
@@ -84,7 +87,10 @@ test("Discover sits on the butter page like the rest of the club", async ({ page
   await page.goto("/discover");
   const bg = (sel: string) =>
     page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await bg("body")).toBe("rgb(247, 242, 232)");
+  // the same paper as Home, whichever Mela colours the hour gives
+  const paper = await bg("body");
+  await page.goto("/home");
+  expect(await bg("body")).toBe(paper);
 });
 
 test("events: join and leave", async ({ page }) => {

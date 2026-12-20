@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ClubHome } from "@/features/club/ClubHome";
+import { DailyBox } from "@/features/daily/DailyBox";
+import { PhoneBox } from "@/features/phone/PhoneBox";
+import { TripStart } from "@/features/phone/TripStart";
 import { Polished } from "@/features/polish/PolishedHome";
 import { CanopyReveal } from "@/features/intro/CanopyReveal";
 import { EntryOnHome } from "@/features/entry/EntryOnHome";
@@ -8,6 +11,11 @@ import { MovedTabs } from "@/features/club/MovedTabs";
 
 export const metadata: Metadata = { title: "Home" };
 
+/**
+ * ARPIT (2026-12-21, "push preview to being the actual"): Home is now what /preview/phone/app was:
+ * the trip question over the two Vibers, then the club in Mela colours with the phone templates,
+ * Today in the club, the trip group chat and every chapter. The Home before this is at /home-classic.
+ */
 export default function HomePage() {
   return (
     <>
@@ -15,9 +23,13 @@ export default function HomePage() {
       <Suspense>
         <MovedTabs />
       </Suspense>
-      {/* the /preview polish is the live Home since 2026-12-13 (ARPIT: "push preview to home") */}
       <Polished>
-        <ClubHome />
+        <DailyBox>
+          <PhoneBox>
+            <TripStart />
+            <ClubHome opening={false} />
+          </PhoneBox>
+        </DailyBox>
       </Polished>
       {/* only when arriving from the entry: its canopy opens onto Home */}
       <CanopyReveal />

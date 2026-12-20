@@ -15,7 +15,13 @@ export const usePolish = () => useContext(PolishContext);
  * The polish went live on 2026-12-13 (ARPIT: "push preview to home"), so links pick /preview or
  * the live route by where you are, not by the polish flag.
  */
-export const useInPreview = () => (usePathname() ?? "").startsWith("/preview");
+// the preview look is the real site since 2026-12-21 (ARPIT: "push preview to being the actual");
+// only the kept classic Home (and the palette lab) still show the old look
+export const useInPreview = () => {
+  const path = usePathname() ?? "";
+  // the palette lab keeps its own colours and its old content
+  return !path.startsWith("/home-classic") && path !== "/palette-preview";
+};
 
 /**
  * Each chapter's voice, after vibersconnect.com: a tiny eyebrow and a punchy tagline over the clip,

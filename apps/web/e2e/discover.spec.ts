@@ -29,7 +29,7 @@ test("Connect (with a first chat idea), then Message once they accept", async ({
 test("people from a plan you joined show under In your plans", async ({ page }) => {
   await expect(page.getByText(/Join a plan and the people in it show up here/)).toBeHidden();
   await page.goto("/plans");
-  await page.getByRole("button", { name: /^Join Momos/ }).click();
+  await page.getByRole("region", { name: "Open plans" }).getByRole("button", { name: /^Join Momos/ }).click();
   await page.keyboard.press("Escape");
   await page.goto("/discover");
   await expect(page.getByText("In Momos at the bridge stall").first()).toBeVisible();
@@ -47,7 +47,9 @@ test("changing your dates changes who is here", async ({ page }) => {
   await page.locator("input[type=date]").nth(1).fill(iso);
   await page.locator("input[type=date]").nth(0).fill(iso);
   await expect(count).not.toHaveText(before!);
-  await expect(page.getByText(/Nobody on these dates yet/)).toBeVisible();
+  // Vibey checks the map first, once the list is in sight (the preview look, now on every page)
+  await page.getByRole("region", { name: "Here when you are" }).getByRole("status").scrollIntoViewIfNeeded();
+  await expect(page.getByText(/Nobody on these dates yet/)).toBeVisible({ timeout: 10000 });
 });
 
 test("the main navigation stays reachable", async ({ page }, info) => {

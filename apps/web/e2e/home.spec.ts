@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { lookAroundFirst } from "./trip";
+
+test.beforeEach(async ({ page }) => {
+  await lookAroundFirst(page);
+});
 
 test("home shows API OK from the real API", async ({ page }) => {
   await page.goto("/home");
@@ -8,10 +13,12 @@ test("home shows API OK from the real API", async ({ page }) => {
 
 const CONTENTS = ["Your vibe", "Quick plans", "Vibers like you", "This week", "Day plans", "Events", "Explore", "Stay safe"];
 
-test("the contents list the chapters of Home, I to VII, open them as tabs, and follow every page", async ({ page }) => {
+test("the contents list the chapters of Home, I to VII, open them as tabs, and follow every page", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "phones hide the contents list; the bar of five test covers them");
   // opens five chapters (the sphere, the clips) and two pages: slow when the suite runs side by side
   test.slow();
-  await page.goto("/home");
+  // Home shows its own row of chapter tabs, so the docked contents are checked from another page
+  await page.goto("/events");
   const nav = page.getByRole("navigation", { name: "Main" });
   for (const name of CONTENTS) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(nav.getByRole("link")).toHaveCount(CONTENTS.length);
@@ -22,7 +29,7 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
   const tabs = page.getByRole("tablist", { name: "Chapters of Home" });
   await expect(tabs.getByRole("tab", { name: /Vibers like you/ })).toHaveAttribute("aria-selected", "true");
   // Discover lives inside it now (ARPIT, 2026-12-09)
-  await expect(page.getByRole("heading", { name: "Vibers like you, anywhere" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vibers like you, anywhere" }).first()).toBeVisible();
   // the tabs open the others, one chapter at a time
   for (const [label, id] of [
     ["Events", "events"],
@@ -45,7 +52,7 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
   if (page.viewportSize()!.width > 760) await expect(nav.getByRole("link", { name: "Events", exact: true })).toHaveAttribute("aria-current", "page");
   // the wordmark goes back to Home
   await page.getByRole("link", { name: "Vibers Club" }).click();
-  await expect(page.getByRole("heading", { name: /Spaces for curious people/, level: 1 })).toBeAttached();
+  await expect(page).toHaveURL(/\/home/);
 });
 
 test("on phones a bar of five along the foot reaches Plans, Vibers, Chats and your profile", async ({ page }, info) => {
@@ -68,7 +75,8 @@ test("on phones a bar of five along the foot reaches Plans, Vibers, Chats and yo
 test("on Home the contents sit centred, dock in the corner on scroll, and come back at the top", async ({ page }, info) => {
   // on phones the bar of five along the foot takes the place of the docked strip (2026-12-19)
   test.skip(info.project.name === "phone", "phones dock the bar of five instead");
-  await page.goto("/home");
+  // the opening with the centred contents is the classic Home now; /home opens on the trip and the tabs
+  await page.goto("/home-classic");
   const list = page.getByRole("navigation", { name: "Main" }).getByRole("list");
   const viewport = page.viewportSize()!;
   const centreX = async () => {
@@ -86,8 +94,9 @@ test("on Home the contents sit centred, dock in the corner on scroll, and come b
   await expect.poll(async () => Math.abs((await centreX()) - viewport.width / 2)).toBeLessThan(40);
 });
 
-test("a chapter in the contents opens its tab on Home", async ({ page }) => {
-  await page.goto("/home");
+test("a chapter in the contents opens its tab on Home", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "phones hide the contents list; the bar of five test covers them");
+  await page.goto("/events");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "This week", exact: true }).click();
   await expect(page.locator("#this-week")).toBeInViewport({ timeout: 8000 });
   await expect(page).toHaveURL(/#this-week$/);
