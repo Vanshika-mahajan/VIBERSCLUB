@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePhone } from "@/features/phone/phone";
+import { useTrip } from "@/features/phone/trip";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, toast } from "@/components/ui";
@@ -545,6 +547,9 @@ function ThisOrThat({ day }: { day: string }) {
 /* ---------- the trip as a boarding pass ---------- */
 
 function Pass({ now, day }: { now: number; day: string }) {
+  // /preview/phone: the pass flies to the place picked at the start (ARPIT, 2026-12-20)
+  const phoneOn = usePhone();
+  const tripNow = useTrip();
   const me = useDemo((d) => d.me);
   const st = useDailyState();
   const around = useOnMyDates(now);
@@ -587,7 +592,7 @@ function Pass({ now, day }: { now: number; day: string }) {
           </span>
           <span>
             <small>To</small>
-            <b>Manali</b>
+            <b>{(phoneOn && tripNow?.place) || "Manali"}</b>
           </span>
         </div>
         <div className={s.fields}>

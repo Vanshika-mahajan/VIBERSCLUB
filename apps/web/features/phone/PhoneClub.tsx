@@ -19,6 +19,8 @@ import {
   type Viber,
 } from "./data";
 import s from "./phone.module.css";
+import { trip, useTrip } from "./trip";
+import { useDemo } from "@/lib/demo/store";
 
 /**
  * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
@@ -89,6 +91,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
 
   return (
     <div className={s.page}>
+      <TripStrip />
       <div className={s.grid}>
         <div className={s.main}>
           {/* your trip as a boarding pass (Today in the club has its own, so it can stay out) */}
@@ -621,5 +624,26 @@ function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
         </ul>
       </div>
     </Sheet>
+  );
+}
+
+/** your trip, always at the top, one tap to change it */
+function TripStrip() {
+  const t = useTrip();
+  const me = useDemo((x) => x.me);
+  if (!t) return null;
+  const short = (d: string) =>
+    new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const set = !!t.place && !!me.dateFrom;
+  return (
+    <div className={s.trip}>
+      <span>
+        <small>Your trip</small>
+        <b>{set ? `${t.place}, ${short(me.dateFrom)} to ${short(me.dateTo || me.dateFrom)}` : "Not picked yet"}</b>
+      </span>
+      <button type="button" className={s.btn2} onClick={() => trip.change()}>
+        {set ? "Change" : "Pick where and when"}
+      </button>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClubHome } from "@/features/club/ClubHome";
 import { DailyBox } from "@/features/daily/DailyBox";
 import { PhoneBox } from "@/features/phone/PhoneBox";
+import { TripStart } from "@/features/phone/TripStart";
 import { Polished } from "@/features/polish/PolishedHome";
 
 export const metadata: Metadata = { title: "Preview: the club on your phone (app)" };
@@ -16,6 +17,8 @@ export default function PhonePreviewPage() {
     <Polished>
       <DailyBox>
         <PhoneBox>
+          {/* the trip comes first: where and when, before anything else (ARPIT, 2026-12-20) */}
+          <TripStart />
           <ClubHome />
         </PhoneBox>
       </DailyBox>
