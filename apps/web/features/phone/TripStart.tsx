@@ -197,12 +197,16 @@ function Step({
             aria-label="Places"
             className={s.list}
             hidden={!listOn}
+            // Safari doesn't focus a tapped button, so the box would lose focus and close the list
+            // before the tap lands; keeping focus in the box lets the pick go through
+            onMouseDown={(e) => e.preventDefault()}
           >
             {shown.map((p) => (
               <li key={p}>
                 <button type="button" aria-pressed={place === p} onClick={() => {
                     setPlace(p);
                     setInPick(false);
+                    first.current?.blur();
                   }}>
                   {p}
                 </button>
@@ -213,6 +217,7 @@ function Step({
                 <button type="button" onClick={() => {
                     setPlace(typed);
                     setInPick(false);
+                    first.current?.blur();
                   }}>
                   Go with &ldquo;{typed}&rdquo;
                 </button>
