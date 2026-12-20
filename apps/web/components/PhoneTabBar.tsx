@@ -25,10 +25,10 @@ const items: Item[] = [
  * most, each a thumb-sized target. It takes the place of the strip of eight chapters, and brings
  * Chats and your profile down from the top line into reach.
  */
-const previewItems: Item[] = [
-  { id: "home", label: "Home", href: "/preview" },
-  { id: "plans", label: "Plans", href: "/preview#plans", tab: "plans" },
-  { id: "vibers", label: "Vibers", href: "/preview#vibers-like-you", tab: "vibers-like-you" },
+const previewItems = (base: string): Item[] => [
+  { id: "home", label: "Home", href: base },
+  { id: "plans", label: "Plans", href: `${base}#plans`, tab: "plans" },
+  { id: "vibers", label: "Vibers", href: `${base}#vibers-like-you`, tab: "vibers-like-you" },
   { id: "chats", label: "Chats", href: "/inbox" },
   { id: "you", label: "You", href: "/preview/profile" },
 ];
@@ -36,12 +36,14 @@ const previewItems: Item[] = [
 export function PhoneTabBar() {
   const pathname = usePathname();
   // on /preview (Club now as Home, 2026-12-19) the bar opens the preview screens
-  if (pathname === "/preview") return <PreviewBar />;
+  if (pathname === "/preview") return <PreviewBar base={pathname} />;
+  // the phone preview keeps Home, Plans and Vibers on its own page, not the old /home (2026-12-20)
+  if (pathname === "/preview/phone/app") return <PreviewBar base={pathname} phone />;
   return <HomeBar pathname={pathname} />;
 }
 
 /** on Club now, Plans and Vibers jump to their chapter on the same page */
-function PreviewBar() {
+function PreviewBar({ base, phone = false }: { base: string; phone?: boolean }) {
   const me = useDemo((s) => s.me);
   const count = useBellCount();
   const [hash, setHash] = useState("");
@@ -57,7 +59,7 @@ function PreviewBar() {
   }, []);
   return (
     <nav className="vc-tabbar" aria-label="Shortcuts">
-      {previewItems.map((it) => {
+      {previewItems(base).map((it) => {
         const on = it.tab ? hash === it.tab : it.id === "home" && hash !== "plans" && hash !== "vibers-like-you";
         return (
           <Link
@@ -67,6 +69,8 @@ function PreviewBar() {
               if (!it.tab && it.id !== "home") return;
               e.preventDefault();
               if (it.tab) window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: it.tab }));
+              // the phone preview has no opening to go back to: Home is chapter I, Your vibe
+              else if (phone) window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "your-vibe" }));
               else scrollTo({ top: 0, behavior: "smooth" });
               setHash(it.tab ?? "");
             }}
