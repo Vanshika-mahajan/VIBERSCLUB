@@ -695,3 +695,105 @@ a.rowTitle:hover {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
+
+/* ---------- your profile in Mela, with personality (ARPIT, 2026-12-21) ----------
+   Colours only; the layout is The Feature's. Every colour is a theme token, so Mela by day and
+   Mela Nights after 6 PM both follow. The marigold wash is mixed from the theme's amber and paper. */
+.one {
+  --mari-wash: color-mix(in srgb, var(--color-amber) 20%, var(--color-ivory));
+  --pink-wash: var(--color-accent-wash);
+  --blush: var(--color-mist-deep);
+  --mag: var(--color-brand);
+  --magd: var(--color-brand-hover);
+}
+/* the four figures as a row of coloured tickets */
+.one .figures {
+  gap: 8px;
+  border-bottom: 0;
+}
+.one .figures > div,
+.one .figures > div:nth-child(odd),
+.one .figures > div:nth-child(even),
+.one .figures > div:first-child {
+  border: 0;
+  padding: 1rem 1rem 1.1rem;
+}
+.one .figures > div:nth-child(4n + 1) {
+  background: var(--mari-wash);
+}
+.one .figures > div:nth-child(4n + 2) {
+  background: var(--pink-wash);
+}
+.one .figures > div:nth-child(4n + 3) {
+  background: var(--blush);
+  box-shadow: inset 0 0 0 1.5px var(--mag);
+}
+.one .figures > div:nth-child(4n + 4) {
+  background: var(--color-amber);
+}
+.one .figures > div:nth-child(4n + 4) dt,
+.one .figures > div:nth-child(4n + 4) dd {
+  color: var(--color-on-amber);
+}
+.one .figures dt {
+  color: var(--magd);
+}
+.one .figures dd {
+  color: var(--color-ink);
+}
+/* chapter tabs: the open one is marigold, numerals in magenta */
+.one .tabs {
+  border-bottom-color: var(--mag);
+}
+.one .tab[aria-selected="true"] {
+  border-bottom-color: var(--color-amber);
+}
+.one .roman,
+.one .ok {
+  color: var(--magd);
+}
+.one .h2 {
+  color: var(--color-ink);
+}
+.one .h2::after {
+  content: "";
+  display: block;
+  width: 2.2rem;
+  height: 4px;
+  margin-top: 0.45rem;
+  background: var(--color-amber);
+}
+/* vouches: magenta quote marks, every other one on blush */
+.one .vouches li {
+  border-top-color: var(--color-line);
+}
+.one .vouches li:nth-child(even) {
+  background: var(--blush);
+  padding-right: 1rem;
+  padding-left: clamp(1rem, 6vw, 4rem);
+}
+.one .vouchText::first-letter {
+  color: var(--mag);
+}
+/* the members' card: plum, a marigold frame and a marigold stamp */
+.one .card {
+  --paper: #fff9ee;
+  background: #2a0f2e;
+  color: #fff9ee;
+  outline: 1.5px solid var(--color-amber);
+}
+:global(html[data-palette="melanight"]) .one .card {
+  background: #2a1f30;
+}
+.one .card .cardBrand {
+  color: var(--color-amber);
+}
+.one .stamp {
+  color: var(--color-amber);
+}
+/* your lists on a marigold band */
+.one .lists {
+  border-top: 0;
+  background: var(--mari-wash);
+  padding: 1.5rem 1.25rem 1.75rem;
+}
