@@ -4,6 +4,11 @@
   min-height: calc(100svh - 68px);
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
+.panel.panel {
+  /* the rise-in keeps no transform once it ends, or sheets opened inside would be pinned to the
+     tab instead of the screen and run off its foot */
+  animation-fill-mode: backwards;
+}
 .panel {
   padding-top: 8px;
   /* rails that run past the edge scroll inside their own box, never the page */
@@ -19,7 +24,8 @@
   position: fixed;
   left: 50%;
   bottom: 0;
-  z-index: 70;
+  /* the same layer as the old bar of five, so sheets and stories open over it */
+  z-index: 46;
   transform: translateX(-50%);
   width: min(100%, 560px);
   display: grid;
@@ -28,6 +34,10 @@
   padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
   background: var(--color-canvas);
   border-top: 1px solid var(--color-ink);
+}
+/* and it steps aside while a sheet is open, so nothing in the sheet hides behind it */
+:global(body:has([aria-modal="true"])) .bar {
+  display: none;
 }
 @media (min-width: 761px) {
   .bar {
