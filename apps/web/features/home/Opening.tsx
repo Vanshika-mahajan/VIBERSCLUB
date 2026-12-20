@@ -111,11 +111,22 @@ export function Opening({
       // 1. the two Vibers float apart, idling before you scroll, then leap in until their
       //    fingertips almost touch at the burst point, as in the illustration
       const meet = ease(span(p, 0.04, 0.3));
-      const k = Math.min(
-        (H * (wide ? 0.66 : 0.5) * (driven ? (wide ? 0.82 : 0.6) + (wide ? 0.18 : 0.4) * mid : 1)) / PAIR_H,
-        ((wide ? W - (driven ? side * (1 - mid) : 268) : W) * (driven ? 0.8 : 0.96)) / PAIR_W,
-      );
-      const apart = (1 - meet) * Math.min(W * (driven ? 0.04 : 0.16), 260);
+      // driven: big from the start and far apart, half out at the edges on a phone, then bigger still
+      // as they leap in, so the meeting fills the screen (ARPIT, 2026-12-20: "it should feel magical")
+      const grow = ease(span(p, 0, 0.3));
+      const kStart = wide
+          ? Math.min((H * 0.72) / PAIR_H, ((W - side) * 1.15) / PAIR_W)
+          : (W * 1.25) / PAIR_W,
+        kMeet = wide
+          ? Math.min((H * 0.9) / PAIR_H, (W * 1.05) / PAIR_W)
+          : Math.min((W * 1.45) / PAIR_W, (H * 0.5) / PAIR_H);
+      const k = driven
+        ? kStart + (kMeet - kStart) * grow
+        : Math.min(
+            (H * (wide ? 0.66 : 0.5)) / PAIR_H,
+            ((wide ? W - 268 : W) * 0.96) / PAIR_W,
+          );
+      const apart = (1 - meet) * (driven ? W * (wide ? 0.06 : 0.22) : Math.min(W * 0.16, 260));
       // on a phone they come in once the contents have moved aside, as they cover the list there
       const show = wide || driven ? 1 : span(p, 0.01, 0.06);
       const fade = Math.min(show, 1 - span(p, 0.36, 0.44));
