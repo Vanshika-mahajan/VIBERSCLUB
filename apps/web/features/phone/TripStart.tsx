@@ -152,7 +152,18 @@ function Step({
     const toSat = (6 - now.getDay() + 7) % 7;
     quick(toSat === 0 && now.getDay() === 6 ? 0 : toSat, 1);
   };
-  const ready = !!typed && !!from && !!to && to >= from;
+  // Safari can show today in an empty From box, so a trip with only an end date starts today
+  const start = from || (to ? today : "");
+  const end = to || start;
+  const problem = !typed
+    ? "Type or pick a place first."
+    : !start
+      ? "Pick your dates, or tap I'm already here."
+      : end < start
+        ? "Your trip ends before it starts. Check the dates."
+        : "";
+  // the button always works; tapped too early, it says what's missing
+  const [tried, setTried] = useState(false);
 
   return (
     <div
@@ -259,22 +270,27 @@ function Step({
           </label>
         </div>
 
+        <p className={s.nudge} role="status">
+          {tried ? problem : ""}
+        </p>
         <button
           type="button"
           className={s.go}
-          disabled={!ready}
-          onClick={() =>
+          onClick={() => {
+            if (problem) {
+              setTried(true);
+              if (!typed) first.current?.focus();
+              return;
+            }
             onFinish(() => {
-              actions.updateMe({ dateFrom: from, dateTo: to });
+              actions.updateMe({ dateFrom: start, dateTo: end });
               trip.setPlace(typed);
               // land on Home with the trip line at the top, where it lives from now on
               scrollTo({ top: 0 });
-            })
-          }
+            });
+          }}
         >
-          {ready
-            ? `Find my people in ${place.split(",")[0]}`
-            : "Pick a place and dates"}
+          Enter the club
         </button>
         <button type="button" className={s.skip} onClick={() => onFinish(() => trip.skip())}>
           Just looking around
