@@ -300,6 +300,7 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const to = me.dateTo ? parseDay(me.dateTo) : me.dateFrom ? parseDay(me.dateFrom) : null;
   const [inCab, setInCab] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
   const [view, setView] = useState<"chat" | "people" | "leave">("chat");
   const [left, setLeft] = useState(false);
   const [crowd, setCrowd] = useState(0);
@@ -410,10 +411,9 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
             </div>
             {ideas.length > 0 && (
               <div className={s.ideas} aria-label="Reply ideas">
-                {ideas.map((x, i) => (
+                {ideas.map((x) => (
                   <button
                     key={x}
-                    id={i === 0 ? "ph-group-msg" : undefined}
                     type="button"
                     onClick={() => setSent((v) => [...v, x])}
                   >
@@ -422,32 +422,65 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
                 ))}
               </div>
             )}
+            <form
+              className={s.compose}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const t = draft.trim();
+                if (!t) return;
+                setSent((v) => [...v, t]);
+                setDraft("");
+              }}
+            >
+              <label className="sr-only" htmlFor="ph-group-msg">
+                Message the {place} group
+              </label>
+              <input
+                id="ph-group-msg"
+                value={draft}
+                maxLength={1000}
+                autoComplete="off"
+                placeholder="Say something to the group"
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <button type="submit" disabled={!draft.trim()}>
+                Send
+              </button>
+            </form>
           </>
         )}
 
-        <div className={s.groupFoot}>
-          {view === "leave" ? (
-            <>
-              <span>Leave the chat? Everyone sees you go.</span>
-              <button type="button" onClick={() => setLeft(true)}>Leave</button>
-              <button type="button" onClick={() => setView("chat")}>Stay</button>
-            </>
-          ) : (
-            <>
+        {view === "leave" ? (
+          // Leave asks first: switch to another group on the same dates, or really leave (ARPIT)
+          <div className={s.leaveAsk} role="group" aria-label="Leave the chat">
+            <p>Heading out? Try another group on the same dates, or leave for good. Everyone sees you go.</p>
+            <div>
               <button
                 type="button"
+                className={s.btn2}
                 onClick={() => {
                   setCrowd((c) => (c + 1) % 3);
                   setView("chat");
-                  toast("Same dates, new crowd. Move again whenever you like.");
+                  toast("Same dates, new crowd. Switch again whenever you like.");
                 }}
               >
-                Move to another group
+                Switch group
               </button>
-              <button type="button" onClick={() => setView("leave")}>Leave</button>
-            </>
-          )}
-        </div>
+              <button type="button" className={s.btn2} onClick={() => setLeft(true)}>
+                Leave chat
+              </button>
+              <button type="button" className={s.linkBtn} onClick={() => setView("chat")}>
+                Stay
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className={s.groupFoot}>
+            <button type="button" onClick={() => setView("leave")}>
+              Leave
+            </button>
+          </div>
+        )}
       </section>
     </>
   );

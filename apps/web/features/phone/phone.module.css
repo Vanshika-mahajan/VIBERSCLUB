@@ -469,6 +469,66 @@
   border: 0 !important;
   padding: 0 0 8px;
 }
+.compose {
+  display: flex;
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+.compose input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  border-radius: 0;
+}
+.compose input::placeholder {
+  color: var(--mute);
+}
+.compose button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-cta);
+  font-weight: 600;
+  cursor: pointer;
+}
+.compose button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.leaveAsk {
+  border-top: 1px solid var(--line);
+  padding: 12px 14px 14px;
+  display: grid;
+  gap: 10px;
+}
+.leaveAsk p {
+  margin: 0;
+  font-size: 14px;
+}
+.leaveAsk div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.linkBtn {
+  all: unset;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.linkBtn:focus-visible {
+  outline: 2px solid var(--ink);
+}
 .groupFoot {
   display: flex;
   flex-wrap: wrap;
