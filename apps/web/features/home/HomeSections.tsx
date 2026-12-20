@@ -99,7 +99,8 @@ export function HomeSections({
       <Block id="tripbar">
       {phoneOn && <TripBar />}
       </Block>
-      <Block id="trip">
+      {/* the bottom-bar demo leaves the clip and its line out of Your trip (ARPIT, 2026-12-21) */}
+      <Block id="cover">
       {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
       {opener?.("your-vibe", "I", "Your vibe")}
       </Block>
