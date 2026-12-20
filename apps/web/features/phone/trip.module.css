@@ -225,21 +225,29 @@
 
 /* the first visit: the question over the two Vibers (Home's opening), which play once you answer */
 .start {
+  /* the chosen palette (Mela by day, Mela Nights after dark): its deepest shade behind the question,
+     its lightest for the type and the boxes */
+  --deep: var(--color-ink);
+  --on: var(--color-ivory);
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: var(--color-espresso);
+  background: var(--deep);
+}
+:global(:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])) .start {
+  --deep: var(--color-ivory);
+  --on: var(--color-ink);
 }
 .step.onScene {
   position: absolute;
   background: none;
-  color: #f7f2e8;
+  color: var(--on);
 }
 .onScene .inner {
   /* the pair stand in the top part on phones, so the question starts below them */
   padding-top: calc(44svh + env(safe-area-inset-top));
   padding-bottom: 32px;
-  background: linear-gradient(to bottom, transparent calc(40svh - 40px), rgba(20, 12, 8, 0.82) 44svh);
+  background: linear-gradient(to bottom, transparent calc(40svh - 40px), color-mix(in srgb, var(--deep) 84%, transparent) 44svh);
   min-height: 100%;
   max-width: none;
   gap: 12px;
@@ -255,16 +263,16 @@
   left: 20px;
   width: auto;
   margin: 0;
-  background: #f7f2e8;
-  color: #2a1b13;
+  background: var(--on);
+  color: var(--deep);
 }
 .onScene .q {
   font-size: clamp(28px, 8vw, 40px);
-  color: #f7f2e8;
+  color: var(--on);
 }
 .onScene .pick {
   position: relative;
-  color: rgba(247, 242, 232, 0.8);
+  color: color-mix(in srgb, var(--on) 82%, transparent);
 }
 .onScene .list {
   position: absolute;
@@ -272,42 +280,42 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: #f7f2e8;
-  border: 1.5px solid #2a1b13;
+  background: var(--on);
+  border: 1.5px solid var(--deep);
   border-top: 0;
 }
 .onScene .list button {
-  color: #2a1b13;
+  color: var(--deep);
 }
 .onScene .list button[aria-pressed="true"] {
-  background: #2a1b13;
-  color: #f7f2e8;
+  background: var(--color-brand);
+  color: var(--color-on-cta);
 }
 .onScene .pick input {
-  background: #f7f2e8;
-  color: #2a1b13;
-  border-color: #f7f2e8;
+  background: var(--on);
+  color: var(--deep);
+  border-color: var(--on);
 }
 .onScene .pick input::placeholder {
-  color: #6b5a4e;
+  color: color-mix(in srgb, var(--deep) 68%, var(--on));
 }
 .onScene .when {
-  color: #f7f2e8;
+  color: var(--on);
 }
 .onScene .quick button,
 .onScene .dates input {
-  background: rgba(20, 12, 8, 0.55);
-  color: #f7f2e8;
-  border-color: rgba(247, 242, 232, 0.7);
+  background: color-mix(in srgb, var(--deep) 55%, transparent);
+  color: var(--on);
+  border-color: color-mix(in srgb, var(--on) 70%, transparent);
 }
 .onScene .dates span {
-  color: rgba(247, 242, 232, 0.8);
+  color: color-mix(in srgb, var(--on) 82%, transparent);
 }
 .onScene .dates input {
   color-scheme: dark;
 }
 .onScene .skip {
-  color: #f7f2e8;
+  color: var(--on);
 }
 @media (min-width: 761px) {
   /* wider screens: the question on the left, the pair to its right */
@@ -316,7 +324,7 @@
     max-width: 480px;
     margin: 0;
     padding: calc(96px + env(safe-area-inset-top)) 40px 40px;
-    background: linear-gradient(to right, rgba(20, 12, 8, 0.86) 70%, transparent);
+    background: linear-gradient(to right, color-mix(in srgb, var(--deep) 88%, transparent) 70%, transparent);
     align-content: center;
   }
   .onScene .logo {
@@ -325,6 +333,6 @@
   }
 }
 .onScene .go:disabled {
-  color: rgba(247, 242, 232, 0.78);
-  border-color: rgba(247, 242, 232, 0.45);
+  color: color-mix(in srgb, var(--on) 80%, transparent);
+  border-color: color-mix(in srgb, var(--on) 45%, transparent);
 }
