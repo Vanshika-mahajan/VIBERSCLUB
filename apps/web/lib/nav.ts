@@ -34,4 +34,4 @@ export function activeNav(pathname: string): string | undefined {
 }
 
 /** full screen pages draw their own menus */
-export const isFullScreen = (pathname: string) => pathname === "/" || pathname === "/intro" || pathname === "/intro-window" || pathname === "/universe";
+export const isFullScreen = (pathname: string) => pathname === "/" || pathname === "/intro" || pathname === "/intro-window" || pathname === "/universe" || pathname === "/preview/phone";

@@ -1,0 +1,113 @@
+/* the phone on the desk at /preview/phone (2026-12-20) */
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  padding: 24px;
+  /* the frame page sits outside the club's theme, so it carries Mela by day itself */
+  background: #fdecd0;
+  color: #2a0f2e;
+}
+.side {
+  max-width: 280px;
+  display: grid;
+  gap: 14px;
+}
+.side p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #6c5370;
+}
+.logo {
+  justify-self: start;
+  background: var(--logo-dark, #2a1b13);
+  color: var(--logo-light, #f7f2e8);
+  font: 400 15px/1 var(--font-display);
+  padding: 0.62em 1.05em;
+}
+.logo b {
+  font-weight: 800;
+}
+.link {
+  justify-self: start;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.holder {
+  flex: none;
+}
+.phone {
+  position: relative;
+  width: 418px;
+  height: 872px;
+  padding: 14px;
+  border-radius: 58px;
+  background: #1a0d1c;
+  box-shadow: 0 40px 80px -40px rgba(26, 13, 28, 0.55);
+  transform-origin: top left;
+}
+.status {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  border-radius: 44px 44px 0 0;
+  background: #fff9ee;
+  color: #2a0f2e;
+  font: 600 14px/1 var(--font-sans);
+}
+.notch {
+  width: 110px;
+  height: 30px;
+  border-radius: 20px;
+  background: #1a0d1c;
+}
+.screen {
+  display: block;
+  width: 390px;
+  height: 800px;
+  border: 0;
+  border-radius: 0 0 44px 44px;
+  background: #fff9ee;
+}
+
+/* on a phone the frame steps aside and the club fills the screen */
+@media (max-width: 600px) {
+  .desk {
+    padding: 0;
+    display: block;
+  }
+  .side,
+  .status {
+    display: none;
+  }
+  .holder {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .phone {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    transform: none !important;
+    box-shadow: none;
+  }
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+}
+@media (max-width: 900px) and (min-width: 601px) {
+  .side {
+    display: none;
+  }
+}

@@ -1,0 +1,137 @@
+/* The phone template look laid over every chapter of /preview/phone (ARPIT, 2026-12-20). Only class
+   names the chapters already use are restyled, so every feature stays where it is. Colours are the
+   club's tokens, so Mela by day and Mela Nights after 6 PM both follow the theme. */
+
+.skin {
+  display: contents;
+}
+
+/* tags: square magenta washes, as on the templates */
+.skin :global(.chip) {
+  border-radius: 0;
+  border-color: transparent;
+  background: var(--color-accent-wash);
+  color: var(--color-brand-hover);
+  font-weight: 600;
+  height: 30px;
+}
+.skin :global(button.chip:hover) {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+.skin :global(.chip[aria-pressed="true"]),
+.skin :global(.chip[aria-selected="true"]) {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+:global(html[data-palette="melanight"])
+  .skin
+  :global(.chip:not([aria-pressed="true"]):not([aria-selected="true"])) {
+  color: var(--color-ink);
+}
+
+/* the one action per screen: marigold, square, a plum hairline round it, a squeeze when pressed */
+.skin :global(.btn) {
+  border-radius: 0;
+  border: 1.5px solid var(--color-ink);
+  font-weight: 600;
+  min-height: 46px;
+}
+.skin :global(.btn:active) {
+  transform: scale(0.97);
+}
+.skin :global(.btn-ghost) {
+  border-radius: 0;
+  border: 1.5px solid var(--color-ink);
+  font-weight: 600;
+}
+
+/* every card: square, a fine hairline, no heavy frames or shadows */
+.skin
+  :global(
+    [class*="rounded-"]:not(.rounded-full):not(img):not([class*="rounded-full"])
+  ) {
+  border-radius: 0 !important;
+}
+.skin :global(li[class*="border"]),
+.skin :global(article[class*="border"]) {
+  border-width: 1px !important;
+  border-color: var(--color-line2) !important;
+}
+.skin :global([class*="shadow"]:not(.rounded-full)) {
+  box-shadow: none !important;
+}
+
+/* rails of cards: each card leads with its picture, full bleed, like a plan poster */
+.skin :global(li > img:first-child),
+.skin :global(li > a > img:first-child),
+.skin :global(li .aspect-\[4\/5\]),
+.skin :global(li .aspect-\[4\/3\]),
+.skin :global(li .aspect-video) {
+  border-radius: 0 !important;
+}
+
+/* headings: Syne 700, tight, one colour */
+.skin :global(#home-tab-panel h2),
+.skin :global(#home-tab-panel h3) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* the little numbers and labels stay quiet and readable */
+.skin :global(.kicker) {
+  letter-spacing: 0.06em;
+}
+
+/* the chapter openers are shorter on a phone, so the chapter itself shows sooner */
+@media (max-width: 767px) {
+  .skin :global(#home-tab-panel video),
+  .skin :global(#home-tab-panel [data-opener]) {
+    max-height: 40svh;
+  }
+}
+
+/* pill-shaped jump rows and links go square too; faces and photos keep their circles */
+.skin :global(button.rounded-full),
+.skin :global(a.rounded-full) {
+  border-radius: 0 !important;
+}
+
+/* a quick plan as a poster: its kind's picture, the time on a marigold label, the title on top */
+.planCover {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+}
+.planCover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 30%, rgba(22, 8, 24, 0.85));
+}
+.planCover span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+.planCover b {
+  font: 700 1.5rem/1.05 var(--font-display);
+  letter-spacing: -0.015em;
+}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useDaily } from "@/features/daily/daily";
+import { storyPoster, useDaily } from "@/features/daily/daily";
+import { usePhone } from "@/features/phone/phone";
+import skin from "@/features/phone/skin.module.css";
 import { FoldParts } from "@/components/FoldParts";
 import { usePolish } from "@/features/polish/polish";
 
@@ -294,9 +296,17 @@ function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; no
   const rule = joinRule(genderOf(p.hostId));
   const name = host ? firstName(host) : "The host";
   const place = propertyAt(p.spot);
+  // /preview/phone: every plan gets a poster cover with its title on it (ARPIT, 2026-12-20)
+  const poster = usePhone();
   return (
     <li className="grid gap-3 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
+        {poster && (
+          <div className={skin.planCover} style={{ backgroundImage: `url(${storyPoster[p.kind] ?? storyPoster.other})` }} aria-hidden="true">
+            <span>{whenLabel(p.startsAt, now)}</span>
+            <b>{p.title}</b>
+          </div>
+        )}
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span className="inline-flex h-6 items-center rounded-full bg-accent-wash px-2.5 text-xs font-medium text-sage-deep">
             {kindLabel(p.kind)} · {placeLabel(p)}
@@ -305,7 +315,7 @@ function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; no
           {p.sample && <SampleBadge />}
           {place && <VerifiedBadge verified={place.verified} />}
         </div>
-        <h3 className="font-display text-[1.35rem] leading-tight font-bold tracking-[-0.02em]">{p.title}</h3>
+        <h3 className={`font-display text-[1.35rem] leading-tight font-bold tracking-[-0.02em] ${poster ? "sr-only" : ""}`}>{p.title}</h3>
         <p className="mt-1 text-sm text-ink2">
           {whenLabel(p.startsAt, now)} ·{" "}
           {host ? (

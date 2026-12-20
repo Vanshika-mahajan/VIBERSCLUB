@@ -1,24 +1,12 @@
 import type { Metadata } from "next";
-import { ClubHome } from "@/features/club/ClubHome";
-import { DailyBox } from "@/features/daily/DailyBox";
-import { PhoneBox } from "@/features/phone/PhoneBox";
-import { Polished } from "@/features/polish/PolishedHome";
+import { PhoneFrame } from "@/features/phone/PhoneFrame";
 
 export const metadata: Metadata = { title: "Preview: the club on your phone" };
 
 /**
- * The phone templates ARPIT liked (2026-12-20) added into the full club Home: plan posters, who's in
- * town, the cab chat, hold to join, profile stickers and the night words sit at the top of Your vibe,
- * with every chapter and feature of /preview/daily below. A demo only; /home and /preview are unchanged.
+ * ARPIT (2026-12-20): on a laptop, show the phone version inside a phone, to see how it will look.
+ * The phone screen is /preview/phone/app at phone width; on a phone it simply fills the screen.
  */
-export default function PhonePreviewPage() {
-  return (
-    <Polished>
-      <DailyBox>
-        <PhoneBox>
-          <ClubHome />
-        </PhoneBox>
-      </DailyBox>
-    </Polished>
-  );
+export default function PhoneFramePage() {
+  return <PhoneFrame src="/preview/phone/app" />;
 }
