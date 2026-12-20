@@ -738,17 +738,8 @@ function HoldToJoin({
 }
 
 /** no bio wall: a one-liner, a trust stamp, and every trip as a die-cut sticker */
-export function ProfileSheet({
-  v,
-  onClose,
-  asOther = false,
-}: {
-  v: Viber;
-  onClose: () => void;
-  /** your own sheet the way other Vibers see it ("See what others see" on /profile) */
-  asOther?: boolean;
-}) {
-  const mine = v.id === "me" && !asOther;
+function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
+  const mine = v.id === "me";
   return (
     <Sheet label={`${v.name}'s profile`} onClose={onClose} flush>
       <div className={s.profCover} style={bg(v.cover)} />
