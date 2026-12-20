@@ -188,7 +188,7 @@
   position: relative;
   z-index: 5;
   min-height: 62px;
-  margin: 4px 0 12px;
+  margin: 12px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -217,11 +217,7 @@
   font: 600 14px var(--font-sans);
   cursor: pointer;
 }
-@media (min-width: 768px) {
-  .bar {
-    margin-top: 8px;
-  }
-}
+
 
 /* the first visit: the question over the two Vibers (Home's opening), which play once you answer */
 .start {

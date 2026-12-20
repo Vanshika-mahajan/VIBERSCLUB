@@ -19,6 +19,7 @@ import { allEvents, vibers } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { WhoJoins } from "@/features/trust/WhoJoins";
 import { PhoneTop } from "@/features/phone/PhoneClub";
+import { TripBar } from "@/features/phone/TripStart";
 import { usePhone } from "@/features/phone/phone";
 import { LiveClub } from "@/features/live/LiveClub";
 import { useDaily } from "@/features/daily/daily";
@@ -91,6 +92,9 @@ export function HomeSections({
     <div>
       {show("your-vibe") && (
       <>
+      {/* /preview/phone: your trip first, at the top of chapter I, so it can always be scrolled back to
+          (above the chapters it was out of reach once they locked; ARPIT, 2026-12-20) */}
+      {phoneOn && <TripBar />}
       {/* ARPIT's mountain clips open the chapter like every other tab (2026-12-09) */}
       {opener?.("your-vibe", "I", "Your vibe")}
       <section id="your-vibe" aria-label="Your vibe" className="scroll-mt-6">
