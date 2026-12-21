@@ -124,49 +124,6 @@
   :global(html[data-bar-demo]) :global(.vc-top a.vc-bell) {
     display: grid;
   }
-  /* six round buttons and the logo on one phone line: a little smaller, closer together, so the
-     + never slides under the logo (ARPIT, 2026-12-21) */
-  :global(html[data-bar-demo]) :global(.vc-top) {
-    gap: 4px;
-  }
-  :global(html[data-bar-demo]) :global(.vc-top .vc-bell),
-  :global(html[data-bar-demo]) :global(.vc-top .vc-plus) {
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-  }
-  :global(html[data-bar-demo]) :global(.vc-top .vc-bell svg) {
-    width: 18px;
-    height: 18px;
-  }
-  :global(html[data-bar-demo]) :global(.vc-top .vc-profile__button > span) {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 12px !important;
-  }
-  :global(html[data-bar-demo]) :global(.vc-word) {
-    top: calc(18px + env(safe-area-inset-top));
-    height: 32px;
-  }
-  :global(html[data-bar-demo]) :global(.vc-logo) {
-    font-size: 0.7rem;
-    padding: 0.55em 0.6em;
-  }
-  :global(html[data-bar-demo]) :global(.vc-word) {
-    left: max(12px, env(safe-area-inset-left));
-  }
-  :global(html[data-bar-demo]) :global(.vc-top) {
-    right: calc(12px + env(safe-area-inset-right));
-  }
-  /* the + joins the row of round buttons, so the line reads as one set */
-  :global(html[data-bar-demo]) :global(.vc-top .vc-plus) {
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    background: var(--color-surface);
-    color: var(--color-ink);
-    box-shadow: 0 0 0 1px var(--color-line2);
-  }
   :global(html[data-bar-demo]) body {
     padding-bottom: 0;
   }
