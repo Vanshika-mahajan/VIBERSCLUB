@@ -16,7 +16,8 @@ const items: Item[] = [
   { id: "home", label: "Home", href: "/home" },
   { id: "plans", label: "Plans", href: "/home#plans", tab: "plans" },
   { id: "vibers", label: "Vibers", href: "/home#vibers-like-you", tab: "vibers-like-you" },
-  { id: "chats", label: "Chats", href: "/inbox" },
+  // Chats opens Home's bottom bar on Chats too, where the trip group chat has its tab (ARPIT, 2026-12-22)
+  { id: "chats", label: "Chats", href: "/home#chats" },
   { id: "you", label: "You", href: "/profile" },
 ];
 

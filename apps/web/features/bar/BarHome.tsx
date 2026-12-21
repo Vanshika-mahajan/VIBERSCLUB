@@ -157,6 +157,8 @@ const HASH: Record<string, [Slot, string]> = {
   explore: ["plans", "explore"],
   events: ["events", "events"],
   "vibers-like-you": ["vibers", "dates"],
+  chats: ["chats", "inbox"],
+  "group-chat": ["chats", "group"],
 };
 const START: Record<Slot, string> = { home: "trip", plans: "quick", events: "events", vibers: "dates", chats: "inbox" };
 const fromHash = (): [Slot, string] | null =>
