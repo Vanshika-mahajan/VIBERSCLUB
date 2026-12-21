@@ -72,7 +72,23 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
       { id: "explore", label: "Explore", body: () => <HomeMore only="explore" opener={opener} /> },
     ],
   },
-  { id: "events", label: "Events", tabs: [{ id: "events", label: "Events", body: () => <EventsPage asSection /> }] },
+  {
+    id: "events",
+    label: "Events",
+    tabs: [
+      {
+        id: "events",
+        label: "Events",
+        // the chapter's clip first (ARPIT wanted it kept), then the same page as See all events
+        body: () => (
+          <>
+            {opener("events")}
+            <EventsPage asSection />
+          </>
+        ),
+      },
+    ],
+  },
   {
     id: "vibers",
     label: "Vibers",
