@@ -6,6 +6,7 @@ import { Settings01Icon } from "@hugeicons/core-free-icons";
 import ph from "@/features/phone/phone.module.css";
 import o from "@/features/phone/profileOpening.module.css";
 import { ProfileOpening } from "@/features/phone/ProfileOpening";
+import { VibeyDenButton } from "@/features/vibey3d/pet/VibeyDen";
 import { interestById } from "@/lib/taxonomy";
 import { SAMPLE, type Profile } from "./shared";
 
@@ -52,6 +53,8 @@ export function YouOpening({ p }: { p: Profile }) {
         >
           <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.8} />
         </Link>
+        {/* Vibey's den lives here for now, out of the top line (ARPIT, 2026-12-21) */}
+        <VibeyDenButton />
       </div>
     </ProfileOpening>
   );
