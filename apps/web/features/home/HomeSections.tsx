@@ -111,7 +111,9 @@ export function HomeSections({
         {phoneOn && <PhoneTop pass={!todayOn} />}
         <Block id="today">
         {todayOn && <TodayInTheClub />}
+        <Block id="t-live">
         <LiveClub />
+        </Block>
         </Block>
         {/* three separate cards, each with its own job; each folds open and shut from its title (ARPIT, 2026-12-09) */}
         <Block id="trip">

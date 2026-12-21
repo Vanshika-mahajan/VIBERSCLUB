@@ -9,7 +9,7 @@ import { HomeMore } from "@/features/home/HomeMore";
 import { TabOpener } from "@/features/home/tabs/HomeTabs";
 import { Inbox } from "@/features/inbox/Inbox";
 import { EventsPage } from "@/features/club/EventsPage";
-import { PartsWay, usePartsWay } from "@/features/blocks/ways";
+import { PartsWay, usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
@@ -29,8 +29,43 @@ const vibe = (block: string | string[]) =>
       </OnlyBlock>
     );
   };
-// one pass over the chapter keeps the blocks in page order without empty boxes between them
-const TripBlocks = vibe(["tripbar", "crash", "who", "trip"]);
+/**
+ * Chapters with many blocks show them as a second row of tabs, one block at a time (ARPIT picked way A,
+ * 2026-12-22: "just split only those chapters who has many blocks"). `top` stays above the row.
+ */
+type Sub = { id: string; title: string; line: string; blocks: string[] };
+const split = (label: string, subs: Sub[], top: string[] = []) =>
+  function SplitChapter() {
+    const way = usePartsWay() ?? "row";
+    const node = (ids: string[]) => (
+      <OnlyBlock id={ids}>
+        <HomeSections only="your-vibe" opener={opener} />
+      </OnlyBlock>
+    );
+    if (way === "jump") return node([...top, ...subs.flatMap((s) => s.blocks)]);
+    return (
+      <>
+        {top.length > 0 && node(top)}
+        <WayParts way={way} label={label} parts={subs.map((s) => ({ id: s.id, title: s.title, line: s.line, node: node(s.blocks) }))} />
+      </>
+    );
+  };
+const TripSplit = split(
+  "Parts of Your trip",
+  [
+    { id: "crash", title: "Plans you could crash", line: "Open plans on your dates.", blocks: ["crash"] },
+    { id: "who", title: "Who's in town", line: "Vibers here when you are.", blocks: ["who"] },
+    { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
+  ],
+  ["tripbar"],
+);
+const TodaySplit = split("Parts of Today", [
+  { id: "fresh", title: "Fresh today", line: "Up next, today's stranger, this or that.", blocks: ["today", "t-fresh"] },
+  { id: "live", title: "Happening now", line: "Plans starting as you read this.", blocks: ["today", "t-live"] },
+  { id: "play", title: "Play", line: "Swipe plans, the club map.", blocks: ["today", "t-play"] },
+  { id: "crew", title: "Your crew", line: "Trip squad and stamps.", blocks: ["today", "t-crew"] },
+  { id: "memories", title: "Memories", line: "The polaroid wall.", blocks: ["today", "t-memories"] },
+]);
 
 /** parts of Vibers like you, one at a time (the chapter's clip opens the first) */
 const people = (block: string, withOpener = false) =>
@@ -56,9 +91,9 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
         id: "trip",
         label: "Your trip",
         // Your trip line on top, then Plans you could crash, Who's in town and the rest (ARPIT, 2026-12-21)
-        body: TripBlocks,
+        body: TripSplit,
       },
-      { id: "today", label: "Today", body: vibe("today") },
+      { id: "today", label: "Today", body: TodaySplit },
       { id: "chat", label: "Group chat", body: vibe("chat") },
       { id: "safe", label: "Stay safe", body: () => <HomeMore only="safe" opener={opener} /> },
     ],

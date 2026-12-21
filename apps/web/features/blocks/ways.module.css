@@ -55,14 +55,17 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+/* the same colours as the main button (.btn), so it reads by day and by night */
 .next {
   grid-column: 2;
   text-align: right;
-  background: var(--color-amber);
-  color: var(--color-espresso);
+  border-color: var(--color-cta);
+  background: var(--color-cta);
+  color: var(--color-on-amber);
 }
 .next small {
-  color: var(--color-espresso);
+  color: inherit;
+  opacity: 0.85;
 }
 
 .menuBtn {

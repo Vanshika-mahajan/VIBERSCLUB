@@ -20,6 +20,7 @@ import { playSound } from "@/lib/sound";
 import { interestById } from "@/lib/taxonomy";
 import { daily, dayOf, questions, seed, storyLine, planPhoto, streak, useDailyState } from "./daily";
 import { BoredButton, ClubMap, ClubTexts, PolaroidWall, StampBook, SwipeDeck, TripSquad, WrappedBanner } from "./More";
+import { Block } from "@/features/bar/block";
 import m from "./more.module.css";
 import s from "./today.module.css";
 
@@ -54,6 +55,8 @@ export function TodayInTheClub() {
       </div>
       {now ? (
         <>
+          {/* the phone bottom bar shows these groups one at a time, as block tabs (ARPIT, 2026-12-22) */}
+          <Block id="t-fresh">
           <Stories now={now} />
           <UpNext now={now} />
           <div className={s.grid}>
@@ -61,18 +64,25 @@ export function TodayInTheClub() {
             <ThisOrThat day={day} />
             <Pass now={now} day={day} />
           </div>
+          </Block>
+          <Block id="t-play">
           <div className={m.grid}>
             <SwipeDeck now={now} />
             <ClubMap now={now} />
             {/* the texts are push notifications, not a card on the page (ARPIT, 2026-12-20) */}
             {!phone && <ClubTexts now={now} />}
           </div>
+          </Block>
+          <Block id="t-crew">
           <div className={`${m.grid} ${m.two}`}>
             <TripSquad now={now} />
             <StampBook now={now} />
           </div>
+          </Block>
+          <Block id="t-memories">
           <PolaroidWall now={now} />
           <WrappedBanner now={now} />
+          </Block>
         </>
       ) : (
         <div className={s.grid} aria-hidden="true">
