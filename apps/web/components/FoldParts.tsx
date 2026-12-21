@@ -1,6 +1,7 @@
 "use client";
 
 import { useBlock } from "@/features/bar/block";
+import { usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Perched } from "@/features/polish/Vibey";
 import { useInPreview } from "@/features/polish/polish";
@@ -33,6 +34,14 @@ function Folds(all: { parts: FoldPart[]; label: string; inline?: boolean; defaul
   // on /preview nothing folds (ARPIT, 2026-12-19: "i dont want collapsable tabs but still want something user friendly")
   const preview = useInPreview();
   const feed = useDaily();
+  // /preview/blocks only: try other ways of moving between the blocks (2026-12-22)
+  const way = usePartsWay();
+  if (way && way !== "jump" && props.parts.length > 1) {
+    // the block with the real things (plans, places, people) comes first, as on Home
+    const lead = props.defaultOpen ?? props.parts[0].id;
+    const ordered = [...props.parts.filter((p) => p.id === lead), ...props.parts.filter((p) => p.id !== lead)];
+    return <WayParts way={way} parts={ordered} label={props.label} />;
+  }
   return preview ? <OpenParts {...props} feed={feed} /> : <Folded {...props} />;
 }
 

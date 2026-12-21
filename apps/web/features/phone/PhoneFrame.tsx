@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import s from "./frame.module.css";
 
 const W = 390;
 const H = 844;
 
 /** a phone on the desk: the club at phone width, scaled down to fit the window if it must */
-export function PhoneFrame({ src }: { src: string }) {
+export function PhoneFrame({ src, children }: { src: string; children?: ReactNode }) {
   const [scale, setScale] = useState(1);
   const box = useRef<HTMLDivElement>(null);
 
@@ -33,6 +33,8 @@ export function PhoneFrame({ src }: { src: string }) {
         <Link href={src} className={s.link}>
           Open it full width
         </Link>
+        {/* extra notes beside the phone, for experiments under /preview */}
+        {children}
       </div>
       <div
         ref={box}
