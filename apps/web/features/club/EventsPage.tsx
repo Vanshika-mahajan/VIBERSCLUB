@@ -5,6 +5,7 @@ import { PolishContext } from "@/features/polish/polish";
 import { PhoneContext } from "@/features/phone/phone";
 import { DailyContext } from "@/features/daily/daily";
 import s from "./club.module.css";
+import e from "./eventsPage.module.css";
 
 /**
  * The Events page as "See all events" opens it (/events). The phone bottom bar's Events slot shows the
@@ -13,7 +14,7 @@ import s from "./club.module.css";
  */
 export function EventsPage({ asSection = false }: { asSection?: boolean }) {
   return (
-    <div className={s.club}>
+    <div className={`${s.club} ${e.page}`}>
       <header className="mb-10">
         <p className="kicker mb-4">Manali this week</p>
         {/* in the bar the Events clip above already carries the title (ARPIT: "drop the second title") */}
