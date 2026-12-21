@@ -112,6 +112,10 @@
 :global(html[data-bar-demo]) :global(.vc-tabbar) {
   display: none;
 }
+/* the contents list the old chapters, which are the bar now: hidden outright, not just faded */
+:global(html[data-bar-demo]) :global(.vc-contents) {
+  visibility: hidden;
+}
 @media (max-width: 760px) {
   :global(html[data-bar-demo]) :global(.vc-top .vc-profile__button) {
     display: block;
