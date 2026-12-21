@@ -1472,3 +1472,12 @@ ARPIT liked how the quick sheet opens and asked for the same on the full profile
 - 5:30 AM IST: your profile in Mela with personality (colours only, /profile only; /preview/profile-v2 unchanged): the four figures as coloured tickets (marigold wash, pink, blush with a magenta frame, solid marigold), marigold open tab and a marigold dash under each heading, magenta numerals and ticks, every other vouch on blush, plum members' card with a marigold frame, Your lists on a marigold band. All theme tokens, so Mela Nights follows. axe AA on /profile in both palettes: no serious issues; sweep, palette and profile e2e: 20 passed (phone profile test needed one re-run, the trip question again).
 - 5:35 AM IST: ARPIT okayed removing "See what others see" from /profile. The private parts already say so on the page ("Only you can see this" on Your lists, "Hidden. Only you can see this one." on hidden vouches). Opening now has Edit profile and the gear. e2e profile + sweep: 6 passed.
 - 5:40 AM IST: ARPIT "push /bar to /phone": /preview/phone now frames the bottom-bar version (/preview/bar/app) instead of /home. /home and /preview/bar are unchanged. Sweep for both: 8 passed.
+
+## 2026-12-21 (6:30 AM IST): three places only, /home, /phone, /preview
+
+ARPIT: "stick with /home as the wide view, /phone as the phone preview and /preview for whenever we are experimenting".
+- /home: wide screens keep the club with its chapter tabs; phones (up to 767px) get the bottom-bar version (`features/bar/HomeByWidth.tsx` picks by width on the client).
+- /phone (new): /home inside a phone at a real phone's size. /preview/phone and /preview/bar now send you to /phone (their /app pages still exist; nothing deleted).
+- The bottom bar reads old links: /home#plans, #this-week, #day-plans, #explore, #events, #vibers-like-you, #safe and the contents' "open tab" events open the right place and tab.
+- Bug found by the tests and fixed: on phones, Quick plans made the page 1648px wide, so the bottom bar could not be tapped (`.area { overflow-x: clip }` in bar.module.css).
+- Tests: typecheck OK, lint 0 errors. Full e2e both projects first: 183 passed, 14 failed (6 phone tests written for the old phone layout, plus the known ones). After updating those tests (bar test, bell, old link, club hero skips phones): club, home, home-v2, sweep, discover, both projects: 147 passed, 4 failed = the known "API OK" (needs backend) and "a woman's plan needs her approval".

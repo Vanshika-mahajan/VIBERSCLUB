@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ClubHome } from "@/features/club/ClubHome";
+import { HomeByWidth } from "@/features/bar/HomeByWidth";
 import { DailyBox } from "@/features/daily/DailyBox";
 import { PhoneBox } from "@/features/phone/PhoneBox";
 import { TripStart } from "@/features/phone/TripStart";
@@ -15,6 +15,8 @@ export const metadata: Metadata = { title: "Home" };
  * ARPIT (2026-12-21, "push preview to being the actual"): Home is now what /preview/phone/app was:
  * the trip question over the two Vibers, then the club in Mela colours with the phone templates,
  * Today in the club, the trip group chat and every chapter. The Home before this is at /home-classic.
+ * Since 2026-12-21 5:45 AM IST: on a phone the club runs with the bottom bar (HomeByWidth); /phone
+ * shows it inside a phone.
  */
 export default function HomePage() {
   return (
@@ -27,7 +29,7 @@ export default function HomePage() {
         <DailyBox>
           <PhoneBox>
             <TripStart />
-            <ClubHome opening={false} />
+            <HomeByWidth />
           </PhoneBox>
         </DailyBox>
       </Polished>

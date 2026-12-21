@@ -55,20 +55,22 @@ test("the contents list the chapters of Home, I to VII, open them as tabs, and f
   await expect(page).toHaveURL(/\/home/);
 });
 
-test("on phones a bar of five along the foot reaches Plans, Vibers, Chats and your profile", async ({ page }, info) => {
+test("on phones Home runs with the bottom bar: Plans, Events, Vibers and Chats", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phones only");
+  // other pages keep the bar of five; its Plans opens Home's bottom bar on Plans (ARPIT, 2026-12-21)
   await page.goto("/events");
-  const bar = page.getByRole("navigation", { name: "Shortcuts" });
-  await bar.getByRole("link", { name: "Plans" }).click();
+  await page.getByRole("navigation", { name: "Shortcuts" }).getByRole("link", { name: "Plans" }).click();
   await expect(page).toHaveURL(/\/home#plans$/);
-  await expect(page.getByRole("tablist", { name: "Chapters of Home" }).getByRole("tab", { name: /Quick plans/ })).toHaveAttribute("aria-selected", "true");
-  // on Home the bar opens a tab in place
-  await bar.getByRole("link", { name: "Vibers" }).click();
-  await expect(page.getByRole("tablist", { name: "Chapters of Home" }).getByRole("tab", { name: /Vibers like you/ })).toHaveAttribute("aria-selected", "true");
-  await expect(bar.getByRole("link", { name: "Vibers" })).toHaveAttribute("aria-current", "page");
-  await bar.getByRole("link", { name: /^Chats/ }).click();
-  await expect(page).toHaveURL(/\/inbox/);
-  await bar.getByRole("link", { name: "You" }).click();
+  // the trip question's pair meet and fade first; wait until the scene has gone
+  await expect(page.locator("[class*='globe']")).toHaveCount(0, { timeout: 10000 });
+  const bar = page.getByRole("navigation", { name: "Places in the club" });
+  await expect(bar.getByRole("button", { name: "Plans" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("tablist", { name: "Plans" }).getByRole("tab", { name: "Quick plans" })).toHaveAttribute("aria-selected", "true");
+  await bar.getByRole("button", { name: "Vibers" }).click();
+  await expect(page.getByRole("tablist", { name: "Vibers" }).getByRole("tab", { name: "On your dates" })).toHaveAttribute("aria-selected", "true");
+  await bar.getByRole("button", { name: /^Chats/ }).click();
+  await expect(bar.getByRole("button", { name: /^Chats/ })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Your profile" }).first().click();
   await expect(page.getByRole("heading", { name: "Riya", level: 1 })).toBeVisible();
 });
 
@@ -119,18 +121,19 @@ test("your initial opens your profile; the gear opens settings", async ({ page }
 test("the bell on Home holds notifications and chats", async ({ page }, info) => {
   // on phones the bell is Chats in the bar of five along the foot (2026-12-19)
   const phone = info.project.name === "phone";
-  const bar = page.getByRole("navigation", { name: "Shortcuts" });
+  // on a phone, Home's Chats is in its bottom bar and opens the inbox in place (2026-12-21)
+  const bar = page.getByRole("navigation", { name: "Places in the club" });
   await page.goto("/events/sunrise-jogini");
   await page.getByRole("button", { name: "Join", exact: true }).click();
   await page.goto("/home");
-  const bell = phone ? bar.getByRole("link", { name: /Chats, \d+ new/ }) : page.getByRole("link", { name: /Chats and notifications, \d+ new/ });
+  const bell = phone ? bar.getByRole("button", { name: /Chats, \d+ new/ }) : page.getByRole("link", { name: /Chats and notifications, \d+ new/ });
   await bell.click();
   const notes = page.getByRole("list", { name: "Notifications" });
   await expect(notes.getByText(/wants to connect/).first()).toBeVisible();
   await expect(notes.getByText(/Sunrise walk to Jogini falls is (tomorrow|today)/)).toBeVisible();
   // seen now: the count goes once you have looked
   await page.goto("/home");
-  const seen = phone ? bar.getByRole("link", { name: "Chats", exact: true }) : page.getByRole("link", { name: "Chats and notifications" });
+  const seen = phone ? bar.getByRole("button", { name: "Chats", exact: true }) : page.getByRole("link", { name: "Chats and notifications" });
   await expect(seen).toBeVisible();
   await seen.click();
   await page.getByRole("tab", { name: "Chats" }).click();
@@ -160,7 +163,14 @@ test("serves an installable manifest", async ({ request }) => {
   expect((await response.json()).name).toBe("Vibers Club");
 });
 
-test("an old link into Home opens that chapter's tab", async ({ page }) => {
+test("an old link into Home opens that chapter's tab", async ({ page }, info) => {
+  if (info.project.name === "phone") {
+    // a phone: the bottom bar opens on Events
+    await page.goto("/home#events");
+    const bar = page.getByRole("navigation", { name: "Places in the club" });
+    await expect(bar.getByRole("button", { name: "Events" })).toHaveAttribute("aria-current", "page");
+    return;
+  }
   await page.goto("/home#events");
   await expect(page.getByRole("tablist", { name: "Chapters of Home" }).getByRole("tab", { name: /Events/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#events")).toBeInViewport({ timeout: 8000 });

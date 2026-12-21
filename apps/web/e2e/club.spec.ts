@@ -9,7 +9,9 @@ test.beforeEach(async ({ page }) => {
 
 test("home is one page: the hero, then what used to be Today", async ({
   page,
-}) => {
+}, info) => {
+  // on a phone Home runs with the bottom bar instead of chapter tabs (ARPIT, 2026-12-21)
+  test.skip(info.project.name === "phone", "phones: the bottom bar test in home.spec covers them");
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Spaces for curious people.",

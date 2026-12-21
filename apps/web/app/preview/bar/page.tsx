@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { PhoneFrame } from "@/features/phone/PhoneFrame";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Preview: chapters as the bottom bar" };
-
-/** the bottom-bar demo inside the phone frame, as /preview/phone shows /home */
-export default function BarFramePage() {
-  return <PhoneFrame src="/preview/bar/app" />;
+/** the phone preview lives at /phone now (ARPIT, 2026-12-21); it shows the real /home in a phone */
+export default function MovedToPhone() {
+  redirect("/phone");
 }

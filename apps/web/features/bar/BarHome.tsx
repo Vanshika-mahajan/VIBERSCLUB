@@ -42,8 +42,8 @@ const people = (block: string, withOpener = false) =>
 
 /**
  * ARPIT's idea (2026-12-21): today's chapters become the bottom bar, and the blocks inside them become
- * the tabs along the top. Five places, Events in the middle as the highlight. A demo only: /home is
- * unchanged.
+ * the tabs along the top. Five places, Events in the middle as the highlight. Since 2026-12-21 this is
+ * /home on a phone (HomeByWidth).
  */
 const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
   {
@@ -86,9 +86,52 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
 
 const ICON = { home: Home01Icon, plans: CampfireIcon, events: Ticket01Icon, vibers: UserGroupIcon, chats: BubbleChatIcon };
 
+/** old links into Home's chapters (/home#events and the rest) open the right place and tab */
+const HASH: Record<string, [Slot, string]> = {
+  "your-vibe": ["home", "trip"],
+  safe: ["home", "safe"],
+  plans: ["plans", "quick"],
+  "this-week": ["plans", "week"],
+  "day-plans": ["plans", "day"],
+  explore: ["plans", "explore"],
+  events: ["events", "events"],
+  "vibers-like-you": ["vibers", "dates"],
+};
+const START: Record<Slot, string> = { home: "trip", plans: "quick", events: "events", vibers: "dates", chats: "inbox" };
+const fromHash = (): [Slot, string] | null =>
+  typeof location === "undefined" ? null : (HASH[location.hash.slice(1)] ?? null);
+
 export function BarHome() {
-  const [slot, setSlot] = useState<Slot>("home");
-  const [tab, setTab] = useState<Record<Slot, string>>({ home: "trip", plans: "quick", events: "events", vibers: "dates", chats: "inbox" });
+  const [slot, setSlot] = useState<Slot>(() => fromHash()?.[0] ?? "home");
+  const [tab, setTab] = useState<Record<Slot, string>>(() => {
+    const h = fromHash();
+    return h ? { ...START, [h[0]]: h[1] } : START;
+  });
+  // a link to another chapter while Home is open
+  useEffect(() => {
+    const onHash = () => {
+      const h = fromHash();
+      if (!h) return;
+      setSlot(h[0]);
+      setTab((m) => ({ ...m, [h[0]]: h[1] }));
+      scrollTo({ top: 0 });
+    };
+    // pages stay mounted, so coming back to Home through a link reads the address again
+    onHash();
+    const onOpen = (e: Event) => {
+      const h = HASH[(e as CustomEvent<string>).detail];
+      if (!h) return;
+      setSlot(h[0]);
+      setTab((m) => ({ ...m, [h[0]]: h[1] }));
+      scrollTo({ top: 0 });
+    };
+    addEventListener("hashchange", onHash);
+    addEventListener("vc:open-tab", onOpen);
+    return () => {
+      removeEventListener("hashchange", onHash);
+      removeEventListener("vc:open-tab", onOpen);
+    };
+  }, []);
   const count = useBellCount();
   const row = useRef<HTMLDivElement>(null);
   const here = SLOTS.find((s) => s.id === slot)!;
