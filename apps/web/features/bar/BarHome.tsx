@@ -8,6 +8,7 @@ import { HomeSections } from "@/features/home/HomeSections";
 import { HomeMore } from "@/features/home/HomeMore";
 import { TabOpener } from "@/features/home/tabs/HomeTabs";
 import { Inbox } from "@/features/inbox/Inbox";
+import { EventsPage } from "@/features/club/EventsPage";
 import { useBellCount } from "@/components/TopBar";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
@@ -71,7 +72,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
       { id: "explore", label: "Explore", body: () => <HomeMore only="explore" opener={opener} /> },
     ],
   },
-  { id: "events", label: "Events", tabs: [{ id: "events", label: "Events", body: () => <HomeMore only="events" opener={opener} /> }] },
+  { id: "events", label: "Events", tabs: [{ id: "events", label: "Events", body: () => <EventsPage asSection /> }] },
   {
     id: "vibers",
     label: "Vibers",

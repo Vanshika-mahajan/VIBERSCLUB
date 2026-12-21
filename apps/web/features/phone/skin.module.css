@@ -46,6 +46,10 @@
   border: 1.5px solid var(--color-ink);
   font-weight: 600;
 }
+/* a ghost button on a dark band keeps the band's own outline (List your property on Events) */
+.skin :global([data-tone="dark"] .btn-ghost.border-ivory) {
+  border-color: var(--color-ivory);
+}
 
 /* every card: square, a fine hairline, no heavy frames or shadows */
 .skin
