@@ -136,7 +136,8 @@ test("the bell on Home holds notifications and chats", async ({ page }, info) =>
   const seen = phone ? bar.getByRole("button", { name: "Chats", exact: true }) : page.getByRole("link", { name: "Chats and notifications" });
   await expect(seen).toBeVisible();
   await seen.click();
-  await page.getByRole("tab", { name: "Chats" }).click();
+  // on a phone the bar's Chats has its own tab row too (Chats, Group chat): the inbox's own tab is the last
+  await page.getByRole("tab", { name: "Chats", exact: true }).last().click();
   const group = page.getByRole("link", { name: /Sunrise walk to Jogini falls/ }).filter({ hasText: "Group" });
   await group.first().click();
   await page.getByLabel("Message the group").fill("Bringing a flask of chai");
