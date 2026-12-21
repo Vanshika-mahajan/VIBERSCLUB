@@ -134,7 +134,15 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
       { id: "like-you", label: "Anywhere", body: people("like-you") },
     ],
   },
-  { id: "chats", label: "Chats", tabs: [{ id: "inbox", label: "Chats", body: () => <Inbox /> }] },
+  {
+    id: "chats",
+    label: "Chats",
+    tabs: [
+      { id: "inbox", label: "Chats", body: () => <Inbox /> },
+      // the trip group chat lives here too, as well as on Home (ARPIT, 2026-12-22)
+      { id: "group", label: "Group chat", body: vibe("chat") },
+    ],
+  },
 ];
 
 const ICON = { home: Home01Icon, plans: CampfireIcon, events: Ticket01Icon, vibers: UserGroupIcon, chats: BubbleChatIcon };
@@ -264,7 +272,7 @@ export function BarHome() {
         {/* a chapter's blocks get their own second row of tabs (ARPIT picked way A, 2026-12-22);
             /preview/blocks can still try the other ways */}
         <PartsWay.Provider value={way ?? "row"}>
-          {slot === "chats" ? <div className={b.chats}>{open.body()}</div> : open.body()}
+          {open.id === "inbox" ? <div className={b.chats}>{open.body()}</div> : open.body()}
         </PartsWay.Provider>
       </div>
 
