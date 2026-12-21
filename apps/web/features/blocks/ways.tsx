@@ -9,7 +9,8 @@ import type { Way } from "./wayList";
 /**
  * Experiment (ARPIT, 2026-12-22: "turn blocks in a chapter to chapters for an easy navigation", discuss
  * and demo different ways first). /preview/blocks/<way> shows the phone club with a chapter's blocks
- * (FoldParts parts) handled one of these ways. Outside that page nothing reads this, so Home is unchanged.
+ * (FoldParts parts) handled one of these ways. ARPIT picked A (2026-12-22): the phone bottom-bar Home
+ * uses "row"; wide screens keep the one page with the jump row.
  */
 export { WAYS, type Way } from "./wayList";
 

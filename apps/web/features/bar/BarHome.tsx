@@ -9,6 +9,7 @@ import { HomeMore } from "@/features/home/HomeMore";
 import { TabOpener } from "@/features/home/tabs/HomeTabs";
 import { Inbox } from "@/features/inbox/Inbox";
 import { EventsPage } from "@/features/club/EventsPage";
+import { PartsWay, usePartsWay } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
@@ -150,6 +151,7 @@ export function BarHome() {
     };
   }, []);
   const count = useBellCount();
+  const way = usePartsWay();
   const row = useRef<HTMLDivElement>(null);
   const here = SLOTS.find((s) => s.id === slot)!;
   const open = here.tabs.find((x) => x.id === tab[slot]) ?? here.tabs[0];
@@ -224,7 +226,11 @@ export function BarHome() {
         aria-labelledby={here.tabs.length > 1 ? `bar-tab-${open.id}` : undefined}
         className={`${t.panel} ${b.panel}`}
       >
-        {slot === "chats" ? <div className={b.chats}>{open.body()}</div> : open.body()}
+        {/* a chapter's blocks get their own second row of tabs (ARPIT picked way A, 2026-12-22);
+            /preview/blocks can still try the other ways */}
+        <PartsWay.Provider value={way ?? "row"}>
+          {slot === "chats" ? <div className={b.chats}>{open.body()}</div> : open.body()}
+        </PartsWay.Provider>
       </div>
 
       {host && createPortal(
