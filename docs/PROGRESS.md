@@ -1524,3 +1524,9 @@ ARPIT: with no location the interface wasn't doing its job; a new Viber should f
 - Today: boarding pass goes to Anywhere, trip squad says the crew starts with one plan, Memories shows "You missed this one" from the club's last plan.
 Not done: Quick plans place chips (its sample plans are all Manali), Chats empty state (the demo inbox has sample chats).
 Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home 94 passed, 2 failed (the known "API OK" that needs the backend).
+
+## 2026-12-22: the two leftovers (place-first demo)
+
+- Quick plans: 6 sample plans in Arambol, Kasol, Rishikesh and Hampi (lib/demo/plans.ts `elsewhere`), shown only to someone with no place (`allPlans(..., everywhere)`), with a Place chip row (Everywhere, Manali, Arambol...). Everyone else sees the same plans as before.
+- Chats: with no place, the bar's Chats tab shows "Quiet in here. For now." with Find your people / Find a plan; the sample chats come back once a place is picked (ARPIT OK'd hiding them for lookers).
+Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home 94 passed, 2 failed (known "API OK").

@@ -180,3 +180,8 @@
 .nudge :global(.btn) {
   justify-self: start;
 }
+.nudgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

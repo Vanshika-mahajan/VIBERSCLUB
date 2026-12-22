@@ -142,6 +142,29 @@ function PopularNow() {
 }
 
 /**
+ * Chats, for someone with no place picked: nothing to read yet, so the inbox's sample chats wait
+ * (ARPIT, 2026-12-22) and two doors lead to where chats start. They come back once a place is picked.
+ */
+function QuietInbox() {
+  const go = (to: string) => dispatchEvent(new CustomEvent("vc:open-tab", { detail: to }));
+  return (
+    <div className={b.nudge}>
+      <p>
+        <b>Quiet in here. For now.</b> Chats start when you say hi to a Viber or join a plan. Both take one tap.
+      </p>
+      <div className={b.nudgeRow}>
+        <button type="button" className="btn" onClick={() => go("vibers-like-you")}>
+          Find your people
+        </button>
+        <button type="button" className="btn-ghost" onClick={() => go("plans")}>
+          Find a plan
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * ARPIT's idea (2026-12-21): today's chapters become the bottom bar, and the blocks inside them become
  * the tabs along the top. Five places, Events in the middle as the highlight. Since 2026-12-21 this is
  * /home on a phone (HomeByWidth).
@@ -203,7 +226,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
     id: "chats",
     label: "Chats",
     tabs: [
-      { id: "inbox", label: "Chats", body: () => <Inbox /> },
+      { id: "inbox", label: "Chats", body: () => <Inbox />, looking: { label: "Chats", body: QuietInbox } },
       // the trip group chat lives here too, as well as on Home (ARPIT, 2026-12-22)
       { id: "group", label: "Group chat", body: vibe("chat") },
     ],

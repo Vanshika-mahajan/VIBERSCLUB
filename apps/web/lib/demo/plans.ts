@@ -169,9 +169,46 @@ export function usePlansState(): Stored {
   );
 }
 
-/** every plan, newest first, with sample plans placed around `now` */
-export function allPlans(s: Stored, now: number): Plan[] {
-  const sample = seeds.map((seed): Plan => {
+/**
+ * Sample plans in other places, shown only to someone with no place picked (place-first demo,
+ * ARPIT, 2026-12-22: discover what's up everywhere first). Everyone else sees the list above, unchanged.
+ */
+const elsewhere: SeedPlan[] = [
+  {
+    id: "x-arambol-drum", kind: "jam", title: "Drum circle at sunset", area: "old_manali", place: "Arambol, Goa", spot: "Arambol beach, north end",
+    time: "17:45", durationHours: 2, spots: 10, hostId: "noa-levi", goingIds: ["kavya-anand", "sahil", "pema"], sample: true,
+    chat: [["noa-levi", "Bring anything you can hit. Rhythm optional."]],
+  },
+  {
+    id: "x-arambol-lake", kind: "hike", title: "Walk to Sweet Water Lake", area: "old_manali", place: "Arambol, Goa", spot: "Arambol cliff steps",
+    time: "08:00", day: 1, durationHours: 3, spots: 6, hostId: "jiya-kohli", goingIds: ["meera-kapoor"], sample: true,
+    chat: [["jiya-kohli", "Early, before the sun gets opinions."]],
+  },
+  {
+    id: "x-kasol-trail", kind: "hike", title: "Chalal trail and riverside chai", area: "old_manali", place: "Kasol", spot: "Kasol bridge",
+    time: "10:30", day: 1, durationHours: 3, spots: 5, hostId: "tenzin", goingIds: ["tashi", "noor"], sample: true,
+    chat: [["tenzin", "Flat walk, loud river, very good chai."]],
+  },
+  {
+    id: "x-kasol-cafe", kind: "cafe", title: "Slow breakfast at a riverside café", area: "old_manali", place: "Kasol", spot: "Evergreen café",
+    time: "09:30", day: 1, durationHours: 2, spots: 4, hostId: "ananya-rao", goingIds: ["freya-lindqvist", "harish-negi"], sample: true,
+    chat: [["ananya-rao", "Shakshuka for the table. Arguments about hiking for later."]],
+  },
+  {
+    id: "x-rishikesh-aarti", kind: "other", title: "Ganga aarti, then momos", area: "old_manali", place: "Rishikesh", spot: "Triveni Ghat",
+    time: "18:00", durationHours: 2, spots: 6, hostId: "zoya-khan", goingIds: ["aditya-verma"], sample: true,
+    chat: [["zoya-khan", "Get there by 5:45 for a step to sit on."]],
+  },
+  {
+    id: "x-hampi-boulder", kind: "sunset", title: "Sunset from Hemakuta hill", area: "old_manali", place: "Hampi", spot: "Hemakuta hill steps",
+    time: "17:30", day: 1, durationHours: 1.5, spots: 6, hostId: "elias-berg", goingIds: ["arya"], sample: true,
+    chat: [["elias-berg", "Flip-flops are a bad idea. Ask me how I know."]],
+  },
+];
+
+/** every plan, newest first, with sample plans placed around `now`; `everywhere` adds other places' plans */
+export function allPlans(s: Stored, now: number, everywhere = false): Plan[] {
+  const sample = (everywhere ? [...seeds, ...elsewhere] : seeds).map((seed): Plan => {
     const { time, day = 0, chat, ...p } = seed;
     void chat;
     let startsAt = startOf({ day, time }, now);
@@ -182,7 +219,7 @@ export function allPlans(s: Stored, now: number): Plan[] {
 }
 
 export function seedChat(id: string): PlanMessage[] {
-  const seed = seeds.find((p) => p.id === id);
+  const seed = seeds.find((p) => p.id === id) ?? elsewhere.find((p) => p.id === id);
   return (seed?.chat ?? []).map(([from, text], i) => ({ id: `${id}-${i}`, from, text }));
 }
 
@@ -249,7 +286,7 @@ export const planActions = {
   },
   join(id: string) {
     load();
-    const p = allPlans(stored, Date.now()).find((x) => x.id === id);
+    const p = allPlans(stored, Date.now(), true).find((x) => x.id === id);
     if (p) dateGate.fill?.(new Date(p.startsAt), p.title, p.place ?? "Manali");
     set((s) => ({ ...s, joined: s.joined.includes(id) ? s.joined : [...s.joined, id], left: s.left.filter((x) => x !== id) }));
   },

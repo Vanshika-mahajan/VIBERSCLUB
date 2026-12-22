@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { planPhoto, useDaily } from "@/features/daily/daily";
 import { usePhone } from "@/features/phone/phone";
 import skin from "@/features/phone/skin.module.css";
@@ -64,7 +65,10 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     [],
   );
 
-  const plans = useMemo(() => (now ? allPlans(s, now) : []), [s, now]);
+  // place-first demo: no place picked, so plans come from every place, with a place filter (ARPIT, 2026-12-22)
+  const looking = !!usePlaceFirst()?.looking;
+  const [town, setTown] = useState("all");
+  const plans = useMemo(() => (now ? allPlans(s, now, looking) : []), [s, now, looking]);
   // /preview: sample Vibers joining live take spots too (empty elsewhere)
   const live = useLive();
   const mine = plans.filter((p) => isIn(s, p)).sort((a, b) => a.startsAt - b.startsAt);
@@ -77,6 +81,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     .filter((p) => !isIn(s, p) && planStatus(p, now) !== "ended")
     .filter((p) => when === "all" || (when === "today" ? p.startsAt < midnight : p.startsAt >= midnight))
     .filter((p) => kind === "all" || p.kind === kind)
+    .filter((p) => !looking || town === "all" || (p.place ?? "Manali") === town)
     .sort((a, b) => a.startsAt - b.startsAt);
   const current = plans.find((p) => p.id === openId);
 
@@ -85,7 +90,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     if (!journey.asked.length) return;
     const t = setTimeout(() => {
       for (const id of journey.asked) {
-        const p = allPlans(s, Date.now()).find((x) => x.id === id);
+        const p = allPlans(s, Date.now(), true).find((x) => x.id === id);
         planActions.join(id);
         journeyActions.clearAsk(id);
         if (p && viberById[p.hostId]) toast(`${firstName(viberById[p.hostId])} approved you. You're in ${p.title}.`);
@@ -93,6 +98,17 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     }, 3500);
     return () => clearTimeout(t);
   }, [journey.asked, s]);
+
+  const towns = ["all", ...new Set(plans.map((p) => p.place ?? "Manali"))];
+  const placeChips = (
+    <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Place">
+      {towns.map((t) => (
+        <button key={t} type="button" className="chip" aria-pressed={town === t} onClick={() => setTown(t)}>
+          {t === "all" ? "Everywhere" : t.split(",")[0]}
+        </button>
+      ))}
+    </div>
+  );
 
   const join = (p: Plan) => {
     planActions.join(p.id);
@@ -168,6 +184,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
             ))}
           </div>
         </div>
+        {looking && placeChips}
         <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Kind of plan">
           <button type="button" className="chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>Everything</button>
           {planKinds.map((k) => (
@@ -231,6 +248,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
             ))}
           </div>
         </div>
+        {looking && placeChips}
         <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Kind of plan">
           <button type="button" className="chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>Everything</button>
           {planKinds.map((k) => (
