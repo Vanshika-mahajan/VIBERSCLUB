@@ -24,7 +24,9 @@ import { useTrip } from "./trip";
 import { AskCard, MakeCard, PollCard, type Ask, type Card, type Poll } from "./GroupCards";
 import { toast } from "@/components/ui";
 import { parseDay } from "@/lib/demo/dates";
-import { useDemo } from "@/lib/demo/store";
+import { actions, useDemo } from "@/lib/demo/store";
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
+import { PlaceChat, planDay } from "@/features/placefirst/PlaceCards";
 
 /**
  * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
@@ -80,6 +82,19 @@ function Faces({ ids, more }: { ids: string[]; more?: number }) {
 
 export function PhoneTop({ pass = true }: { pass?: boolean }) {
   const night = useNight();
+  // place-first demo (ARPIT, 2026-12-22): the place you picked, dates only once they exist
+  const pf = usePlaceFirst();
+  const me = useDemo((d) => d.me);
+  const pfWhere = pf?.place.split(",")[0] || "";
+  const pfSub = !pf
+    ? ""
+    : pf.hasDates
+      ? `${new Date(`${me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to ${new Date(`${me.dateTo || me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, solo for now`
+      : pf.mood === "here"
+        ? "Here now. Dates whenever."
+        : pf.mood === "dreaming"
+          ? "Just dreaming. Following it."
+          : "No dates yet. No pressure.";
   const [plan, setPlan] = useState<Plan | null>(null);
   const [viber, setViber] = useState<Viber | null>(null);
   const [joined, setJoined] = useState<string[]>([]);
@@ -106,18 +121,20 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                   {night ? "Tonight in Arambol" : "Your trip"}
                 </p>
                 <p className={s.passTitle}>
-                  {night ? "3 plans, 1 bonfire" : "Arambol, Goa"}
+                  {night ? "3 plans, 1 bonfire" : pf?.place || "Arambol, Goa"}
                 </p>
                 <p className={s.passSub}>
                   {night
                     ? "The beach gets louder after 9."
-                    : "12 to 16 Jan, solo for now"}
+                    : pf?.place
+                      ? pfSub
+                      : "12 to 16 Jan, solo for now"}
                 </p>
               </div>
               <div className={s.stub}>
                 <b>{night ? 11 : 14}</b>
                 <span>
-                  {night ? "Vibers out tonight" : "Vibers on your dates"}
+                  {night ? "Vibers out tonight" : pf?.place && !pf.hasDates ? `Vibers into ${pfWhere}` : "Vibers on your dates"}
                 </span>
               </div>
             </section>
@@ -174,11 +191,13 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
         <PlanSheet
           plan={plan}
           joined={joined.includes(plan.id)}
-          onJoin={(on) =>
+          onJoin={(on) => {
+            // joining sets the trip's dates in the place-first demo, when there are none yet
+            if (on && pf) pf.fillFrom(planDay(plan.when), plan.title);
             setJoined((j) =>
               on ? [...j, plan.id] : j.filter((x) => x !== plan.id),
-            )
-          }
+            );
+          }}
           onHost={() => {
             setPlan(null);
             setViber(byId(plan.host));
@@ -193,6 +212,9 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
 
 /** drag along the week and watch the crowd change (after Moonlitt's drag-through-time) */
 function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
+  const pf = usePlaceFirst();
+  const loose = !!pf?.place && !pf.hasDates;
+  const pfWhere = pf?.place.split(",")[0] || "";
   const [day, setDay] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
@@ -219,7 +241,9 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
   return (
     <section id="ph-vibers" aria-labelledby="ph-who-h">
       <div className={s.head}>
-        <h2 id="ph-who-h">Who&apos;s in town</h2>
+        <h2 id="ph-who-h">
+          {loose ? (pf.mood === "here" ? `Who's in ${pfWhere} now` : `Who's into ${pfWhere}`) : "Who's in town"}
+        </h2>
         <span className={s.big} aria-live="polite">
           {week[day].n}
         </span>
@@ -267,7 +291,17 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
           </button>
         ))}
       </div>
-      <p className={s.hint}>Drag across your dates</p>
+      {loose ? (
+        <p className={s.hint}>
+          Drag across the week.{" "}
+          <button type="button" className={s.hintLink} onClick={() => pf.askDates("bar")}>
+            Add your dates
+          </button>{" "}
+          to see who overlaps.
+        </p>
+      ) : (
+        <p className={s.hint}>Drag across your dates</p>
+      )}
       <ul className={s.who} key={day}>
         {list.map((v, j) => (
           <li key={v.id} style={{ animationDelay: `${j * 50}ms` }}>
@@ -309,6 +343,13 @@ const groupLines = [
  * Sample data until the API makes groups, seats and messages real.
  */
 function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
+  const pf = usePlaceFirst();
+  // place-first demo: no dates yet, so the group waits (and dreamers follow the place instead)
+  if (pf?.place && !pf.hasDates) return <PlaceChat />;
+  return <GroupChat onOpen={onOpen} />;
+}
+
+function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const trip = useTrip();
   const me = useDemo((d) => d.me);
   const place = trip?.place || "Arambol, Goa";
@@ -740,6 +781,9 @@ function HoldToJoin({
 /** no bio wall: a one-liner, a trust stamp, and every trip as a die-cut sticker */
 function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
   const mine = v.id === "me";
+  // place-first demo: Connect is one of the moments that asks for dates (only if there are none)
+  const pf = usePlaceFirst();
+  const link = useDemo((d) => d.connections[v.id]);
   return (
     <Sheet label={`${v.name}'s profile`} onClose={onClose} flush>
       <div className={s.profCover} style={bg(v.cover)} />
@@ -776,6 +820,22 @@ function ProfileSheet({ v, onClose }: { v: Viber; onClose: () => void }) {
           </span>
           <span>Vouched for by {v.vouched} Vibers</span>
         </div>
+        {pf && !mine && (
+          <button
+            type="button"
+            className={`btn ${s.full}`}
+            disabled={link === "requested" || link === "connected"}
+            onClick={() => (link === "incoming" ? actions.acceptConnection(v.id) : actions.requestConnection(v.id))}
+          >
+            {link === "connected"
+              ? "Connected"
+              : link === "requested"
+                ? "Asked. Waiting on them"
+                : link === "incoming"
+                  ? `${v.name} said hi. Say yes`
+                  : `Connect with ${v.name}`}
+          </button>
+        )}
         {/* a way from the quick look to everything (ARPIT, 2026-12-21) */}
         <Link
           href={v.id === "me" ? "/profile" : `/people/${v.id}`}

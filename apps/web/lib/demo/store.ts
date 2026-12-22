@@ -12,6 +12,7 @@ import {
   type Me,
 } from "./data";
 import { groupStatus } from "./groups";
+import { dateGate } from "./dateGate";
 
 /**
  * The pitch demo's state: one small store shared by every page and kept in this browser
@@ -150,6 +151,8 @@ export const actions = {
   },
   /** a connection request; only allowed after a mutual like (the API enforces this in M5) */
   requestConnection(id: string) {
+    // the place-first demo asks for dates first when there are none yet
+    if (dateGate.hold?.("connect", () => actions.requestConnection(id))) return;
     // sample Vibers who liked you accept straight away in the demo
     set((s) => ({
       ...s,
@@ -234,6 +237,9 @@ export const actions = {
   rsvp(event: DemoEvent): "going" | "waitlist" {
     const status =
       event.goingIds.length < event.capacity ? "going" : "waitlist";
+    const day = new Date();
+    day.setDate(day.getDate() + event.dayOffset);
+    dateGate.fill?.(day, event.title);
     set((s) => ({
       ...s,
       rsvps: { ...s.rsvps, [event.id]: status },

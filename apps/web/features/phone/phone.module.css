@@ -1056,3 +1056,15 @@
   color: var(--ink);
   text-decoration: none;
 }
+/* place-first demo: "Add your dates" inside the hint under Who's in town */
+.hintLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink, currentColor);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

@@ -14,6 +14,12 @@
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
 
+## 2026-12-22 (6:40 AM IST): demo, place first, dates when they matter (ARPIT)
+
+- What changed: `/preview/place` is the same Home as `/home`, but the start asks only "Where to?" (`features/placefirst/`). "Not sure yet? Pick a vibe" offers Snow, Beach, Cafés and Party with places under each. After the place comes one tap you can skip: I'm here now, Going soon, Just dreaming. The club then opens on that place with no dates: the trip line says "Manali. Going soon" with Add dates, Who's in town becomes "Who's into Manali", and the group chat shows "Add dates, join the group" or "Just follow". Dates are asked only when Connect or the group chat needs them (a sheet), and joining a plan or event sets them from that day. "Just dreaming" follows the place (sample nudges). The store's Connect, plan join and RSVP call `lib/demo/dateGate.ts`, which only does anything while `/preview/place` is on screen. `TripStart` now exports its scene (`StartScene`, `useSceneFinish`) so both starts share it; `/home` behaves as before. `/preview/place?again` starts over.
+- Tests: typecheck passed; lint 0 errors (6 old warnings); unit 138/138; new `e2e/place-first.spec.ts` 2/2 (phone); sweep for /preview/place, /home, /phone, /preview/phone/app 8/8; home and club specs 42 passed, 2 failed (API OK needs the backend).
+- Next: ARPIT tries it on the phone and decides what goes into `/home`.
+
 ## 2026-12-21 (2:50 AM IST): demo, chapters as the bottom bar (ARPIT)
 
 - What changed: `/preview/bar` (phone frame) and `/preview/bar/app`: today's chapters become a bar of five along the foot (Home, Plans, Events raised in the centre in amber as the highlight, Vibers, Chats), and the blocks inside them become tabs along the top (Home: Your trip, Today, Who's in town, Group chat, Stay safe; Plans: Quick plans, This week, Day plans, Explore; Vibers: On your dates, In your plans, Anywhere). You stays on your initial in the top line. Blocks are marked with `<Block>` (`features/bar/block.tsx`); outside the demo nothing asks for a block, so /home is unchanged.
