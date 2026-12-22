@@ -239,7 +239,8 @@ export const actions = {
       event.goingIds.length < event.capacity ? "going" : "waitlist";
     const day = new Date();
     day.setDate(day.getDate() + event.dayOffset);
-    dateGate.fill?.(day, event.title);
+    // events are at verified properties in Manali for now (ARPIT, 2026-12-09)
+    dateGate.fill?.(day, event.title, "Manali");
     set((s) => ({
       ...s,
       rsvps: { ...s.rsvps, [event.id]: status },

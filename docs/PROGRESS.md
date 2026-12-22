@@ -1501,3 +1501,15 @@ ARPIT: "stick with /home as the wide view, /phone as the phone preview and /prev
 - 2026-12-22 4:12 AM IST: ARPIT: "group chat also needs to be in the chats". The phone bar's Chats now has two tabs, Chats (the inbox) and Group chat (the same trip group chat as Home's Group chat tab, which stays).
 - 4:22 AM IST: ARPIT couldn't find it: he tapped Chats in the older bar of five on other pages (here /events), which opened /inbox. That Chats now opens Home's bottom bar on Chats (/home#chats; #group-chat opens the Group chat tab). /inbox stays. e2e sweep, home, club both projects: 116 passed, 2 failed = the known "API OK".
 - 7:15 AM IST: ARPIT wants the place-first demo in the phone frame, from the very start. New /preview/place/phone = PhoneFrame around /preview/place?again, so every load starts at the pair of Vibers. Added to the sweep; sweep + place-first: 6 passed.
+
+## 2026-12-22: "Just looking around" shows the club, not a trip (place-first demo, /preview/place)
+
+ARPIT asked what someone who taps "Just looking around" sees. It showed a trip they never set (Arambol dates, "Drag across your dates", "You're in" the Arambol group). Now, with no place:
+- Plans become "Plans around the club", each poster labelled with its town. Joining one makes that town your place (events set Manali).
+- Who's in town becomes "Where the club is": places with this week's Viber counts; a tap picks the place.
+- The group chat is a locked, blurred preview with "Pick a place, join its group" (then the dates sheet).
+- Connect and Say hi ask "Where?" first, then dates if still needed, then carry on.
+- The pass reads "Nowhere yet. Just looking around. Fair."
+Files: features/placefirst/Looking.tsx (new), PlaceFirst.tsx, phone/PhoneClub.tsx, phone/trip.ts (peek), bar/BarHome.tsx (looker tab names), lib/demo/dateGate.ts, store.ts, plans.ts. /home unchanged.
+Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first 80 passed (2 skipped).
+Next: ARPIT's verdict.

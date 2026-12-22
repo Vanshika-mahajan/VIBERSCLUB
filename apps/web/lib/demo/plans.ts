@@ -250,7 +250,7 @@ export const planActions = {
   join(id: string) {
     load();
     const p = allPlans(stored, Date.now()).find((x) => x.id === id);
-    if (p) dateGate.fill?.(new Date(p.startsAt), p.title);
+    if (p) dateGate.fill?.(new Date(p.startsAt), p.title, p.place ?? "Manali");
     set((s) => ({ ...s, joined: s.joined.includes(id) ? s.joined : [...s.joined, id], left: s.left.filter((x) => x !== id) }));
   },
   leave(id: string) {

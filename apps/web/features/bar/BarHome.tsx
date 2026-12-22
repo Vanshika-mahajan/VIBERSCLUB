@@ -11,6 +11,7 @@ import { Inbox } from "@/features/inbox/Inbox";
 import { EventsPage } from "@/features/club/EventsPage";
 import { PartsWay, usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
 import b from "./bar.module.css";
@@ -33,10 +34,12 @@ const vibe = (block: string | string[]) =>
  * Chapters with many blocks show them as a second row of tabs, one block at a time (ARPIT picked way A,
  * 2026-12-22: "just split only those chapters who has many blocks"). `top` stays above the row.
  */
-type Sub = { id: string; title: string; line: string; blocks: string[] };
+/** `looking` renames a block for "Just looking around" in the place-first demo (ARPIT, 2026-12-22) */
+type Sub = { id: string; title: string; line: string; blocks: string[]; looking?: [string, string] };
 const split = (label: string, subs: Sub[], top: string[] = []) =>
   function SplitChapter() {
     const way = usePartsWay() ?? "row";
+    const looking = !!usePlaceFirst()?.looking;
     const node = (ids: string[]) => (
       <OnlyBlock id={ids}>
         <HomeSections only="your-vibe" opener={opener} />
@@ -46,15 +49,18 @@ const split = (label: string, subs: Sub[], top: string[] = []) =>
     return (
       <>
         {top.length > 0 && node(top)}
-        <WayParts way={way} label={label} parts={subs.map((s) => ({ id: s.id, title: s.title, line: s.line, node: node(s.blocks) }))} />
+        <WayParts way={way} label={label} parts={subs.map((s) => {
+            const [title, line] = (looking && s.looking) || [s.title, s.line];
+            return { id: s.id, title, line, node: node(s.blocks) };
+          })} />
       </>
     );
   };
 const TripSplit = split(
   "Parts of Your trip",
   [
-    { id: "crash", title: "Plans you could crash", line: "Open plans on your dates.", blocks: ["crash"] },
-    { id: "who", title: "Who's in town", line: "Vibers here when you are.", blocks: ["who"] },
+    { id: "crash", title: "Plans you could crash", line: "Open plans on your dates.", blocks: ["crash"], looking: ["Plans around the club", "Open plans, every place."] },
+    { id: "who", title: "Who's in town", line: "Vibers here when you are.", blocks: ["who"], looking: ["Where the club is", "This week, by place."] },
     { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
   ],
   ["tripbar"],

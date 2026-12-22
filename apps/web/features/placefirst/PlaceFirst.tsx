@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { actions, getState, useDemo } from "@/lib/demo/store";
 import { dateGate } from "@/lib/demo/dateGate";
 import { toast } from "@/components/ui";
-import { useTrip } from "@/features/phone/trip";
+import { trip as tripStore, useTrip } from "@/features/phone/trip";
+import { WhereSheet } from "./Looking";
 import t from "@/features/phone/trip.module.css";
 import s from "./placefirst.module.css";
 
@@ -78,15 +79,20 @@ export const shortDay = (d: string) =>
   new Date(`${d}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 type Ask = { why: "connect" | "chat" | "bar"; then?: () => void };
+type WhereAsk = { then?: () => void };
 type Ctx = {
   place: string;
   mood: Mood;
   hasDates: boolean;
+  /** "Just looking around": no place yet, so the club shows itself instead of a trip */
+  looking: boolean;
   following: boolean;
   /** opens the dates sheet; `then` runs once the dates are saved */
   askDates: (why: Ask["why"], then?: () => void) => void;
-  /** a plan or event on this day sets the dates when there are none yet */
-  fillFrom: (day: Date, label: string) => void;
+  /** asks "Where?" for a looker; `then` runs once a place is picked */
+  askWhere: (then?: () => void) => void;
+  /** a plan or event on this day sets the dates when there are none yet (and its town, for a looker) */
+  fillFrom: (day: Date, label: string, place?: string) => void;
 };
 const PlaceCtx = createContext<Ctx | null>(null);
 /** null outside the place-first demo, so every screen behaves as before there */
@@ -97,12 +103,15 @@ export function PlaceFirstProvider({ children }: { children: ReactNode }) {
   const me = useDemo((d) => d.me);
   const st = usePlaceState();
   const [ask, setAsk] = useState<Ask | null>(null);
+  const [where, setWhere] = useState<WhereAsk | null>(null);
   const place = trip?.place ?? "";
   const hasDates = !!me.dateFrom;
 
   // the hooks are only set while this page is on screen; they read the stores directly
-  const fillFrom = (day: Date, label: string) => {
+  const fillFrom = (day: Date, label: string, town?: string) => {
     const d = iso(day);
+    // a looker who joins something is now going there: the plan's town becomes the place
+    if (town && !tripStore.peek()) tripStore.setPlace(town);
     if (getState().me.dateFrom) return;
     load();
     const mood = state.mood;
@@ -114,16 +123,22 @@ export function PlaceFirstProvider({ children }: { children: ReactNode }) {
   };
   useEffect(() => {
     dateGate.hold = (_why, then) => {
+      // no place yet: ask where first; `then` comes back here and asks for dates if still needed
+      if (!tripStore.peek()) {
+        setWhere({ then });
+        return true;
+      }
       if (getState().me.dateFrom) return false;
       setAsk({ why: "connect", then });
       return true;
     };
-    dateGate.fill = (day, label) => fillFrom(day, label);
+    dateGate.fill = (day, label, town) => fillFrom(day, label, town);
     return () => {
       dateGate.hold = null;
       dateGate.fill = null;
       // pages stay mounted after you leave them, so the sheet closes here
       setAsk(null);
+      setWhere(null);
     };
   }, []);
 
@@ -131,13 +146,26 @@ export function PlaceFirstProvider({ children }: { children: ReactNode }) {
     place,
     mood: st.mood,
     hasDates,
+    looking: !!trip && !place,
     following: !!place && st.follows.includes(place),
     askDates: (why, then) => (hasDates && why !== "bar" ? then?.() : setAsk({ why, then })),
+    askWhere: (then) => setWhere({ then }),
     fillFrom,
   };
   return (
     <PlaceCtx.Provider value={ctx}>
       {children}
+      {where && (
+        <WhereSheet
+          onClose={() => setWhere(null)}
+          onPick={(p) => {
+            tripStore.setPlace(p);
+            setWhere(null);
+            // after the place is in the store, so the gate moves on to dates (or lets it through)
+            setTimeout(() => where.then?.(), 0);
+          }}
+        />
+      )}
       {ask && <DatesSheet ask={ask} place={place} mood={st.mood} onClose={() => setAsk(null)} />}
     </PlaceCtx.Provider>
   );

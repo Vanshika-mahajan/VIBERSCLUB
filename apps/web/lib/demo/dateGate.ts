@@ -7,5 +7,6 @@
  */
 export const dateGate: {
   hold: null | ((why: "connect", then: () => void) => boolean);
-  fill: null | ((day: Date, label: string) => void);
+  /** `place` is where the plan or event is, so a looker who joins gets that place too */
+  fill: null | ((day: Date, label: string, place?: string) => void);
 } = { hold: null, fill: null };

@@ -69,6 +69,11 @@ export function useTrip(): Trip | null {
 }
 
 export const trip = {
+  /** the place right now, read outside React (the place-first gate) */
+  peek(): string {
+    load();
+    return state.place;
+  },
   setPlace(place: string) {
     load();
     set({ ...state, place, skipped: false, editing: false });

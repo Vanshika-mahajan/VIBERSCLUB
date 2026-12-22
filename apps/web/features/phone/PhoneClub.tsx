@@ -27,6 +27,7 @@ import { parseDay } from "@/lib/demo/dates";
 import { actions, useDemo } from "@/lib/demo/store";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { PlaceChat, planDay } from "@/features/placefirst/PlaceCards";
+import { ClubAround, LockedChat, around, planTown } from "@/features/placefirst/Looking";
 
 /**
  * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
@@ -86,6 +87,8 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
   const pf = usePlaceFirst();
   const me = useDemo((d) => d.me);
   const pfWhere = pf?.place.split(",")[0] || "";
+  // "Just looking around": no place, so the club shows itself (ARPIT, 2026-12-22)
+  const looking = !!pf?.looking;
   const pfSub = !pf
     ? ""
     : pf.hasDates
@@ -118,23 +121,25 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
             <section id="ph-today" className={s.pass} aria-label="Your trip">
               <div>
                 <p className={s.k}>
-                  {night ? "Tonight in Arambol" : "Your trip"}
+                  {night ? (looking ? "Tonight in the club" : "Tonight in Arambol") : "Your trip"}
                 </p>
                 <p className={s.passTitle}>
-                  {night ? "3 plans, 1 bonfire" : pf?.place || "Arambol, Goa"}
+                  {night ? "3 plans, 1 bonfire" : looking ? "Nowhere yet" : pf?.place || "Arambol, Goa"}
                 </p>
                 <p className={s.passSub}>
                   {night
                     ? "The beach gets louder after 9."
-                    : pf?.place
+                    : looking
+                      ? "Just looking around. Fair."
+                      : pf?.place
                       ? pfSub
                       : "12 to 16 Jan, solo for now"}
                 </p>
               </div>
               <div className={s.stub}>
-                <b>{night ? 11 : 14}</b>
+                <b>{looking ? around.reduce((n, a) => n + a.n, 0) : night ? 11 : 14}</b>
                 <span>
-                  {night ? "Vibers out tonight" : pf?.place && !pf.hasDates ? `Vibers into ${pfWhere}` : "Vibers on your dates"}
+                  {looking ? "Vibers out this week" : night ? "Vibers out tonight" : pf?.place && !pf.hasDates ? `Vibers into ${pfWhere}` : "Vibers on your dates"}
                 </span>
               </div>
             </section>
@@ -146,7 +151,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           <section id="ph-plans" aria-labelledby="ph-plans-h">
             <div className={s.head}>
               <h2 id="ph-plans-h">
-                {night ? "Starting soon" : "Plans you could crash"}
+                {looking ? "Plans around the club" : night ? "Starting soon" : "Plans you could crash"}
               </h2>
             </div>
             <div className={s.rail}>
@@ -158,7 +163,10 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                   style={bg(p.pic)}
                   onClick={() => setPlan(p)}
                 >
-                  <span className={s.when}>{night ? p.whenNight : p.when}</span>
+                  <span className={s.when}>
+                    {night ? p.whenNight : p.when}
+                    {looking && planTown[p.id] ? ` · ${planTown[p.id].split(",")[0]}` : ""}
+                  </span>
                   <span className={s.posterTitle}>{p.title}</span>
                   <span className={s.posterFoot}>
                     <Faces ids={p.going.slice(0, 3)} />
@@ -175,7 +183,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           </Block>
           {/* who is in town, one gesture */}
           <Block id="who">
-            <WhoIsIn onOpen={setViber} />
+            {looking ? <ClubAround /> : <WhoIsIn onOpen={setViber} />}
           </Block>
         </div>
 
@@ -193,7 +201,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           joined={joined.includes(plan.id)}
           onJoin={(on) => {
             // joining sets the trip's dates in the place-first demo, when there are none yet
-            if (on && pf) pf.fillFrom(planDay(plan.when), plan.title);
+            if (on && pf) pf.fillFrom(planDay(plan.when), plan.title, planTown[plan.id]);
             setJoined((j) =>
               on ? [...j, plan.id] : j.filter((x) => x !== plan.id),
             );
@@ -345,6 +353,7 @@ const groupLines = [
 function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const pf = usePlaceFirst();
   // place-first demo: no dates yet, so the group waits (and dreamers follow the place instead)
+  if (pf?.looking) return <LockedChat />;
   if (pf?.place && !pf.hasDates) return <PlaceChat />;
   return <GroupChat onOpen={onOpen} />;
 }
