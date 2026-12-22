@@ -28,6 +28,7 @@ import { actions, useDemo } from "@/lib/demo/store";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { PlaceChat, planDay } from "@/features/placefirst/PlaceCards";
 import pfs from "@/features/placefirst/placefirst.module.css";
+import { isBeach, useTripFacts } from "@/features/placefirst/facts";
 import { ClubAround, LockedChat, around, planTown } from "@/features/placefirst/Looking";
 
 /**
@@ -87,18 +88,21 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
   // place-first demo (ARPIT, 2026-12-22): the place you picked, dates only once they exist
   const pf = usePlaceFirst();
   const me = useDemo((d) => d.me);
-  const pfWhere = pf?.place.split(",")[0] || "";
-  // "Just looking around": no place, so the club shows itself (ARPIT, 2026-12-22)
-  const looking = !!pf?.looking;
-  const pfSub = !pf
-    ? ""
-    : pf.hasDates
-      ? `${new Date(`${me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to ${new Date(`${me.dateTo || me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, solo for now`
-      : pf.mood === "here"
-        ? "Here now. Dates whenever."
-        : pf.mood === "dreaming"
-          ? "Just dreaming. Following it."
-          : "No dates yet. No pressure.";
+  // only claim what we know (ARPIT, 2026-12-22, "no conflicts"): no place, a place, a place and dates
+  const facts = useTripFacts();
+  const pfWhere = facts.where;
+  const looking = facts.looking;
+  const pfSub = facts.hasDates
+    ? `${new Date(`${me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to ${new Date(`${me.dateTo || me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, solo for now`
+    : pf?.mood === "here"
+      ? "Here now. Dates whenever."
+      : pf?.mood === "dreaming"
+        ? "Just dreaming. Following it."
+        : "No dates yet. No pressure.";
+  // the place's own plans first; the others say where they are
+  const shown = [...plans].sort(
+    (a, b) => Number(planTown[b.id] === facts.place) - Number(planTown[a.id] === facts.place),
+  );
   const [plan, setPlan] = useState<Plan | null>(null);
   const [viber, setViber] = useState<Viber | null>(null);
   const [joined, setJoined] = useState<string[]>([]);
@@ -122,19 +126,21 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
             <section id="ph-today" className={s.pass} aria-label="Your trip">
               <div>
                 <p className={s.k}>
-                  {night ? (looking ? "Tonight in the club" : "Tonight in Arambol") : "Your trip"}
+                  {night ? (looking ? "Tonight in the club" : `Tonight in ${pfWhere}`) : "Your trip"}
                 </p>
                 <p className={s.passTitle}>
-                  {night ? "3 plans, 1 bonfire" : looking ? "Nowhere yet" : pf?.place || "Arambol, Goa"}
+                  {night ? "3 plans, 1 bonfire" : looking ? "Nowhere yet" : facts.place}
                 </p>
                 <p className={s.passSub}>
                   {night
-                    ? "The beach gets louder after 9."
+                    ? looking
+                      ? "Somewhere is always louder after 9."
+                      : isBeach(facts.place)
+                        ? "The beach gets louder after 9."
+                        : "Louder after 9. Bring a jacket."
                     : looking
                       ? "Exploring everywhere. Fair."
-                      : pf?.place
-                      ? pfSub
-                      : "12 to 16 Jan, solo for now"}
+                      : pfSub}
                 </p>
                 {looking && !night && (
                   <button type="button" className={`btn ${pfs.passPick}`} onClick={() => tripStore.change()}>
@@ -145,7 +151,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
               <div className={s.stub}>
                 <b>{looking ? around.reduce((n, a) => n + a.n, 0) : night ? 11 : 14}</b>
                 <span>
-                  {looking ? "Vibers out this week" : night ? "Vibers out tonight" : pf?.place && !pf.hasDates ? `Vibers into ${pfWhere}` : "Vibers on your dates"}
+                  {looking ? "Vibers out this week" : night ? "Vibers out tonight" : !facts.hasDates ? `Vibers into ${pfWhere}` : "Vibers on your dates"}
                 </span>
               </div>
             </section>
@@ -161,7 +167,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
               </h2>
             </div>
             <div className={s.rail}>
-              {plans.map((p) => (
+              {shown.map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -171,7 +177,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                 >
                   <span className={s.when}>
                     {night ? p.whenNight : p.when}
-                    {looking && planTown[p.id] ? ` · ${planTown[p.id].split(",")[0]}` : ""}
+                    {planTown[p.id] && planTown[p.id] !== facts.place ? ` · ${planTown[p.id].split(",")[0]}` : ""}
                   </span>
                   <span className={s.posterTitle}>{p.title}</span>
                   <span className={s.posterFoot}>
@@ -229,8 +235,11 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
 /** drag along the week and watch the crowd change (after Moonlitt's drag-through-time) */
 function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
   const pf = usePlaceFirst();
-  const loose = !!pf?.place && !pf.hasDates;
-  const pfWhere = pf?.place.split(",")[0] || "";
+  const facts = useTripFacts();
+  // a place but no dates: never "your dates" (ARPIT, 2026-12-22)
+  const loose = !!facts.place && !facts.hasDates;
+  const pfWhere = facts.where;
+  const addDates = () => (pf ? pf.askDates("bar") : tripStore.change());
   const [day, setDay] = useState(1);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
@@ -258,7 +267,7 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
     <section id="ph-vibers" aria-labelledby="ph-who-h">
       <div className={s.head}>
         <h2 id="ph-who-h">
-          {loose ? (pf.mood === "here" ? `Who's in ${pfWhere} now` : `Who's into ${pfWhere}`) : "Who's in town"}
+          {loose ? (pf?.mood === "here" ? `Who's in ${pfWhere} now` : `Who's into ${pfWhere}`) : "Who's in town"}
         </h2>
         <span className={s.big} aria-live="polite">
           {week[day].n}
@@ -310,7 +319,7 @@ function WhoIsIn({ onOpen }: { onOpen: (v: Viber) => void }) {
       {loose ? (
         <p className={s.hint}>
           Drag across the week.{" "}
-          <button type="button" className={s.hintLink} onClick={() => pf.askDates("bar")}>
+          <button type="button" className={s.hintLink} onClick={addDates}>
             Add your dates
           </button>{" "}
           to see who overlaps.
@@ -359,10 +368,10 @@ const groupLines = [
  * Sample data until the API makes groups, seats and messages real.
  */
 function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
-  const pf = usePlaceFirst();
-  // place-first demo: no dates yet, so the group waits (and dreamers follow the place instead)
-  if (pf?.looking) return <LockedChat />;
-  if (pf?.place && !pf.hasDates) return <PlaceChat />;
+  const facts = useTripFacts();
+  // the group is everyone on your dates in your place, so it needs both (ARPIT, 2026-12-22)
+  if (facts.looking) return <LockedChat />;
+  if (facts.place && !facts.hasDates) return <PlaceChat />;
   return <GroupChat onOpen={onOpen} />;
 }
 

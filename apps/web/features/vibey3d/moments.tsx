@@ -1,5 +1,6 @@
 "use client";
 
+import { useTripFacts } from "@/features/placefirst/facts";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Empty } from "@/components/ui";
@@ -40,6 +41,8 @@ export function VibeyFinding({ watch, children }: { watch: string; children: Rea
   // the dates he has finished looking up; while they differ from `watch`, he is still reading
   const [done, setDone] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // never "your dates" before there are dates (ARPIT, 2026-12-22)
+  const crowd = useTripFacts().crowd;
   const seen = useRef(false);
   const timer = useRef(0);
   const look = useRef(() => {});
@@ -69,7 +72,7 @@ export function VibeyFinding({ watch, children }: { watch: string; children: Rea
       <Mini pose="map" size={112} />
       <p className="text-ink2">
         <span className="block font-display text-lg font-bold text-ink">Checking the map…</span>
-        Finding Vibers on your dates.
+        {crowd === "on your dates" ? "Finding Vibers on your dates." : `Finding Vibers ${crowd}.`}
       </p>
     </div>
   );

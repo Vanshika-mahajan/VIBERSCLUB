@@ -67,7 +67,8 @@ test("on phones Home runs with the bottom bar: Plans, Events, Vibers and Chats",
   await expect(bar.getByRole("button", { name: "Plans" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("tablist", { name: "Plans" }).getByRole("tab", { name: "Quick plans" })).toHaveAttribute("aria-selected", "true");
   await bar.getByRole("button", { name: "Vibers" }).click();
-  await expect(page.getByRole("tablist", { name: "Vibers" }).getByRole("tab", { name: "On your dates" })).toHaveAttribute("aria-selected", "true");
+  // with no place picked (the trip question was skipped) the first tab is Popular now (2026-12-22)
+  await expect(page.getByRole("tablist", { name: "Vibers" }).getByRole("tab", { name: /On your dates|Popular now/ })).toHaveAttribute("aria-selected", "true");
   await bar.getByRole("button", { name: /^Chats/ }).click();
   await expect(bar.getByRole("button", { name: /^Chats/ })).toHaveAttribute("aria-current", "page");
   await page.getByRole("link", { name: "Your profile" }).first().click();
@@ -123,6 +124,8 @@ test("the bell on Home holds notifications and chats", async ({ page }, info) =>
   const phone = info.project.name === "phone";
   // on a phone, Home's Chats is in its bottom bar and opens the inbox in place (2026-12-21)
   const bar = page.getByRole("navigation", { name: "Places in the club" });
+  // a Viber with a place: someone with none sees a quiet inbox and no badge (2026-12-22)
+  await page.addInitScript(() => localStorage.setItem("vibers.trip.v1", JSON.stringify({ place: "Manali" })));
   await page.goto("/events/sunrise-jogini");
   await page.getByRole("button", { name: "Join", exact: true }).click();
   await page.goto("/home");

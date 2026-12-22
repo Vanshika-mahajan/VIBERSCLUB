@@ -70,7 +70,9 @@ const peek = [
 
 /** the group chat's spot for a looker: you can see it's lively, not what's said */
 export function LockedChat() {
-  const pf = usePlaceFirst()!;
+  const pf = usePlaceFirst();
+  // outside the place-first demo (/home), the trip question asks where
+  const pick = () => (pf ? pf.askWhere(() => pf.askDates("chat")) : trip.change());
   return (
     <section id="ph-chats" className={s.card} aria-labelledby="pf-locked-h">
       <h3 id="pf-locked-h">Every place has a group chat</h3>
@@ -83,7 +85,7 @@ export function LockedChat() {
         ))}
       </div>
       <div className={s.cardRow}>
-        <button type="button" className="btn" onClick={() => pf.askWhere(() => pf.askDates("chat"))}>
+        <button type="button" className="btn" onClick={pick}>
           Pick a place, join its group
         </button>
       </div>

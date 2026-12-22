@@ -1530,3 +1530,14 @@ Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home
 - Quick plans: 6 sample plans in Arambol, Kasol, Rishikesh and Hampi (lib/demo/plans.ts `elsewhere`), shown only to someone with no place (`allPlans(..., everywhere)`), with a Place chip row (Everywhere, Manali, Arambol...). Everyone else sees the same plans as before.
 - Chats: with no place, the bar's Chats tab shows "Quiet in here. For now." with Find your people / Find a plan; the sample chats come back once a place is picked (ARPIT OK'd hiding them for lookers).
 Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home 94 passed, 2 failed (known "API OK").
+
+## 2026-12-22: no conflicts between what a Viber told us and what the club says
+
+ARPIT scratched Today's stranger with no dates and it said "Same dates as you". Every line that claims dates or a place now goes through one hook, `features/placefirst/facts.ts` (`useTripFacts`: place, hasDates, looking, crowd; `usePlanWhere` adds the town to Manali plans when you're not in Manali). Cases: no place / a place, no dates / a place and dates. Applies on /home too, not only the demo.
+- Today: stranger says "Into Kasol too" or "Shares your vibe" without dates; This or that, trip squad and club texts say "into Kasol" / "in the club"; the pass goes to Anywhere only with no place.
+- Home: pass and night lines follow your place (no more Arambol for a Manali Viber; beach lines only for beach places); your place's plans first, others labelled with their town; Who's into Kasol / Plans in Kasol tab lines; group chat needs a place and dates, with cards that also work on /home.
+- Vibers: "Vibers in Kasol", "Here this week", no "N days with you" without dates; "You are in Kasol" instead of always Manali. Plan rows and live cards name the town.
+- Chats badge is hidden while the inbox is quiet (no place).
+- Fixed a crash (React hooks order) when switching from Discover to Today: BarHome called each tab's body as a function; it now renders it as a component.
+- A walk-through script visited every tab and sub-tab in all three cases: no false date or place claims left.
+Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home + club pass except the known "API OK"; 3 e2e tests updated for the new names (Popular now, Who's into Manali, a Viber with a place for the bell).

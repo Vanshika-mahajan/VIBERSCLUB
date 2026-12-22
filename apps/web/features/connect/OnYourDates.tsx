@@ -1,5 +1,6 @@
 "use client";
 
+import { useTripFacts } from "@/features/placefirst/facts";
 import { Block } from "@/features/bar/block";
 import { useDaily } from "@/features/daily/daily";
 import { FoldParts } from "@/components/FoldParts";
@@ -30,6 +31,7 @@ const cab = (x: { starter: Starter }) => Number(x.starter.label.startsWith("Spli
 export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
   const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
   const polish = usePolish();
+  const facts = useTripFacts();
   const today = useToday();
   const me = useDemo((s) => s.me);
   const blocked = useDemo((s) => s.blocked);
@@ -89,19 +91,25 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
       <Block id="dates">
       {inline ? (
         <div className="mb-6">
-          <h3 className="display text-[1.9rem] leading-none md:text-[2.6rem]">Vibers on your dates</h3>
-          {!tidy && <p className="mt-3 max-w-xl text-ink2">No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.</p>}
+          <h3 className="display text-[1.9rem] leading-none md:text-[2.6rem]">
+            {facts.hasDates || !facts.where ? "Vibers on your dates" : `Vibers in ${facts.where}`}
+          </h3>
+          {!tidy && <p className="mt-3 max-w-xl text-ink2">No swiping. See who is in {facts.where || "Manali"} when you are, and who is in your plans. Connect when you would like to talk.</p>}
         </div>
       ) : (
         <PageHeader kicker="Discover" title={<>Vibers on your <span className="accent-word">dates</span></>}>
-          No swiping. See who is in Manali when you are, and who is in your plans. Connect when you would like to talk.
+          No swiping. See who is in {facts.where || "Manali"} when you are, and who is in your plans. Connect when you would like to talk.
         </PageHeader>
       )}
       </Block>
 
       <Block id="dates">
       <div className="mb-12 flex flex-wrap items-end gap-4 border-y border-ink py-4">
-        <p className="w-full font-semibold sm:w-auto sm:pb-2.5">You are in Manali</p>
+        <p className="w-full font-semibold sm:w-auto sm:pb-2.5">
+          {/* the place you picked, and no claim about dates you haven't given (ARPIT, 2026-12-22) */}
+          {facts.looking ? "Pick a place first" : `You are in ${facts.where}`}
+          {facts.place && !facts.hasDates ? ". Add your dates to see who overlaps." : ""}
+        </p>
         <label className="text-sm">
           <span className="block text-muted">From</span>
           <input type="date" className="field mt-1 w-auto" value={me.dateFrom || (mine ? isoDay(mine.from) : "")} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
@@ -129,11 +137,11 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
           inline={inline}
           label="Parts of Vibers like you"
           parts={[
-            { id: "dates", title: "Here when you are", line: "Same dates, same valley.", node: (
+            { id: "dates", title: facts.hasDates ? "Here when you are" : "Here this week", line: facts.hasDates ? "Same dates, same place." : "Add your dates to see who overlaps.", node: (
       <section aria-labelledby="on-dates">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="on-dates" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Here when you are</h2>
+            <h2 id="on-dates" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">{facts.hasDates ? "Here when you are" : "Here this week"}</h2>
             <p className="text-sm text-ink2">{mine ? `${rangeLabel(mine)} · ${onDates.length} Vibers` : " "}</p>
           </div>
           <div className="flex gap-2" role="group" aria-label="Who">
@@ -155,7 +163,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
                 key={v.id}
                 v={v}
                 starter={starter}
-                line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you`}
+                line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : facts.hasDates ? `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you` : `Here ${rangeLabel(stay)}`}
                 shared={shared}
               />
             ))}
@@ -221,7 +229,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
       <section aria-labelledby="on-dates">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="on-dates" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">Here when you are</h2>
+            <h2 id="on-dates" className="font-display mb-1 text-[1.7rem] leading-none font-bold tracking-[-0.025em] md:text-[2.2rem]">{facts.hasDates ? "Here when you are" : "Here this week"}</h2>
             <p className="text-sm text-ink2">{mine ? `${rangeLabel(mine)} · ${onDates.length} Vibers` : " "}</p>
           </div>
           <div className="flex gap-2" role="group" aria-label="Who">
@@ -243,7 +251,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
                 key={v.id}
                 v={v}
                 starter={starter}
-                line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you`}
+                line={stay.kind === "local" ? `Lives in ${areas[v.area].label}` : facts.hasDates ? `Here ${rangeLabel(stay)} · ${overlap} ${overlap === 1 ? "day" : "days"} with you` : `Here ${rangeLabel(stay)}`}
                 shared={shared}
               />
             ))}

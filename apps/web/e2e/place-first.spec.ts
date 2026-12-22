@@ -21,7 +21,8 @@ test("place only, then Connect asks for dates and goes through", async ({ page }
   await page.getByRole("button", { name: /Going soon/ }).click();
 
   await expect(page.getByText("Manali. Going soon")).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("tab", { name: "Who's in town" }).first().click();
+  // no dates yet, so the tab names the place instead of "town" on your dates (2026-12-22)
+  await page.getByRole("tab", { name: "Who's into Manali" }).first().click();
   await expect(page.getByRole("heading", { name: "Who's into Manali" })).toBeVisible();
 
   await page.locator("#ph-vibers ul button").first().click();

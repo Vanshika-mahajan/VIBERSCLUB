@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlanWhere } from "@/features/placefirst/facts";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { planPhoto, useDaily } from "@/features/daily/daily";
 import { usePhone } from "@/features/phone/phone";
@@ -33,7 +34,6 @@ import {
   whenLabel,
   type Plan,
   type PlanKind,
-  placeLabel,
 } from "@/lib/demo/plans";
 import { useToday } from "@/lib/demo/useToday";
 import { NewPlanForm } from "./NewPlanForm";
@@ -309,6 +309,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
 }
 
 function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; now: number; left: number; asked: boolean; onJoin: () => void; onFlag: () => void }) {
+  const planWhere = usePlanWhere();
   const host = viberById[p.hostId];
   const faces = [p.hostId, ...p.goingIds].slice(0, 4);
   const rule = joinRule(genderOf(p.hostId));
@@ -327,7 +328,7 @@ function PlanRow({ plan: p, now, left, asked, onJoin, onFlag }: { plan: Plan; no
         )}
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span className="inline-flex h-6 items-center rounded-full bg-accent-wash px-2.5 text-xs font-medium text-sage-deep">
-            {kindLabel(p.kind)} · {placeLabel(p)}
+            {kindLabel(p.kind)} · {planWhere(p)}
           </span>
           {planStatus(p, now) === "now" && <span className="text-xs font-semibold text-accent">Happening now</span>}
           {p.sample && <SampleBadge />}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripFacts } from "./facts";
+import { trip } from "@/features/phone/trip";
 import { placeFirst, usePlaceFirst } from "./PlaceFirst";
 import p from "@/features/phone/phone.module.css";
 import s from "./placefirst.module.css";
@@ -28,12 +30,16 @@ const nudges = (where: string) => [
  * on your dates, so it opens when you add them. Until then you can follow the place (idea 5).
  */
 export function PlaceChat() {
-  const pf = usePlaceFirst()!;
-  const where = pf.place.split(",")[0];
+  const pf = usePlaceFirst();
+  const facts = useTripFacts();
+  const where = facts.where;
+  // outside the place-first demo (/home), the trip question asks for the dates
   const open = () =>
-    pf.askDates("chat", () => setTimeout(() => document.getElementById("ph-chats")?.scrollIntoView({ block: "start" }), 50));
+    pf
+      ? pf.askDates("chat", () => setTimeout(() => document.getElementById("ph-chats")?.scrollIntoView({ block: "start" }), 50))
+      : trip.change();
 
-  if (pf.following)
+  if (pf?.following)
     return (
       <section id="ph-chats" className={s.card} aria-label={`Following ${where}`}>
         <h3>Following {where}</h3>
@@ -47,7 +53,7 @@ export function PlaceChat() {
           <button type="button" className={p.btn2} onClick={open}>
             Add dates, join the group
           </button>
-          <button type="button" className={p.btn2} onClick={() => placeFirst.follow(pf.place, false)}>
+          <button type="button" className={p.btn2} onClick={() => placeFirst.follow(facts.place, false)}>
             Unfollow
           </button>
         </div>
@@ -58,16 +64,18 @@ export function PlaceChat() {
     <section id="ph-chats" className={s.card} aria-label={`${where} group chat`}>
       <h3>The {where} group</h3>
       <p>
-        Everyone in {where} on your dates, in one chat. Cab splits, sunset polls, who&apos;s up for what. Tell us
+        Everyone in {where} at the same time as you, in one chat. Cab splits, sunset polls, who&apos;s up for what. Tell us
         when and you&apos;re in.
       </p>
       <div className={s.cardRow}>
         <button type="button" className="btn" onClick={open}>
           Add dates, join the group
         </button>
-        <button type="button" className={p.btn2} onClick={() => placeFirst.follow(pf.place, true)}>
-          Just follow {where}
-        </button>
+        {pf && (
+          <button type="button" className={p.btn2} onClick={() => placeFirst.follow(facts.place, true)}>
+            Just follow {where}
+          </button>
+        )}
       </div>
     </section>
   );

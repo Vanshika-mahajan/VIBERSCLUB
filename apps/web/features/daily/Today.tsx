@@ -1,6 +1,7 @@
 "use client";
 
-import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
+import { usePlanWhere } from "@/features/placefirst/facts";
+import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
 import { usePhone } from "@/features/phone/phone";
 import { useTrip } from "@/features/phone/trip";
@@ -14,7 +15,7 @@ import { hashtag } from "@/features/discover/interpret";
 import { firstName, vibers, viberById } from "@/lib/demo/people";
 import { overlapDays, parseDay, stayOf } from "@/lib/demo/dates";
 import { genderOf, journeyActions, useJourney } from "@/lib/demo/journey";
-import { allPlans, isIn, peopleIn, placeLabel, planActions, planStatus, usePlansState, type Plan } from "@/lib/demo/plans";
+import { allPlans, isIn, peopleIn, planActions, planStatus, usePlansState, type Plan } from "@/lib/demo/plans";
 import { joinRule } from "@/lib/demo/trust";
 import { actions, useDemo } from "@/lib/demo/store";
 import { playSound } from "@/lib/sound";
@@ -166,6 +167,7 @@ function Stories({ now }: { now: number }) {
 }
 
 function Viewer({ plans, start, now, onSeen, onClose }: { plans: Plan[]; start: number; now: number; onSeen: (id: string) => void; onClose: () => void }) {
+  const planWhere = usePlanWhere();
   const [i, setI] = useState(start);
   const [paused, setPaused] = useState(false);
   const ps = usePlansState();
@@ -227,7 +229,7 @@ function Viewer({ plans, start, now, onSeen, onClose }: { plans: Plan[]; start: 
       <div className={s.viewerTop}>
         <Avatar name={host?.name ?? "Viber"} src={host?.photoUrl} size={34} />
         <span className={s.hostLine}>
-          <b>{host ? firstName(host) : "A Viber"}</b> is hosting · {placeLabel(p)}
+          <b>{host ? firstName(host) : "A Viber"}</b> is hosting · {planWhere(p)}
         </span>
         <button ref={closeBtn} type="button" className={s.x} onClick={onClose} aria-label="Close">
           ×
@@ -374,6 +376,7 @@ function Scratch({ now, day }: { now: number; day: string }) {
   const st = useDailyState();
   const connections = useDemo((d) => d.connections);
   const around = useOnMyDates(now);
+  const facts = useTripFacts();
   const pick = useMemo(() => {
     const pool = around.filter((x) => !connections[x.v.id]).sort((a, b) => b.shared.length - a.shared.length).slice(0, 6);
     return pool.length ? pool[seed(day) % pool.length] : undefined;
@@ -385,7 +388,7 @@ function Scratch({ now, day }: { now: number; day: string }) {
     return (
       <article className={s.tile}>
         <p className={s.label}>Today&apos;s stranger</p>
-        <p className={s.big}>You&apos;ve met everyone on your dates. Overachiever.</p>
+        <p className={s.big}>You&apos;ve met everyone {facts.crowd}. Overachiever.</p>
       </article>
     );
 
@@ -404,7 +407,14 @@ function Scratch({ now, day }: { now: number; day: string }) {
               {v.name}
             </Link>
             <span>
-              {shown.stay.kind === "local" ? "Local legend" : "Same dates as you"}
+              {/* only claim what we know: same dates needs dates, a place needs a place */}
+              {shown.stay.kind === "local"
+                ? "Local legend"
+                : facts.hasDates && facts.place
+                  ? "Same dates as you"
+                  : facts.place
+                    ? `Into ${facts.where} too`
+                    : "Shares your vibe"}
               {shown.shared.length ? ` · ${shown.shared.length} in common` : ""}
             </span>
           </div>
@@ -512,6 +522,7 @@ function ScratchLayer({ onDone }: { onDone: () => void }) {
 /* ---------- this or that ---------- */
 
 function ThisOrThat({ day }: { day: string }) {
+  const facts = useTripFacts();
   const st = useDailyState();
   const q = questions[seed(`q${day}`) % questions.length];
   const mine = st.answers[day];
@@ -548,7 +559,7 @@ function ThisOrThat({ day }: { day: string }) {
       ) : (
         <>
           <p className={s.verdict}>{q[2 + mine]}</p>
-          <p className={s.note}>{same} Vibers on your dates said the same.</p>
+          <p className={s.note}>{same} Vibers {facts.crowd} said the same.</p>
           <button type="button" className={`btn ${s.cta}`} onClick={() => openTab("plans")}>
             Make it a plan
           </button>
@@ -565,7 +576,7 @@ function Pass({ now, day }: { now: number; day: string }) {
   const phoneOn = usePhone();
   const tripNow = useTrip();
   // place-first demo: no place picked yet, so the pass goes anywhere
-  const looking = !!usePlaceFirst()?.looking;
+  const looking = useTripFacts().looking;
   const me = useDemo((d) => d.me);
   const st = useDailyState();
   const around = useOnMyDates(now);

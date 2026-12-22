@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
+import { useTripFacts } from "@/features/placefirst/facts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, toast } from "@/components/ui";
@@ -254,13 +254,18 @@ export function TripSquad({ now }: { now: number }) {
   const [guess, setGuess] = useState<number | null>(null);
   const phone = usePhone();
   const faces = around.slice(0, 6);
-  // place-first demo: no place picked, so there's no squad yet
-  const looking = !!usePlaceFirst()?.looking;
+  // only claim what we know (ARPIT, 2026-12-22): no place, no squad; no dates, no "same dates"
+  const facts = useTripFacts();
+  const looking = facts.looking;
   return (
     <article className={m.tile}>
       <p className={m.label}>Your trip squad</p>
       <p className={m.big}>
-        {looking ? "Your crew starts with one plan. Pick a place and they show up." : `${around.length} Vibers, same dates, one group chat.`}
+        {looking
+          ? "Your crew starts with one plan. Pick a place and they show up."
+          : facts.hasDates
+            ? `${around.length} Vibers, same dates, one group chat.`
+            : `${around.length} Vibers into ${facts.where}. Add dates and you share a group chat.`}
       </p>
       <div className={m.faceRow} aria-hidden="true">
         {faces.map((x) => (
@@ -358,7 +363,7 @@ export function StampBook({ now }: { now: number }) {
 export function PolaroidWall({ now }: { now: number }) {
   const ps = usePlansState();
   // place-first demo: someone with no place sees the club's last wall, a little FOMO
-  const looking = !!usePlaceFirst()?.looking;
+  const looking = useTripFacts().looking;
   const last = useMemo(
     () =>
       allPlans(ps, now)
@@ -588,9 +593,12 @@ export function ClubMap({ now }: { now: number }) {
 export function ClubTexts({ now }: { now: number }) {
   const around = useOnMyDates(now);
   const plans = useOpenPlans(now, 12);
+  const facts = useTripFacts();
   const someone = around[seed(new Date(now).toDateString()) % Math.max(1, around.length)]?.v;
   const texts = [
-    `${Math.min(3, around.length)} Vibers just landed on your dates. Just saying.`,
+    facts.hasDates && facts.place
+      ? `${Math.min(3, around.length)} Vibers just landed on your dates. Just saying.`
+      : `${Math.min(3, around.length)} Vibers just landed ${facts.place ? `in ${facts.where}` : "in the club"}. Just saying.`,
     plans[0] ? `${plans[0].title} has 1 spot left. It has your name on it. Metaphorically.` : "Nothing on tonight. Want to host? We'll bring the people.",
     someone ? `${firstName(someone)} said hi back. Don't overthink the reply.` : "Someone said hi back. Don't overthink the reply.",
     "You haven't opened the club today. The momos noticed.",

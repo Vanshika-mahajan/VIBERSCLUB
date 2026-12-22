@@ -1,5 +1,6 @@
 "use client";
 
+import { useTripFacts } from "@/features/placefirst/facts";
 import { Block, useBlock } from "@/features/bar/block";
 import { Perched } from "@/features/polish/Vibey";
 import Link from "next/link";
@@ -311,10 +312,11 @@ function Card({ n, title, id, tone, line, className = "", children }: { n: strin
 function YourTrip() {
   const me = useDemo((st) => st.me);
   const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
+  const where = useTripFacts().where;
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
       <fieldset>
-        <legend className="text-sm font-semibold">When are you in Manali?</legend>
+        <legend className="text-sm font-semibold">{where ? `When are you in ${where}?` : "When are you travelling?"}</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">
           <label className="min-w-0 text-sm">
             <span className="block text-muted">Arriving</span>

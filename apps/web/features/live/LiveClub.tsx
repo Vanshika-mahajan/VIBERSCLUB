@@ -1,12 +1,13 @@
 "use client";
 
+import { usePlanWhere } from "@/features/placefirst/facts";
 import { useEffect, useState } from "react";
 import { Avatar, toast } from "@/components/ui";
 import { useInPreview } from "@/features/polish/polish";
 import { OPEN_TAB } from "@/features/home/tabs/sections";
 import { genderOf, journeyActions, useJourney } from "@/lib/demo/journey";
 import { firstName, viberById } from "@/lib/demo/people";
-import { isIn, kindLabel, placeLabel, planActions, spotsLeft, usePlansState, type Plan } from "@/lib/demo/plans";
+import { isIn, kindLabel, planActions, spotsLeft, usePlansState, type Plan } from "@/lib/demo/plans";
 import { joinRule } from "@/lib/demo/trust";
 import { useDemo } from "@/lib/demo/store";
 import { playSound } from "@/lib/sound";
@@ -86,6 +87,7 @@ function Ticker({ plans, now }: { plans: Plan[]; now: number }) {
 }
 
 function LiveCard({ plan: p, now }: { plan: Plan; now: number }) {
+  const planWhere = usePlanWhere();
   const s = usePlansState();
   const journey = useJourney();
   const { extra } = useLive();
@@ -125,7 +127,7 @@ function LiveCard({ plan: p, now }: { plan: Plan; now: number }) {
       <p className={l.when}>
         <span>{startsIn(p, clock || now)}</span>
         <span className={l.kind}>
-          {kindLabel(p.kind)} · {placeLabel(p)}
+          {kindLabel(p.kind)} · {planWhere(p)}
         </span>
       </p>
       <h4 className={l.cardTitle}>{p.title}</h4>

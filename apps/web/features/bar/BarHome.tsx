@@ -1,5 +1,6 @@
 "use client";
 
+import { useTripFacts } from "@/features/placefirst/facts";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -11,7 +12,6 @@ import { Inbox } from "@/features/inbox/Inbox";
 import { EventsPage } from "@/features/club/EventsPage";
 import { PartsWay, usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
-import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { trip } from "@/features/phone/trip";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
@@ -19,7 +19,14 @@ import b from "./bar.module.css";
 
 type Slot = "home" | "plans" | "events" | "vibers" | "chats";
 /** `looking`: what the tab is for someone with no place picked (place-first demo, ARPIT, 2026-12-22) */
-type Tab = { id: string; label: string; body: () => ReactNode; looking?: { label: string; body?: () => ReactNode } };
+type Tab = {
+  id: string;
+  label: string;
+  body: () => ReactNode;
+  looking?: { label: string; body?: () => ReactNode };
+  /** the label when there's a place but no dates */
+  undated?: string;
+};
 
 const opener = (id: Parameters<typeof TabOpener>[0]["id"]) => <TabOpener id={id} />;
 
@@ -37,11 +44,20 @@ const vibe = (block: string | string[]) =>
  * 2026-12-22: "just split only those chapters who has many blocks"). `top` stays above the row.
  */
 /** `looking` renames a block for "Just looking around" in the place-first demo (ARPIT, 2026-12-22) */
-type Sub = { id: string; title: string; line: string; blocks: string[]; looking?: [string, string] };
+type Sub = {
+  id: string;
+  title: string;
+  line: string;
+  blocks: string[];
+  looking?: [string, string];
+  /** a place but no dates: no line may say "your dates" (ARPIT, 2026-12-22) */
+  undated?: (where: string) => [string, string];
+};
 const split = (label: string, subs: Sub[], top: string[] = []) =>
   function SplitChapter() {
     const way = usePartsWay() ?? "row";
-    const looking = !!usePlaceFirst()?.looking;
+    const facts = useTripFacts();
+    const looking = facts.looking;
     const node = (ids: string[]) => (
       <OnlyBlock id={ids}>
         <HomeSections only="your-vibe" opener={opener} />
@@ -52,7 +68,7 @@ const split = (label: string, subs: Sub[], top: string[] = []) =>
       <>
         {top.length > 0 && node(top)}
         <WayParts way={way} label={label} parts={subs.map((s) => {
-            const [title, line] = (looking && s.looking) || [s.title, s.line];
+            const [title, line] = (looking && s.looking) || (!facts.hasDates && s.undated?.(facts.where)) || [s.title, s.line];
             return { id: s.id, title, line, node: node(s.blocks) };
           })} />
       </>
@@ -61,8 +77,8 @@ const split = (label: string, subs: Sub[], top: string[] = []) =>
 const TripSplit = split(
   "Parts of Your trip",
   [
-    { id: "crash", title: "Plans you could crash", line: "Open plans on your dates.", blocks: ["crash"], looking: ["Plans around the club", "Open plans, every place."] },
-    { id: "who", title: "Who's in town", line: "Vibers here when you are.", blocks: ["who"], looking: ["Where the club is", "This week, by place."] },
+    { id: "crash", title: "Plans you could crash", line: "Open plans on your dates.", blocks: ["crash"], looking: ["Plans around the club", "Open plans, every place."], undated: (w) => ["Plans you could crash", `Open plans in ${w}.`] },
+    { id: "who", title: "Who's in town", line: "Vibers here when you are.", blocks: ["who"], looking: ["Where the club is", "This week, by place."], undated: (w) => [`Who's into ${w}`, "Add dates to see who overlaps."] },
     { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
   ],
   ["tripbar"],
@@ -217,7 +233,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
     id: "vibers",
     label: "Vibers",
     tabs: [
-      { id: "dates", label: "On your dates", body: people("dates", true), looking: { label: "Popular now", body: PopularNow } },
+      { id: "dates", label: "On your dates", body: people("dates", true), looking: { label: "Popular now", body: PopularNow }, undated: "Here this week" },
       { id: "in-plans", label: "In your plans", body: people("in-plans") },
       { id: "like-you", label: "Anywhere", body: people("like-you") },
     ],
@@ -283,13 +299,22 @@ export function BarHome() {
       removeEventListener("vc:open-tab", onOpen);
     };
   }, []);
-  const count = useBellCount();
+  const bell = useBellCount();
   const way = usePartsWay();
-  const looking = !!usePlaceFirst()?.looking;
-  const as = (x: Tab) => (looking && x.looking ? { ...x, ...x.looking, body: x.looking.body ?? x.body } : x);
+  const facts = useTripFacts();
+  const looking = facts.looking;
+  // with no place the inbox is quiet, so the badge says nothing new either (no conflicts, 2026-12-22)
+  const count = looking ? 0 : bell;
+  const as = (x: Tab) =>
+    looking && x.looking
+      ? { ...x, ...x.looking, body: x.looking.body ?? x.body }
+      : !facts.hasDates && x.undated
+        ? { ...x, label: x.undated }
+        : x;
   const row = useRef<HTMLDivElement>(null);
   const here = SLOTS.find((s) => s.id === slot)!;
   const open = as(here.tabs.find((x) => x.id === tab[slot]) ?? here.tabs[0]);
+  const Body = open.body;
 
   // the docked contents step aside and the top line turns to paper, as on Home's tabs; your initial
   // stays in the top line on phones, since You is no longer in the bar
@@ -364,7 +389,14 @@ export function BarHome() {
         {/* a chapter's blocks get their own second row of tabs (ARPIT picked way A, 2026-12-22);
             /preview/blocks can still try the other ways */}
         <PartsWay.Provider value={way ?? "row"}>
-          {open.id === "inbox" ? <div className={b.chats}>{open.body()}</div> : open.body()}
+          {/* rendered as a component, so each tab's hooks stay its own */}
+          {open.id === "inbox" ? (
+            <div className={b.chats}>
+              <Body />
+            </div>
+          ) : (
+            <Body />
+          )}
         </PartsWay.Provider>
       </div>
 
