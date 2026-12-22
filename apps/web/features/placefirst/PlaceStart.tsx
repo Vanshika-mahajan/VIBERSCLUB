@@ -1,0 +1,239 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { StartScene, useSceneFinish } from "@/features/phone/TripStart";
+import { places, trip, useTrip } from "@/features/phone/trip";
+import { actions } from "@/lib/demo/store";
+import { placeFirst, usePlaceState, type Mood } from "./PlaceFirst";
+import t from "@/features/phone/trip.module.css";
+import s from "./placefirst.module.css";
+
+/** "Not sure yet?": a vibe, and the places that have it (idea 4) */
+const vibes: { id: string; label: string; line: string; places: string[] }[] = [
+  { id: "snow", label: "Snow", line: "Cold hands, warm chai.", places: ["Manali", "Spiti", "Kasol"] },
+  { id: "beach", label: "Beach", line: "Sand in everything. Worth it.", places: ["Arambol, Goa", "Varkala", "Gokarna"] },
+  { id: "cafe", label: "Cafés", line: "One more cup, then we explore.", places: ["Pondicherry", "Kasol", "Rishikesh"] },
+  { id: "party", label: "Party", line: "Sleep is for the bus home.", places: ["Arambol, Goa", "Kasol", "Manali"] },
+];
+
+/** the one optional tap after the place (idea 2) */
+const moods: { id: Exclude<Mood, "">; label: string; line: string }[] = [
+  { id: "here", label: "I'm here now", line: "Show me who's around today." },
+  { id: "soon", label: "Going soon", line: "Dates? Still deciding." },
+  { id: "dreaming", label: "Just dreaming", line: "Follow it. We'll nudge you." },
+];
+
+/**
+ * The place-first start (ARPIT, 2026-12-22): on the two Vibers' scene, the only question is where.
+ * After it comes one tap you can skip, then the pair meet and the club opens on that place.
+ * Changing the place later is the same question without the scene.
+ */
+export function PlaceStart() {
+  const tr = useTrip();
+  const [leaving, setLeaving] = useState(false);
+
+  // /preview/place?again shows the start from scratch (for trying the demo more than once)
+  useEffect(() => {
+    if (!location.search.includes("again")) return;
+    trip.setPlace("");
+    placeFirst.setMood("", "");
+    actions.updateMe({ dateFrom: "", dateTo: "" });
+    history.replaceState(null, "", location.pathname);
+  }, []);
+
+  const open = !!tr && !tr.skipped && (tr.editing || !tr.place);
+  if (!tr || (!open && !leaving)) return null;
+  if (tr.editing) return <Ask key="edit" startPlace={tr.place} />;
+  return (
+    <StartScene onLeave={() => setLeaving(true)} onGone={() => setLeaving(false)}>
+      <SceneAsk />
+    </StartScene>
+  );
+}
+
+function SceneAsk() {
+  const finish = useSceneFinish();
+  return <Ask startPlace="" onScene onFinish={finish} />;
+}
+
+function Ask({
+  startPlace,
+  onScene = false,
+  onFinish = (save) => save(),
+}: {
+  startPlace: string;
+  onScene?: boolean;
+  onFinish?: (save: () => void) => void;
+}) {
+  const { mood: mood0 } = usePlaceState();
+  const [phase, setPhase] = useState<"place" | "vibes" | "mood">("place");
+  const [place, setPlace] = useState(startPlace);
+  const [tried, setTried] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
+  const [inPick, setInPick] = useState(false);
+  const typed = place.trim();
+  const exact = places.some((p) => p.toLowerCase() === typed.toLowerCase());
+  const shown = exact || !typed ? places : places.filter((p) => p.toLowerCase().includes(typed.toLowerCase()));
+  const listOn = !onScene || inPick;
+  const where = typed.split(",")[0];
+
+  useEffect(() => {
+    if (!onScene) box.current?.focus();
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [onScene]);
+  // each step's question takes focus, so a screen reader hears it
+  useEffect(() => {
+    if (phase !== "place") head.current?.focus();
+  }, [phase]);
+
+  const pick = (p: string) => {
+    setPlace(p);
+    setInPick(false);
+    box.current?.blur();
+  };
+  const toMood = () => {
+    if (!typed) {
+      setTried(true);
+      box.current?.focus();
+      return;
+    }
+    setPhase("mood");
+  };
+  const done = (mood: Mood) =>
+    onFinish(() => {
+      trip.setPlace(typed);
+      placeFirst.setMood(mood, typed);
+      scrollTo({ top: 0 });
+    });
+
+  return (
+    <div className={onScene ? `${t.step} ${t.onScene}` : t.step} role="dialog" aria-modal="true" aria-labelledby="pf-q">
+      <div className={t.inner}>
+        <span className={t.logo}>
+          <b>VIBERS</b> CLUB
+        </span>
+
+        {phase === "place" && (
+          <>
+            <h2 id="pf-q" className={t.q}>
+              Where to?
+            </h2>
+            {!onScene && <p className={t.sub}>Just the place. Dates can wait.</p>}
+            <div
+              className={t.pick}
+              onFocus={() => setInPick(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setInPick(false);
+              }}
+            >
+              <label htmlFor="pf-place">Place</label>
+              <input
+                id="pf-place"
+                ref={box}
+                type="text"
+                autoComplete="off"
+                placeholder={onScene ? "Type a place, or tap for the list" : "Type a place, or pick one below"}
+                value={place}
+                onChange={(e) => setPlace(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && toMood()}
+              />
+              <ul aria-label="Places" className={t.list} hidden={!listOn} onMouseDown={(e) => e.preventDefault()}>
+                {shown.map((p) => (
+                  <li key={p}>
+                    <button type="button" aria-pressed={place === p} onClick={() => pick(p)}>
+                      {p}
+                    </button>
+                  </li>
+                ))}
+                {typed && !exact && (
+                  <li>
+                    <button type="button" onClick={() => pick(typed)}>
+                      Go with &ldquo;{typed}&rdquo;
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </div>
+            <button type="button" className={s.unsure} onClick={() => setPhase("vibes")}>
+              Not sure yet? Pick a vibe
+            </button>
+            <p className={t.nudge} role="status">
+              {tried && !typed ? "Somewhere first. Type a place or pick one." : ""}
+            </p>
+            <button type="button" className={t.go} onClick={toMood}>
+              {typed ? `${where}, let's go` : "Ready to be a Viber"}
+            </button>
+          </>
+        )}
+
+        {phase === "vibes" && (
+          <>
+            <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
+              What&apos;s the vibe?
+            </h2>
+            <ul className={s.vibes}>
+              {vibes.map((v) => (
+                <li key={v.id} className={s.vibe}>
+                  <b>{v.label}</b>
+                  <small>{v.line}</small>
+                  <span className={s.vibePlaces}>
+                    {v.places.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          setPlace(p);
+                          setPhase("mood");
+                        }}
+                      >
+                        {p.split(",")[0]}
+                      </button>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className={t.skip} onClick={() => setPhase("place")}>
+              Back to typing a place
+            </button>
+          </>
+        )}
+
+        {phase === "mood" && (
+          <>
+            <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
+              {where}. Where are you with it?
+            </h2>
+            <ul className={s.moods}>
+              {moods.map((m) => (
+                <li key={m.id}>
+                  <button type="button" aria-pressed={!onScene && mood0 === m.id} onClick={() => done(m.id)}>
+                    <b>{m.label}</b>
+                    <small>{m.line}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className={t.skip} onClick={() => done(onScene ? "" : mood0)}>
+              Skip, just show me {where}
+            </button>
+          </>
+        )}
+
+        {phase !== "mood" && (
+          <button
+            type="button"
+            className={t.skip}
+            onClick={() => onFinish(() => (onScene ? trip.skip() : trip.setPlace(startPlace)))}
+          >
+            {onScene ? "Just looking around" : "Keep my place"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Opening } from "@/features/home/Opening";
 import { actions, useDemo } from "@/lib/demo/store";
 import { places, trip, useTrip } from "./trip";
+import { PlaceBar } from "@/features/placefirst/PlaceBar";
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import s from "./trip.module.css";
 
 const iso = (d: Date) =>
@@ -66,6 +68,33 @@ function Start({
   from0: string;
   to0: string;
 }) {
+  return (
+    <StartScene onLeave={onLeave} onGone={onGone}>
+      <SceneStep {...step} />
+    </StartScene>
+  );
+}
+
+function SceneStep(step: { startPlace: string; from0: string; to0: string }) {
+  const finish = useSceneFinish();
+  return <Step {...step} onScene onFinish={finish} />;
+}
+
+type Finish = (save: () => void) => void;
+const SceneFinish = createContext<Finish>((save) => save());
+/** inside StartScene: saves the answer, then plays the pair meeting and opens the club */
+export const useSceneFinish = () => useContext(SceneFinish);
+
+/** the pair on their scene with a question over them; `finish` saves the answer and plays them meeting */
+export function StartScene({
+  onLeave,
+  onGone,
+  children,
+}: {
+  onLeave: () => void;
+  onGone: () => void;
+  children: ReactNode;
+}) {
   const drive = useRef<number | null>(0);
   const box = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -97,7 +126,7 @@ function Start({
   return (
     <div ref={box} className={s.start}>
       <Opening drive={drive} />
-      {!playing && <Step {...step} onScene onFinish={finish} />}
+      {!playing && <SceneFinish.Provider value={finish}>{children}</SceneFinish.Provider>}
     </div>
   );
 }
@@ -304,7 +333,9 @@ function Step({
 export function TripBar() {
   const t = useTrip();
   const me = useDemo((x) => x.me);
+  const pf = usePlaceFirst();
   if (!t) return <div className={s.bar} aria-hidden="true" />;
+  if (pf) return <PlaceBar />;
   const short = (d: string) =>
     new Date(`${d}T00:00`).toLocaleDateString("en-IN", {
       day: "numeric",

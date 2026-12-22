@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { areas, type AreaId } from "@/lib/taxonomy";
+import { dateGate } from "./dateGate";
 
 /**
  * Quick plans (the vision's heart, "plans over profiles"): any Viber posts a small plan in about
@@ -247,6 +248,9 @@ export const planActions = {
     set((s) => ({ ...s, created: [p, ...s.created] }));
   },
   join(id: string) {
+    load();
+    const p = allPlans(stored, Date.now()).find((x) => x.id === id);
+    if (p) dateGate.fill?.(new Date(p.startsAt), p.title);
     set((s) => ({ ...s, joined: s.joined.includes(id) ? s.joined : [...s.joined, id], left: s.left.filter((x) => x !== id) }));
   },
   leave(id: string) {

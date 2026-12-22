@@ -1,0 +1,215 @@
+/* Place-first start and the dates sheet (ARPIT, 2026-12-22), in the trip question's look */
+
+.unsure {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 15px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* "Not sure yet?": four vibes, each with its places as taps */
+.vibes,
+.moods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.vibe {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+  border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+.vibe b {
+  font: 700 20px/1.1 var(--font-display);
+}
+.vibe small {
+  font-size: 14px;
+  opacity: 0.86;
+}
+.vibePlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.vibePlaces button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-on-cta);
+  font: 600 15px var(--font-sans);
+  cursor: pointer;
+}
+
+/* here now, going soon, just dreaming */
+.moods button {
+  width: 100%;
+  min-height: 64px;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.moods button:active {
+  transform: scale(0.98);
+}
+.moods button[aria-pressed="true"] {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-on-cta);
+}
+.moods b {
+  font: 700 19px/1.1 var(--font-display);
+}
+.moods small {
+  font: 500 14px var(--font-sans);
+  opacity: 0.86;
+}
+.unsure:focus-visible,
+.vibePlaces button:focus-visible,
+.moods button:focus-visible,
+.sheet button:focus-visible,
+.sheet input:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+/* the dates sheet: only when something needs dates */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  animation: fade 0.2s ease both;
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92svh;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  border-top: 1.5px solid var(--color-ink);
+  animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (min-width: 761px) {
+  .scrim {
+    align-items: center;
+  }
+  .sheet {
+    border: 1.5px solid var(--color-ink);
+  }
+}
+.sheetH {
+  margin: 0;
+  font: 700 28px/1.05 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.sheetSub {
+  margin: 0 0 4px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.nudge {
+  margin: 0;
+  min-height: 1.2em;
+  font: 600 14px var(--font-sans);
+}
+.save {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+}
+.later {
+  justify-self: center;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: 500 15px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* the trip line and cards in the club, when there is a place but no dates yet */
+.card {
+  margin-top: 26px;
+  scroll-margin-top: calc(var(--home-stick, 0px) + 140px);
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-surface);
+}
+.card h3 {
+  margin: 0;
+  font: 700 20px/1.1 var(--font-display);
+}
+.card p {
+  margin: 0;
+  font-size: 15px;
+}
+.card ul {
+  margin: 0;
+  padding-left: 1.1em;
+  font-size: 14px;
+}
+.cardRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet {
+    animation: none;
+  }
+}
+
+/* "Change place" sits inside the trip line's small label */
+.inline.inline {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.inline.inline:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
