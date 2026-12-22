@@ -164,3 +164,19 @@
     height: 34px;
   }
 }
+
+/* Popular now, for someone with no place picked (place-first demo) */
+.nudge {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 8px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--color-ink);
+}
+.nudge p {
+  margin: 0;
+  font-size: 15px;
+}
+.nudge :global(.btn) {
+  justify-self: start;
+}

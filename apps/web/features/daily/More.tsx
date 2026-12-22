@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, toast } from "@/components/ui";
@@ -253,10 +254,14 @@ export function TripSquad({ now }: { now: number }) {
   const [guess, setGuess] = useState<number | null>(null);
   const phone = usePhone();
   const faces = around.slice(0, 6);
+  // place-first demo: no place picked, so there's no squad yet
+  const looking = !!usePlaceFirst()?.looking;
   return (
     <article className={m.tile}>
       <p className={m.label}>Your trip squad</p>
-      <p className={m.big}>{around.length} Vibers, same dates, one group chat.</p>
+      <p className={m.big}>
+        {looking ? "Your crew starts with one plan. Pick a place and they show up." : `${around.length} Vibers, same dates, one group chat.`}
+      </p>
       <div className={m.faceRow} aria-hidden="true">
         {faces.map((x) => (
           // eslint-disable-next-line @next/next/no-img-element
@@ -352,12 +357,14 @@ export function StampBook({ now }: { now: number }) {
 
 export function PolaroidWall({ now }: { now: number }) {
   const ps = usePlansState();
+  // place-first demo: someone with no place sees the club's last wall, a little FOMO
+  const looking = !!usePlaceFirst()?.looking;
   const last = useMemo(
     () =>
       allPlans(ps, now)
-        .filter((p) => isIn(ps, p) && planStatus(p, now) === "ended")
+        .filter((p) => (looking || isIn(ps, p)) && planStatus(p, now) === "ended")
         .sort((a, b) => b.startsAt - a.startsAt)[0],
-    [ps, now],
+    [ps, now, looking],
   );
   const [mineUrl, setMine] = useState<string | null>(null);
   useEffect(() => () => void (mineUrl && URL.revokeObjectURL(mineUrl)), [mineUrl]);
@@ -369,15 +376,15 @@ export function PolaroidWall({ now }: { now: number }) {
     <section className={m.wall} aria-labelledby="wall-title">
       <div className={m.wallHead}>
         <h3 id="wall-title" className={m.wallTitle}>
-          The polaroid wall: {last.title}
+          {looking ? `You missed this one: ${last.title}` : `The polaroid wall: ${last.title}`}
         </h3>
-        <label className={m.addPhoto}>
+        {!looking && <label className={m.addPhoto}>
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) setMine(URL.createObjectURL(f));
           }} />
           {mineUrl ? "Change your shot" : "Add your shot"}
-        </label>
+        </label>}
       </div>
       <ul className={m.polaroids} tabIndex={0} aria-label="Photos from the plan">
         {mineUrl && (

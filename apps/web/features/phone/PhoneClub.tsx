@@ -20,13 +20,14 @@ import {
   type Viber,
 } from "./data";
 import s from "./phone.module.css";
-import { useTrip } from "./trip";
+import { trip as tripStore, useTrip } from "./trip";
 import { AskCard, MakeCard, PollCard, type Ask, type Card, type Poll } from "./GroupCards";
 import { toast } from "@/components/ui";
 import { parseDay } from "@/lib/demo/dates";
 import { actions, useDemo } from "@/lib/demo/store";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { PlaceChat, planDay } from "@/features/placefirst/PlaceCards";
+import pfs from "@/features/placefirst/placefirst.module.css";
 import { ClubAround, LockedChat, around, planTown } from "@/features/placefirst/Looking";
 
 /**
@@ -130,11 +131,16 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                   {night
                     ? "The beach gets louder after 9."
                     : looking
-                      ? "Just looking around. Fair."
+                      ? "Exploring everywhere. Fair."
                       : pf?.place
                       ? pfSub
                       : "12 to 16 Jan, solo for now"}
                 </p>
+                {looking && !night && (
+                  <button type="button" className={`btn ${pfs.passPick}`} onClick={() => tripStore.change()}>
+                    Pick a place, get your pass
+                  </button>
+                )}
               </div>
               <div className={s.stub}>
                 <b>{looking ? around.reduce((n, a) => n + a.n, 0) : night ? 11 : 14}</b>
@@ -173,6 +179,8 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                     <span>
                       {p.going.length + 1 + (joined.includes(p.id) ? 1 : 0)}{" "}
                       going
+                      {/* a little FOMO for lookers: nearly full plans say so */}
+                      {looking && p.spots <= 2 && !joined.includes(p.id) ? ` · ${p.spots} spots left` : ""}
                     </span>
                   </span>
                 </button>
@@ -183,7 +191,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           </Block>
           {/* who is in town, one gesture */}
           <Block id="who">
-            {looking ? <ClubAround /> : <WhoIsIn onOpen={setViber} />}
+            {looking ? <ClubAround faces={(ids) => <Faces ids={ids} />} /> : <WhoIsIn onOpen={setViber} />}
           </Block>
         </div>
 

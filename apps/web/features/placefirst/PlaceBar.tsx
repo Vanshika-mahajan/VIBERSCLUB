@@ -3,6 +3,7 @@
 import { trip } from "@/features/phone/trip";
 import { useDemo } from "@/lib/demo/store";
 import { usePlaceFirst } from "./PlaceFirst";
+import { around } from "./Looking";
 import t from "@/features/phone/trip.module.css";
 import s from "./placefirst.module.css";
 
@@ -17,8 +18,8 @@ export function PlaceBar() {
     return (
       <div className={t.bar}>
         <span>
-          <small>Your trip</small>
-          <b>Just looking around</b>
+          <small>Your trip · {around.reduce((n, a) => n + a.plans, 0)} plans this weekend</small>
+          <b>Exploring everywhere</b>
         </span>
         <button type="button" onClick={() => trip.change()}>
           Pick a place

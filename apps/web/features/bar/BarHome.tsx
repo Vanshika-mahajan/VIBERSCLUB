@@ -12,12 +12,14 @@ import { EventsPage } from "@/features/club/EventsPage";
 import { PartsWay, usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
+import { trip } from "@/features/phone/trip";
 import { OnlyBlock } from "./block";
 import t from "@/features/home/tabs/tabs.module.css";
 import b from "./bar.module.css";
 
 type Slot = "home" | "plans" | "events" | "vibers" | "chats";
-type Tab = { id: string; label: string; body: () => ReactNode };
+/** `looking`: what the tab is for someone with no place picked (place-first demo, ARPIT, 2026-12-22) */
+type Tab = { id: string; label: string; body: () => ReactNode; looking?: { label: string; body?: () => ReactNode } };
 
 const opener = (id: Parameters<typeof TabOpener>[0]["id"]) => <TabOpener id={id} />;
 
@@ -73,6 +75,42 @@ const TodaySplit = split("Parts of Today", [
   { id: "memories", title: "Memories", line: "The polaroid wall.", blocks: ["today", "t-memories"] },
 ]);
 
+/**
+ * Discover (ARPIT, 2026-12-22, "first have the opportunity to discover what's up for them"): with no
+ * place picked, Your trip becomes the whole club. Existing blocks only, in a looker's order.
+ */
+function DiscoverSplit() {
+  const way = usePartsWay() ?? "row";
+  const home = (ids: string[]) => (
+    <OnlyBlock id={ids}>
+      <HomeSections only="your-vibe" opener={opener} />
+    </OnlyBlock>
+  );
+  const parts = [
+    { id: "now", title: "Happening now", line: "Plans starting as you read this.", node: home(["today", "t-live"]) },
+    { id: "crash", title: "Plans around the club", line: "Open plans, every place.", node: home(["crash"]) },
+    { id: "where", title: "Where the club is", line: "This week, by place.", node: home(["who"]) },
+    {
+      id: "like",
+      title: "Vibers like you",
+      line: "Matched on your vibe, from anywhere.",
+      node: (
+        <OnlyBlock id="like-you">
+          <HomeMore only="vibers-like-you" opener={() => null} />
+        </OnlyBlock>
+      ),
+    },
+    { id: "trip", title: "Your trip", line: "Your vibe, your people.", node: home(["trip"]) },
+  ];
+  if (way === "jump") return <>{home(["tripbar"])}{parts.map((p) => <div key={p.id}>{p.node}</div>)}</>;
+  return (
+    <>
+      {home(["tripbar"])}
+      <WayParts way={way} label="Parts of Discover" parts={parts} />
+    </>
+  );
+}
+
 /** parts of Vibers like you, one at a time (the chapter's clip opens the first) */
 const people = (block: string, withOpener = false) =>
   function PeopleBlock() {
@@ -82,6 +120,26 @@ const people = (block: string, withOpener = false) =>
       </OnlyBlock>
     );
   };
+
+/** On your dates, for someone with no place: who's popular anywhere, and one tap to see who overlaps */
+const likeYou = people("like-you");
+function PopularNow() {
+  const Like = likeYou;
+  return (
+    <>
+      <div className={b.nudge}>
+        <p>
+          <b>No place, no dates, no problem.</b> These Vibers share your vibe. Pick a place to see who&apos;s there
+          when you are.
+        </p>
+        <button type="button" className="btn" onClick={() => trip.change()}>
+          Pick a place
+        </button>
+      </div>
+      <Like />
+    </>
+  );
+}
 
 /**
  * ARPIT's idea (2026-12-21): today's chapters become the bottom bar, and the blocks inside them become
@@ -98,6 +156,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
         label: "Your trip",
         // Your trip line on top, then Plans you could crash, Who's in town and the rest (ARPIT, 2026-12-21)
         body: TripSplit,
+        looking: { label: "Discover", body: DiscoverSplit },
       },
       { id: "today", label: "Today", body: TodaySplit },
       { id: "chat", label: "Group chat", body: vibe("chat") },
@@ -135,7 +194,7 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
     id: "vibers",
     label: "Vibers",
     tabs: [
-      { id: "dates", label: "On your dates", body: people("dates", true) },
+      { id: "dates", label: "On your dates", body: people("dates", true), looking: { label: "Popular now", body: PopularNow } },
       { id: "in-plans", label: "In your plans", body: people("in-plans") },
       { id: "like-you", label: "Anywhere", body: people("like-you") },
     ],
@@ -203,9 +262,11 @@ export function BarHome() {
   }, []);
   const count = useBellCount();
   const way = usePartsWay();
+  const looking = !!usePlaceFirst()?.looking;
+  const as = (x: Tab) => (looking && x.looking ? { ...x, ...x.looking, body: x.looking.body ?? x.body } : x);
   const row = useRef<HTMLDivElement>(null);
   const here = SLOTS.find((s) => s.id === slot)!;
-  const open = here.tabs.find((x) => x.id === tab[slot]) ?? here.tabs[0];
+  const open = as(here.tabs.find((x) => x.id === tab[slot]) ?? here.tabs[0]);
 
   // the docked contents step aside and the top line turns to paper, as on Home's tabs; your initial
   // stays in the top line on phones, since You is no longer in the bar
@@ -264,7 +325,7 @@ export function BarHome() {
               className={t.tab}
               onClick={() => pick(x.id)}
             >
-              {x.label}
+              {as(x).label}
             </button>
           ))}
         </div>

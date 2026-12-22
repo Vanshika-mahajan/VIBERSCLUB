@@ -249,7 +249,7 @@
   text-align: left;
   cursor: pointer;
 }
-.around li span {
+.around li button > span {
   display: grid;
 }
 .around b {
@@ -296,4 +296,23 @@
   color: var(--color-ink);
   font: 600 15px var(--font-sans);
   cursor: pointer;
+}
+
+.busy {
+  margin-left: 8px;
+  padding: 2px 6px;
+  vertical-align: 3px;
+  background: var(--color-cta, var(--color-amber));
+  color: var(--color-on-amber, var(--color-ink));
+  font: 600 11px var(--font-sans);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.around .aroundFaces {
+  display: block;
+  margin-top: 6px;
+}
+.passPick {
+  margin-top: 10px;
 }

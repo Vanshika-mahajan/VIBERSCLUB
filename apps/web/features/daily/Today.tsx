@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import Link from "next/link";
 import { usePhone } from "@/features/phone/phone";
 import { useTrip } from "@/features/phone/trip";
@@ -563,6 +564,8 @@ function Pass({ now, day }: { now: number; day: string }) {
   // /preview/phone: the pass flies to the place picked at the start (ARPIT, 2026-12-20)
   const phoneOn = usePhone();
   const tripNow = useTrip();
+  // place-first demo: no place picked yet, so the pass goes anywhere
+  const looking = !!usePlaceFirst()?.looking;
   const me = useDemo((d) => d.me);
   const st = useDailyState();
   const around = useOnMyDates(now);
@@ -605,7 +608,7 @@ function Pass({ now, day }: { now: number; day: string }) {
           </span>
           <span>
             <small>To</small>
-            <b>{(phoneOn && tripNow?.place) || "Manali"}</b>
+            <b>{looking ? "Anywhere" : (phoneOn && tripNow?.place) || "Manali"}</b>
           </span>
         </div>
         <div className={s.fields}>

@@ -30,6 +30,7 @@ const moods: { id: Exclude<Mood, "">; label: string; line: string }[] = [
  */
 export function PlaceStart() {
   const tr = useTrip();
+  const { looking } = usePlaceState();
   const [leaving, setLeaving] = useState(false);
 
   // /preview/place?again shows the start from scratch (for trying the demo more than once)
@@ -37,11 +38,13 @@ export function PlaceStart() {
     if (!location.search.includes("again")) return;
     trip.setPlace("");
     placeFirst.setMood("", "");
+    placeFirst.look(false);
     actions.updateMe({ dateFrom: "", dateTo: "" });
     history.replaceState(null, "", location.pathname);
   }, []);
 
-  const open = !!tr && !tr.skipped && (tr.editing || !tr.place);
+  // "Show me what's on" keeps the start away on later visits too (ARPIT, 2026-12-22)
+  const open = !!tr && !tr.skipped && (tr.editing || (!tr.place && !looking));
   if (!tr || (!open && !leaving)) return null;
   if (tr.editing) return <Ask key="edit" startPlace={tr.place} />;
   return (
@@ -228,9 +231,13 @@ function Ask({
           <button
             type="button"
             className={t.skip}
-            onClick={() => onFinish(() => (onScene ? trip.skip() : trip.setPlace(startPlace)))}
+            onClick={() => onFinish(() => {
+              if (!onScene) return trip.setPlace(startPlace);
+              placeFirst.look(true);
+              trip.skip();
+            })}
           >
-            {onScene ? "Just looking around" : "Keep my place"}
+            {onScene ? "Show me what's on" : "Keep my place"}
           </button>
         )}
       </div>

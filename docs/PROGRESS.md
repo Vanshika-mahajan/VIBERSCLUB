@@ -1513,3 +1513,14 @@ ARPIT asked what someone who taps "Just looking around" sees. It showed a trip t
 Files: features/placefirst/Looking.tsx (new), PlaceFirst.tsx, phone/PhoneClub.tsx, phone/trip.ts (peek), bar/BarHome.tsx (looker tab names), lib/demo/dateGate.ts, store.ts, plans.ts. /home unchanged.
 Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first 80 passed (2 skipped).
 Next: ARPIT's verdict.
+
+## 2026-12-22: No place picked, discover first (place-first demo, /preview/place)
+
+ARPIT: with no location the interface wasn't doing its job; a new Viber should first discover what's up (FOMO). Plan doc: https://claude.ai/artifact/1Tjo387A6eT4SBm34zUzqd. ARPIT: rename to "Show me what's on" (yes), FOMO strength left to us (medium).
+- Start screen: "Show me what's on" replaces "Just looking around" and is remembered, so the start doesn't come back until they tap Pick a place or something that needs a place.
+- Home: Your trip becomes Discover (Happening now, Plans around the club, Where the club is, Vibers like you, Your trip); trip line "Exploring everywhere · 23 plans this weekend".
+- Where the club is: faces per place and a Busy tag. Posters show "2 spots left" when nearly full.
+- Vibers: On your dates becomes Popular now (a Pick a place nudge, then Vibers like you).
+- Today: boarding pass goes to Anywhere, trip squad says the crew starts with one plan, Memories shows "You missed this one" from the club's last plan.
+Not done: Quick plans place chips (its sample plans are all Manali), Chats empty state (the demo inbox has sample chats).
+Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home 94 passed, 2 failed (the known "API OK" that needs the backend).

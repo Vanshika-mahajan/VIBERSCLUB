@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { trip } from "@/features/phone/trip";
 import { usePlaceFirst } from "./PlaceFirst";
 import s from "./placefirst.module.css";
@@ -24,27 +24,31 @@ export const planTown: Record<string, string> = {
 
 /** busiest first; the places list in trip.ts stays the source of names */
 export const around = [
-  { place: "Manali", n: 14, line: "Snow, cafés, a bonfire most nights" },
-  { place: "Arambol, Goa", n: 11, line: "Sunsets with an audience" },
-  { place: "Kasol", n: 7, line: "River, trails, long breakfasts" },
-  { place: "Rishikesh", n: 6, line: "Rafting by day, aarti by night" },
-  { place: "Hampi", n: 4, line: "Boulders and bicycles" },
-  { place: "Spiti", n: 3, line: "Far. Worth it." },
+  { place: "Manali", n: 14, plans: 9, line: "Snow, cafés, a bonfire most nights", faces: ["tara", "kabir", "ira"] },
+  { place: "Arambol, Goa", n: 11, plans: 6, line: "Sunsets with an audience", faces: ["rohan", "jas", "zara"] },
+  { place: "Kasol", n: 7, plans: 4, line: "River, trails, long breakfasts", faces: ["nikhil", "sana"] },
+  { place: "Rishikesh", n: 6, plans: 2, line: "Rafting by day, aarti by night", faces: ["dev", "leela"] },
+  { place: "Hampi", n: 4, plans: 1, line: "Boulders and bicycles", faces: ["arjun"] },
+  { place: "Spiti", n: 3, plans: 1, line: "Far. Worth it.", faces: ["omar"] },
 ];
 
 /** Who's in town, for someone with no place: where the club is this week */
-export function ClubAround() {
+export function ClubAround({ faces }: { faces?: (ids: string[]) => ReactNode }) {
   return (
     <section id="ph-vibers" className={s.around} aria-labelledby="pf-around-h">
       <h2 id="pf-around-h">Where the club is this week</h2>
       <p className={s.aroundSub}>Tap a place to see who&apos;s there.</p>
       <ul>
-        {around.map((a) => (
+        {around.map((a, i) => (
           <li key={a.place}>
             <button type="button" onClick={() => trip.setPlace(a.place)}>
               <span>
-                <b>{a.place}</b>
+                <b>
+                  {a.place}
+                  {i === 0 && <em className={s.busy}>Busy</em>}
+                </b>
                 <small>{a.line}</small>
+                {faces && <span className={s.aroundFaces}>{faces(a.faces)}</span>}
               </span>
               <span className={s.aroundN}>
                 {a.n}
