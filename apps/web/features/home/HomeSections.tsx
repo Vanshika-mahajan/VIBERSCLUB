@@ -26,6 +26,8 @@ import { usePhone } from "@/features/phone/phone";
 import { LiveClub } from "@/features/live/LiveClub";
 import { useDaily } from "@/features/daily/daily";
 import { TodayInTheClub } from "@/features/daily/Today";
+import { useStep } from "@/features/daily/NextDemo";
+import { TripSoFar } from "@/features/trip/TripSoFar";
 import { OPEN_TAB } from "./tabs/sections";
 import { areas, interestById } from "@/lib/taxonomy";
 
@@ -55,6 +57,8 @@ export function HomeSections({
   const polish = usePolish();
   const todayOn = useDaily();
   const phoneOn = usePhone();
+  // step 9 (demo): the pass comes back into Your trip, even beside Today in the club
+  const filled = useStep(9);
   const open = (id: HomePart, n: string, title: string, img: string, y: number) =>
     opener ? opener(id, n, title) : <Chapter n={n} title={title} img={img} y={y} />;
   const me = useDemo((s) => s.me);
@@ -109,7 +113,7 @@ export function HomeSections({
         {/* /preview only: Live club, what is happening in the club right now (2026-12-19) */}
         {/* /preview/daily only: three new things every day (2026-12-19) */}
         {/* /preview/phone only: the phone templates on top, every feature below (ARPIT, 2026-12-20) */}
-        {phoneOn && <PhoneTop pass={!todayOn} />}
+        {phoneOn && <PhoneTop pass={!todayOn || filled} />}
         <Block id="today">
         {todayOn && <TodayInTheClub />}
         <Block id="t-live">
@@ -312,15 +316,18 @@ function Card({ n, title, id, tone, line, className = "", children }: { n: strin
 function YourTrip() {
   const me = useDemo((st) => st.me);
   const tidy = useDaily(); // /preview/daily drops filler lines (ARPIT, 2026-12-20)
-  const where = useTripFacts().where;
+  const facts = useTripFacts();
+  const where = facts.where;
+  const filled = useStep(9);
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3 md:gap-8 md:p-6">
+      {filled && <TripSoFar />}
       <fieldset>
         <legend className="text-sm font-semibold">{where ? `When are you in ${where}?` : "When are you travelling?"}</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">
           <label className="min-w-0 text-sm">
             <span className="block text-muted">Arriving</span>
-            <input type="date" className="field mt-1" value={me.dateFrom} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
+            <input id="trip-from" type="date" className="field mt-1" value={me.dateFrom} onChange={(e) => actions.updateMe({ dateFrom: e.target.value })} />
           </label>
           <label className="min-w-0 text-sm">
             <span className="block text-muted">Leaving</span>
@@ -332,7 +339,7 @@ function YourTrip() {
       <WhoJoins />
       <div className="flex flex-col justify-end gap-2">
         <button type="button" className="btn w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "vibers-like-you" }))}>
-          See who&apos;s here on my dates <span className="arrow" aria-hidden="true">→</span>
+          {filled && !facts.hasDates ? `See who's into ${where || "the club"}` : <>See who&apos;s here on my dates</>} <span className="arrow" aria-hidden="true">→</span>
         </button>
         <button type="button" className="btn-ghost w-full" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_TAB, { detail: "plans" }))}>
           Post or join a plan

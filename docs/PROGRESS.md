@@ -1618,3 +1618,11 @@ Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo, di
 
 NextDemo's context now defaults to DEMO_STEP, so /home and /preview/home are the same until the next round; PARKED extras (Ask Vibey, Why this one, catch-up, Mela spread) stay off. e2e/discover.spec joins Momos through the Find a group card when Momos leads.
 Tests: unit 138/138, typecheck OK; full e2e 197 passed, 10 failed: all known (entry door tests, "API OK", "a woman's plan needs her approval") plus discover's join test, fixed and now 9/9.
+
+## 2026-12-24 evening: chat as before, Show all scrolls, Your trip filled in (demo)
+
+- /home: Home's Group chat tab shows the full chat again; sending a message there moves it into Chats › Group chat (WhatsApp-style).
+- /home: every "Show all" on Vibers (On your dates, Anywhere) opens the whole list as a two-column grid you scroll down, not a longer sideways rail.
+- /preview/home only (step 9, `NextDemo.tsx`, `LIVE_STEP` 8 stays on /home): Your trip filled in. The boarding pass is back in the Your trip part; the trip card opens with "Your trip so far" (Where, When, Plans, Group chat, each with its next move; `features/trip/TripSoFar.tsx`); "See who's into Manali" when there are no dates; "Every plan in Manali" under the plan posters.
+- Tests: typecheck OK, lint 0 errors; e2e sweep, discover, home, demo, home-v2: 135 passed, 2 failed (the known "API OK", needs the backend).
+- Next: ARPIT reviews /preview/home before step 9 goes to /home.

@@ -157,7 +157,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         {onDates.length === 0 ? (
           <Empty>Nobody on these dates yet. Try wider dates.</Empty>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4" data-all={all || undefined}>
             {(all ? onDates : onDates.slice(0, 12)).map(({ v, stay, overlap, shared, starter }) => (
               <PersonCard
                 key={v.id}
@@ -207,7 +207,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         {!today ? null : likeYou.length === 0 ? (
           <Empty>Add a few interests to your vibe and the people who share them show up here.</Empty>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4" data-all={allLike || undefined}>
             {(allLike ? likeYou : likeYou.slice(0, 8)).map(({ v, shared }) => (
               <PersonCard key={v.id} v={v} line={`${v.status === "local" ? "Local" : "Traveller"} · ${areas[v.area].label} · ${shared.length} in common`} shared={shared} />
             ))}
@@ -245,7 +245,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         {onDates.length === 0 ? (
           <Empty>Nobody on these dates yet. Try wider dates.</Empty>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4" data-all={all || undefined}>
             {(all ? onDates : onDates.slice(0, 12)).map(({ v, stay, overlap, shared, starter }) => (
               <PersonCard
                 key={v.id}
@@ -291,7 +291,7 @@ export function OnYourDates({ inline = false }: { inline?: boolean } = {}) {
         {!today ? null : likeYou.length === 0 ? (
           <Empty>Add a few interests to your vibe and the people who share them show up here.</Empty>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4" data-all={allLike || undefined}>
             {(allLike ? likeYou : likeYou.slice(0, 8)).map(({ v, shared }) => (
               <PersonCard key={v.id} v={v} line={`${v.status === "local" ? "Local" : "Traveller"} · ${areas[v.area].label} · ${shared.length} in common`} shared={shared} />
             ))}

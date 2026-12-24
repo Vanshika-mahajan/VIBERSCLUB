@@ -97,6 +97,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
   const facts = useTripFacts();
   const pfWhere = facts.where;
   const looking = facts.looking;
+  const more = useStep(9);
   const pfSub = facts.hasDates
     ? `${new Date(`${me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to ${new Date(`${me.dateTo || me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, solo for now`
     : pf?.mood === "here"
@@ -201,6 +202,12 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                 </button>
               ))}
             </div>
+            {/* step 9 (demo): the posters lead on to the rest, so the part doesn't stop dead */}
+            {more && (
+              <button type="button" className={`btn-ghost ${s.morePlans}`} onClick={() => dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }))}>
+                {looking ? "Every plan in the club" : `Every plan in ${pfWhere}`} <span className="arrow" aria-hidden="true">→</span>
+              </button>
+            )}
           </section>
 
           </Block>
@@ -389,7 +396,9 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
 /** on a phone's Home tabs, a door to the chat in Chats; everywhere else the chat itself */
 function GroupDoorOr({ onOpen }: { onOpen: (v: Viber) => void }) {
   const door = useContext(ChatDoor);
-  return door ? <GroupDoor /> : <GroupChat onOpen={onOpen} />;
+  // ARPIT (2026-12-24 8:48 PM IST): Home shows the chat as it was; a message typed there opens the chat in Chats
+  const handoff = useNextDemo();
+  return door && !handoff ? <GroupDoor /> : <GroupChat onOpen={onOpen} />;
 }
 
 function GroupDoor() {
@@ -507,12 +516,22 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
     (x) => !sent.includes(x),
   );
 
+  // on Home's tab the chat hands a message over to Chats and opens it there, like WhatsApp
+  const onHome = useContext(ChatDoor);
+  const live = useNextDemo();
+  const handoff = onHome && live;
   const say = (t: string) => {
+    if (handoff) {
+      setSent((v) => [...v, t]);
+      sayInGroupChat(t);
+      return;
+    }
     setSent((v) => [...v, t]);
     setMineFeed((v) => [...v, { kind: "msg", text: t }]);
   };
   // a message sent from Home's preview lands here (demo; chatDoor.ts)
   useEffect(() => {
+    if (handoff) return;
     const take = () => {
       const got = takeGroupMessages();
       if (got.length) {
@@ -527,7 +546,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
     take();
     addEventListener("vc:group-say", take);
     return () => removeEventListener("vc:group-say", take);
-  }, []);
+  }, [handoff]);
   const update = (id: string, f: (c: Card) => Card) => setCards((v) => v.map((c) => (c.id === id ? f(c) : c)));
   const card = (c: Card) =>
     c.kind === "ask" ? (
