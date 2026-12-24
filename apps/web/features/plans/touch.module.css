@@ -80,3 +80,51 @@
   margin: 12px 0 0;
   font-size: 0.92rem;
 }
+.skip {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  font-weight: 600;
+}
+.shot {
+  margin: 14px 0 0;
+  padding: 10px;
+  border: 1px solid var(--color-ink);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.shot figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+.shot figcaption span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--color-ink2);
+}
+.ask {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-accent-wash, var(--color-sand));
+}
+.ask > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ask .pick {
+  justify-content: center;
+  background: var(--color-ivory);
+}
+.ask .pick[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}

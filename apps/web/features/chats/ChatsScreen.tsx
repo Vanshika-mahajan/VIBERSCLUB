@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { StayInTouch } from "@/features/plans/StayInTouch";
+import { AfterTogether } from "@/features/plans/StayInTouch";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Empty, PageHeader, toast } from "@/components/ui";
@@ -368,7 +368,7 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
         <li ref={end} aria-hidden="true" />
       </ol>
       {/* after any event too: who you'd like to see again (ARPIT, 2026-12-24) */}
-      {ended && <StayInTouch id={`event-${e.id}`} people={[e.hostId, ...e.goingIds]} photo={e.photoUrl} />}
+      {ended && <AfterTogether id={`event-${e.id}`} people={[e.hostId, ...e.goingIds]} title={e.title} day={0} host={e.hostId} />}
       {ended ? (
         <p className="mt-3 rounded-[3px] border border-line2 p-3 text-center text-sm text-muted" role="status">
           This event has ended, so the chat is read only. You can delete it.

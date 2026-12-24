@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Avatar } from "@/components/ui";
 import { PlanPhoto, PlanTop } from "./GroupDay";
 import { firstName, viberById } from "@/lib/demo/people";
-import { StayInTouch } from "./StayInTouch";
-import { planPhoto } from "@/features/daily/daily";
+import { AfterTogether } from "./StayInTouch";
 import { chatFor, kindLabel, placeLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
 
 export const nameOf = (id: string) => (id === "me" ? "You" : viberById[id] ? firstName(viberById[id]) : "A Viber");
@@ -55,7 +54,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
       </ol>
 
       {/* after any plan: who you'd like to see again (ARPIT, 2026-12-24) */}
-      {status === "ended" && <StayInTouch id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} photo={planPhoto(plan)} />}
+      {status === "ended" && <AfterTogether id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} title={plan.title} day={plan.startsAt} host={plan.hostId} />}
       {status === "ended" ? (
         <p className="mt-4 rounded-[3px] border border-line2 p-3 text-center text-sm text-muted" role="status">
           The plan has ended, so this chat is closed. It disappears tomorrow.
