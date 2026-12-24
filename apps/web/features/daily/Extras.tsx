@@ -185,7 +185,7 @@ export function TableCardButton({ plan }: { plan: Plan }) {
   );
 }
 
-function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+export function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }) {
   const c = tableCode(plan);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();

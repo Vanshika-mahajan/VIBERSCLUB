@@ -1,6 +1,7 @@
 "use client";
 
 import { PARKED, useStep } from "@/features/daily/NextDemo";
+import { planActions, startOf } from "@/lib/demo/plans";
 import { ChatDoor, openGroupChat } from "./chatDoor";
 import { Block } from "@/features/bar/block";
 import Link from "next/link";
@@ -454,6 +455,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const [caught, setCaught] = useState(false);
   const demo = useStep(PARKED);
   const voteStep = useStep(6);
+  const pageStep = useStep(7);
   const [sent, setSent] = useState<string[]>([]);
   const [mineFeed, setMineFeed] = useState<({ kind: "msg"; text: string } | { kind: "card"; id: string })[]>([]);
   const [making, setMaking] = useState(false);
@@ -490,7 +492,14 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
                 setCards((v) => [...v, { kind: "ask", id, by: "me", title, need: 6, when: "", cost: 0, joined: 1, mine: false }]);
                 setMineFeed((v) => [...v, { kind: "card", id }]);
                 setPlanned((v) => [...v, c.id]);
-                toast("Posted to the group. Now people can say they're in.");
+                if (pageStep) {
+                  // step 7: the winner becomes a real plan with its own page (ARPIT's screens, 2026-12-24)
+                  const now = Date.now();
+                  let startsAt = startOf({ day: 0, time: "17:30" }, now);
+                  if (startsAt < now) startsAt = startOf({ day: 1, time: "17:30" }, now);
+                  planActions.create({ id: `vote-${c.id}-${now.toString(36)}`, kind: /sunset/i.test(c.q) ? "sunset" : "other", title, area: "old_manali", spot: leader, startsAt, durationHours: 2, spots: 8, hostId: "me", goingIds: [], sample: false });
+                  toast("It's a plan. Find it on Quick plans, under Your plans.");
+                } else toast("Posted to the group. Now people can say they're in.");
               }
         }
       />

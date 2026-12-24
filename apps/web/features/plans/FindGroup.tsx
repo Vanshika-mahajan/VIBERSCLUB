@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useStep } from "@/features/daily/NextDemo";
 import { Avatar } from "@/components/ui";
 import { planPhoto, storyLine } from "@/features/daily/daily";
 import { usePlanWhere } from "@/features/placefirst/facts";
@@ -11,7 +12,8 @@ import { type Plan, whenLabel } from "@/lib/demo/plans";
  * Step 1 of ARPIT's screens ("Find a group", 2026-12-24): the open plan with the fewest seats left, as one big
  * card above the Open plans list. The list itself stays exactly as it was.
  */
-export function FindGroup({ plan: p, left, now }: { plan: Plan; left: number; now: number }) {
+export function FindGroup({ plan: p, left, now, onMeet }: { plan: Plan; left: number; now: number; onMeet: () => void }) {
+  const seat = useStep(2);
   const planWhere = usePlanWhere();
   const faces = [p.hostId, ...p.goingIds];
   const total = p.spots;
@@ -46,9 +48,15 @@ export function FindGroup({ plan: p, left, now }: { plan: Plan; left: number; no
                 {taken} of {total}
               </span>
             </span>
-            <Link href={`/vibers/${p.hostId}`} className="btn-ghost btn-sm bg-ivory">
-              Meet them <span aria-hidden="true">↗</span>
-            </Link>
+            {seat ? (
+              <button type="button" className="btn-ghost btn-sm bg-ivory" onClick={onMeet}>
+                Meet them <span aria-hidden="true">↗</span>
+              </button>
+            ) : (
+              <Link href={`/vibers/${p.hostId}`} className="btn-ghost btn-sm bg-ivory">
+                Meet them <span aria-hidden="true">↗</span>
+              </Link>
+            )}
           </div>
         </div>
       </article>

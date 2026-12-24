@@ -2,6 +2,7 @@
 
 import { AskVibey, StayInTouch, TableCardButton } from "./Extras";
 import { PARKED, useStep } from "./NextDemo";
+import { GroupPhoto } from "@/features/plans/GroupDay";
 import { usePlanWhere } from "@/features/placefirst/facts";
 import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
@@ -309,7 +310,7 @@ function UpNext({ now }: { now: number }) {
           </Link>
         )}
       </div>
-      {said === "good" && was && <OnDemo step={8}><StayInTouch plan={was} /></OnDemo>}
+      {said === "good" && was && <OnDemo step={8}><GroupPhoto plan={was} /><StayInTouch plan={was} /></OnDemo>}
       </>
     );
   if (done)

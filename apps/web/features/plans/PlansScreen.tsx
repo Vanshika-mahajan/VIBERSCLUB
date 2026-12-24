@@ -40,6 +40,7 @@ import {
 import { useToday } from "@/lib/demo/useToday";
 import { NewPlanForm } from "./NewPlanForm";
 import { FindGroup } from "./FindGroup";
+import { GroupDaySheet } from "./GroupDay";
 import { useStep } from "@/features/daily/NextDemo";
 import { nameOf, PlanChat } from "./PlanChat";
 import { Sheet } from "./Sheet";
@@ -57,6 +58,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const [kind, setKind] = useState<PlanKind | "all">("all");
   const [composing, setComposing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [seatId, setSeatId] = useState<string | null>(null);
   const [flagSpot, setFlagSpot] = useState<string | null>(null);
   const journey = useJourney();
   // a page you leave stays mounted, so close any sheet on the way out
@@ -64,6 +66,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     () => () => {
       setComposing(false);
       setOpenId(null);
+      setSeatId(null);
       setFlagSpot(null);
     },
     [],
@@ -91,10 +94,13 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     // your area of Manali first, then nearest; nothing is hidden (2026-12-24)
     .sort((a, b) => near(a) - near(b) || a.startsAt - b.startsAt);
   const current = plans.find((p) => p.id === openId);
+  const seating = plans.find((p) => p.id === seatId);
   // step 1 of ARPIT's screens (demo only): the open plan with the fewest seats left, as one big card
   const step1 = useStep(1);
+  // plans you can join straight away come first, so the steps after it can follow
+  const needsAsk = (p: Plan) => (joinRule(genderOf(p.hostId)) === "approve" ? 1 : 0);
   const leftOf = (p: Plan) => liveSpotsLeft(spotsLeft(s, p), live.extra[p.id]);
-  const lead = step1 ? [...open].filter((p) => leftOf(p) > 0 && p.startsAt < midnight).sort((a, b) => leftOf(a) - leftOf(b) || a.startsAt - b.startsAt)[0] : undefined;
+  const lead = step1 ? [...open].filter((p) => leftOf(p) > 0 && p.startsAt < midnight).sort((a, b) => needsAsk(a) - needsAsk(b) || leftOf(a) - leftOf(b) || a.startsAt - b.startsAt)[0] : undefined;
 
   // the demo's hosts approve a request after a moment (a woman's plan: she picks who joins)
   useEffect(() => {
@@ -206,7 +212,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           ))}
         </div>
 
-        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} />}
+        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} onMeet={() => setSeatId(lead.id)} />}
         {!today ? null : open.length === 0 ? (
           <Empty>No open plans like that right now. Post one, and people nearby will see it.</Empty>
         ) : (
@@ -271,7 +277,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           ))}
         </div>
 
-        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} />}
+        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} onMeet={() => setSeatId(lead.id)} />}
         {!today ? null : open.length === 0 ? (
           <Empty>No open plans like that right now. Post one, and people nearby will see it.</Empty>
         ) : (
@@ -307,6 +313,17 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         </Sheet>
       )}
       {flagSpot !== null && <FlagSheet spot={flagSpot} onClose={() => setFlagSpot(null)} />}
+      {seating && (
+        <GroupDaySheet
+          plan={seating}
+          now={now}
+          onClose={() => setSeatId(null)}
+          onChat={() => {
+            setSeatId(null);
+            setOpenId(seating.id);
+          }}
+        />
+      )}
       {current && (
         <Sheet label={`Plan: ${current.title}`} onClose={() => setOpenId(null)}>
           <PlanChat

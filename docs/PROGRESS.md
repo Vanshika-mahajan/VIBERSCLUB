@@ -1595,3 +1595,13 @@ ARPIT: "i asked for the demo first ... move the changes suggested rn to the prev
 ARPIT: "i want to add everything one at a time and it should look planned, it should compliment with what we have today". Plan of 8 steps in the order a Viber lives them (features/daily/NextDemo.tsx, DEMO_STEP). /preview/home shows steps up to DEMO_STEP; /home shows none until ARPIT approves. The earlier extras (Ask Vibey, Why this one, catch-up) and the Mela spread are parked (PARKED), kept in code. Table card waits for step 5, Make it a plan for step 6, Stay in touch for step 8.
 Step 1 (features/plans/FindGroup.tsx): above Open plans, "Find a group": today's open plan with the fewest seats left as one big card (photo with seats left, title and time on a soft wash, one line, faces "3 of 5", Meet them opens the host's profile until step 2). That plan leaves the list below so it isn't shown twice; the list is otherwise unchanged.
 Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo: 124 passed, the known two fail ("API OK", "a woman's plan needs her approval").
+
+## 2026-12-24: steps 2 to 8 of ARPIT's screens (demo, /preview/home only)
+
+ARPIT: "complete all steps". DEMO_STEP = 8. features/plans/GroupDay.tsx + groupday.module.css:
+2 Take a seat: "Meet them" on Find a group opens the plan as a table: faces in their seats, "Your seat" empty, the host's question, Join this group (or Ask to join when the host approves). Find a group now prefers plans you can join straight away.
+3 Pick a song (three songs with ARPIT's art, restored to public/daily/), then "Same song!" or "Good pick." with a ready hello to send to the group.
+4 The plan's chat opens on "You're meeting at {spot}", 5 with "Show our table card" (and the table card on Up next).
+6 Vote together: "Make it a plan" on the trip chat poll. 7 the winner becomes a real plan under Your plans; a plan's chat starts with its photo, meet time and spot, and who's going.
+8 After "Would repeat": the group photo, then Stay in touch.
+/home shows none of it. Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo, place-first: 127 passed, the known two fail.

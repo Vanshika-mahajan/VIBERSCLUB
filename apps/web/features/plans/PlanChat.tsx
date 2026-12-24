@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Avatar } from "@/components/ui";
+import { PlanPhoto, PlanTop } from "./GroupDay";
 import { firstName, viberById } from "@/lib/demo/people";
 import { chatFor, kindLabel, placeLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
 
@@ -22,6 +23,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
 
   return (
     <div>
+      <PlanPhoto plan={plan} />
       <p className="kicker mb-2">
         {kindLabel(plan.kind)} · {placeLabel(plan)}
       </p>
@@ -38,6 +40,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
           </li>
         ))}
       </ul>
+      <PlanTop plan={plan} now={now} />
 
       <ol className="mt-5 flex max-h-[38svh] flex-col gap-2 overflow-y-auto border-t border-line pt-4" aria-label="Plan chat">
         {messages.map((m) => (

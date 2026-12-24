@@ -10,7 +10,7 @@ import { createContext, useContext, type ReactNode } from "react";
  * Earlier extras (Ask Vibey, "Why this one?") and Mela spread like the screens (html[data-demo="next"] in
  * globals.css) are parked: kept in the code, shown nowhere.
  */
-export const DEMO_STEP = 1;
+export const DEMO_STEP = 8;
 export const PARKED = 99;
 
 const NextDemo = createContext(0);
