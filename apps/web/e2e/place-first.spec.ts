@@ -24,7 +24,7 @@ test("place only, then Connect asks for dates and goes through", async ({ page }
 
   await expect(page.getByText("Manali. Going soon")).toBeVisible({ timeout: 10_000 });
   // no dates yet, so the tab names the place instead of "town" on your dates (2026-12-22)
-  await page.getByRole("tab", { name: "Who's into Manali" }).first().click();
+  // Who's into Manali sits in the same part as the plans now (ARPIT, 2026-12-24)
   await expect(page.getByRole("heading", { name: "Who's into Manali" })).toBeVisible();
 
   await page.locator("#ph-vibers ul button").first().click();

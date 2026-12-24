@@ -1626,4 +1626,5 @@ Tests: unit 138/138, typecheck OK; full e2e 197 passed, 10 failed: all known (en
 - /preview/home only (step 9, `NextDemo.tsx`, `LIVE_STEP` 8 stays on /home): Your trip filled in. The boarding pass is back in the Your trip part; the trip card opens with "Your trip so far" (Where, When, Plans, Group chat, each with its next move; `features/trip/TripSoFar.tsx`); "See who's into Manali" when there are no dates; "Every plan in Manali" under the plan posters.
 - Tests: typecheck OK, lint 0 errors; e2e sweep, discover, home, demo, home-v2: 135 passed, 2 failed (the known "API OK", needs the backend).
 - Step 9 also fills Plans you could crash on phones (`CrashMore` in PhoneClub.tsx): Filling up (3 plans, seats as dots), the Vibers in these plans, "Nothing fits? Start a plan" (opens the New plan form via `vc:new-plan`). e2e sweep, home, demo, home-v2: 126 passed, 2 failed (API OK).
-- Next: ARPIT reviews /preview/home before step 9 goes to /home.
+- LIVE on phones (ARPIT: "combine plans you could crash and whos in town", "just combine them directly to phone"): Home > Your trip has one part "Plans and people" = posters, Who's into Manali, Filling up, Nothing fits? Start a plan, Every plan in Manali. Laptop Home unchanged. e2e: 138 passed, 2 failed (API OK).
+- Next: ARPIT reviews /preview/home (pass + Your trip so far) before it goes to /home.

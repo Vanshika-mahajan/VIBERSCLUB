@@ -3,7 +3,7 @@
 import { PARKED, useNextDemo, useStep } from "@/features/daily/NextDemo";
 import { planActions, startOf } from "@/lib/demo/plans";
 import { ChatDoor, openGroupChat, sayInGroupChat, takeGroupMessages } from "./chatDoor";
-import { Block } from "@/features/bar/block";
+import { Block, useBlock } from "@/features/bar/block";
 import Link from "next/link";
 import {
   useContext,
@@ -97,7 +97,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
   const facts = useTripFacts();
   const pfWhere = facts.where;
   const looking = facts.looking;
-  const more = useStep(9);
+  const bar = useBlock() !== null;
   const pfSub = facts.hasDates
     ? `${new Date(`${me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to ${new Date(`${me.dateTo || me.dateFrom}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, solo for now`
     : pf?.mood === "here"
@@ -202,13 +202,6 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                 </button>
               ))}
             </div>
-            {/* step 9 (demo): the posters lead on to the rest, so the part doesn't stop dead */}
-            {more && <CrashMore plans={shown} joined={joined} night={night} onOpen={setPlan} />}
-            {more && (
-              <button type="button" className={`btn-ghost ${s.morePlans}`} onClick={() => dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }))}>
-                {looking ? "Every plan in the club" : `Every plan in ${pfWhere}`} <span className="arrow" aria-hidden="true">→</span>
-              </button>
-            )}
           </section>
 
           </Block>
@@ -216,6 +209,16 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           <Block id="who">
             {looking ? <ClubAround faces={(ids) => <Faces ids={ids} />} /> : <WhoIsIn onOpen={setViber} />}
           </Block>
+          {/* Plans and people, live on phones (ARPIT, 2026-12-24): after who's in town, the plans filling up and a way on, so the part doesn't stop dead */}
+          {/* phones only: the bottom bar's Home asks for blocks; a laptop's Home keeps its layout */}
+          {bar && (
+          <Block id="crash-more">
+            <CrashMore plans={shown} joined={joined} night={night} onOpen={setPlan} />
+            <button type="button" className={`btn-ghost ${s.morePlans}`} onClick={() => dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }))}>
+              {looking ? "Every plan in the club" : `Every plan in ${pfWhere}`} <span className="arrow" aria-hidden="true">→</span>
+            </button>
+          </Block>
+          )}
         </div>
 
         <aside className={s.side}>
@@ -253,12 +256,11 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
 
 /**
  * Step 9 (ARPIT, 2026-12-24, "fill Plans you could crash on phone"): under the posters, the plans about to fill
- * with their seats as dots, who you'd meet across them, and a way to start your own when nothing fits.
+ * with their seats as dots and a way to start your own when nothing fits (who's in town sits just above).
  */
 function CrashMore({ plans: list, joined, night, onOpen }: { plans: Plan[]; joined: string[]; night: boolean; onOpen: (p: Plan) => void }) {
   const left = (p: Plan) => Math.max(0, p.spots - (joined.includes(p.id) ? 1 : 0));
   const filling = [...list].filter((p) => left(p) > 0).sort((a, b) => left(a) - left(b)).slice(0, 3);
-  const people = [...new Set(list.flatMap((p) => [p.host, ...p.going]))];
   const startOne = () => {
     dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }));
     setTimeout(() => dispatchEvent(new Event("vc:new-plan")), 120);
@@ -286,12 +288,6 @@ function CrashMore({ plans: list, joined, night, onOpen }: { plans: Plan[]; join
             </li>
           ))}
         </ul>
-      </div>
-      <div className={s.fillCrowd}>
-        <Faces ids={people.slice(0, 5)} more={people.length > 5 ? people.length - 5 : undefined} />
-        <p>
-          <b>{people.length} Vibers</b> are in these plans. Most still have room for one more.
-        </p>
       </div>
       <div className={s.fillHost}>
         <div>

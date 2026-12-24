@@ -57,8 +57,10 @@ type Sub = {
   /** a place but no dates: no line may say "your dates" (ARPIT, 2026-12-22) */
   undated?: (where: string) => [string, string];
 };
-const split = (label: string, subs: Sub[], top: string[] = []) =>
+const split = (label: string, live: Sub[], top: string[] = [], demo?: Sub[]) =>
   function SplitChapter() {
+    // the newer layout when there is one (Your trip: ARPIT, 2026-12-24, "just combine them directly to phone")
+    const subs = demo ?? live;
     const way = usePartsWay() ?? "row";
     const facts = useTripFacts();
     const looking = facts.looking;
@@ -86,6 +88,12 @@ const TripSplit = split(
     { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
   ],
   ["tripbar"],
+  // ARPIT (2026-12-24, "combine plans you could crash and whos in town", then "just combine them directly to
+  // phone"): one part, plans then people, live on phones. The two separate parts above are kept, unused.
+  [
+    { id: "crash", title: "Plans and people", line: "Open plans, and who's in town.", blocks: ["crash", "who", "crash-more"], looking: ["Plans around the club", "Open plans, every place."], undated: (w) => ["Plans and people", `Open plans in ${w}, and who's into it.`] },
+    { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
+  ],
 );
 const TodaySplit = split("Parts of Today", [
   { id: "fresh", title: "Fresh today", line: "Up next, today's stranger, this or that.", blocks: ["today", "t-fresh"] },
