@@ -48,9 +48,17 @@ test("a demo profile has everything a real one will", async ({ page }) => {
 // The same features inside the real Home (ARPIT, 2026-12-09: keep my Home, add the features)
 test("Home's Quick plans: a woman's plan needs her approval", async ({ page }) => {
   await page.goto("/plans");
-  await expect(page.getByRole("switch", { name: /I approve who joins my plans/ }).first()).toBeAttached();
+  // the switch lives in the New plan sheet since 2026-12-19 (phones): on by default for a woman, off for a man
+  await page.getByRole("button", { name: /New plan/ }).first().click();
+  const sheet = page.getByRole("dialog");
+  const approve = sheet.getByRole("switch", { name: /I approve who joins my plans/ });
+  await sheet.getByRole("button", { name: "Woman", exact: true }).click();
+  await expect(approve).toBeChecked();
+  await sheet.getByRole("button", { name: "Man", exact: true }).click();
+  await expect(approve).not.toBeChecked();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Ask Lena to join/ }).click();
-  await expect(page.getByText("Waiting for Lena")).toBeVisible();
+  await expect(page.getByText("Waiting for Lena").first()).toBeVisible();
   await expect(page.getByText(/Lena approved you/)).toBeVisible({ timeout: 8000 });
 });
 
