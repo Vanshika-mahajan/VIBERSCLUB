@@ -14,6 +14,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
   const s = usePlansState();
   const [text, setText] = useState("");
   const status = planStatus(plan, now);
+  const [after, setAfter] = useState(false);
   const messages = chatFor(s, plan.id);
   const people = ["me", plan.hostId, ...plan.goingIds].filter((x, i, a) => a.indexOf(x) === i);
 
@@ -54,7 +55,13 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
       </ol>
 
       {/* after any plan: who you'd like to see again (ARPIT, 2026-12-24) */}
-      {status === "ended" && <AfterTogether id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} title={plan.title} day={plan.startsAt} host={plan.hostId} />}
+      {/* demo: see the after-plan flow before the plan has happened (ARPIT, 2026-12-24, "where is the demo") */}
+      {status !== "ended" && !after && (
+        <button type="button" className="link mt-4 text-sm" onClick={() => setAfter(true)}>
+          Demo: see it as after the plan
+        </button>
+      )}
+      {(status === "ended" || after) && <AfterTogether id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} title={plan.title} day={plan.startsAt} host={plan.hostId} />}
       {status === "ended" ? (
         <p className="mt-4 rounded-[3px] border border-line2 p-3 text-center text-sm text-muted" role="status">
           The plan has ended, so this chat is closed. It disappears tomorrow.
