@@ -1,0 +1,68 @@
+# Backend checks: run on every pull request and every push to main that touches the backend.
+# A pull request can only be merged when this passes (turn on branch protection for main
+# in GitHub: Settings > Branches > Add rule > "Require status checks to pass" > "backend").
+name: backend
+
+on:
+  pull_request:
+    paths: ["backend/**", "render.yaml", ".github/workflows/backend.yml"]
+  push:
+    branches: [main]
+    paths: ["backend/**", "render.yaml", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # Same image as docker-compose.yml: Postgres 16 with pgvector.
+        image: pgvector/pgvector:pg16
+        env:
+          # Test-only value for a throwaway database inside the CI runner. Not a secret.
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vibers_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/vibers_test
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/vibers_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install dependencies (exactly as locked)
+        run: uv sync --locked --python 3.12
+      - name: Lint
+        run: uv run ruff check .
+      - name: Formatting
+        run: uv run ruff format --check .
+      - name: Type checks
+        run: uv run mypy app tests migrations
+      - name: Tests (unit and integration, against real Postgres)
+        run: uv run pytest -q
+
+  image:
+    # Proves the image Render deploys still builds, before anything reaches main.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build -t vibers-api backend
