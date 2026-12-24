@@ -129,7 +129,7 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  background: var(--color-amber);
+  background: var(--color-badge, var(--color-amber));
   color: var(--color-on-amber);
   font-size: 12px;
   font-weight: 600;

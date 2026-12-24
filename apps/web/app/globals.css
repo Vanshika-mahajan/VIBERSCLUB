@@ -1220,6 +1220,20 @@ html[data-palette="mela"] {
   --color-accent: #9a3412; --color-warn: #9a3412;
   --color-line: rgba(42, 15, 46, 0.14); --color-line2: rgba(42, 15, 46, 0.3);
 }
+/* Mela, spread like ARPIT reference screens (2026-12-24): paper carries the page and every card (a hairline, no tan fill); marigold is only the action button and the Events slot; magenta only marks where you are (tab lines, badges, story rings); one soft pink wash picks out a block; toasts are ink */
+html[data-palette="mela"] {
+  --color-forest: #fff9ee; --color-ivy: #fff9ee; --color-almond: #fff9ee; --color-surface: #fff9ee; --color-raised: #fff9ee;
+  --color-accent-wash: #fbe3ea; --color-rose-wash: #fbe3ea; --color-mist: #fbe3ea; --color-forest-surface: #fbe3ea;
+  --color-mist-deep: #fdf0f3; --color-moss: #fdf0f3; --color-sand: #fdf0f3;
+  --color-mark: #a8285f; --color-on-mark: #fff9ee; --color-badge: #fff9ee; --color-pick: #fbe3ea; --color-on-pick: #2a0f2e;
+}
+html[data-palette="melanight"] {
+  --color-mark: #d9a1b4; --color-on-mark: #120d16; --color-badge: #f4ece4; --color-pick: #2a1f30; --color-on-pick: #f4ece4;
+}
+html[data-palette="melanight"] .vc-toast { background: #f4ece4; color: #120d16; }
+html[data-palette="mela"] .vc-toast { background: #2a0f2e; color: #fff9ee; }
+html[data-palette="mela"] :is(.vc-profile__badge, .vc-tabbar__badge) { background: #a8285f; color: #fff9ee; }
+html[data-palette="melanight"] :is(.vc-profile__badge, .vc-tabbar__badge) { background: #d9a1b4; color: #120d16; }
 /* Mint and Tangerine: cool paper, deep teal ink, mint, tangerine action */
 html[data-palette="mint"] {
   --color-ivory: #f5f7f2; --color-canvas: #f5f7f2; --color-butter: #f5f7f2; --color-vanilla: #f5f7f2;

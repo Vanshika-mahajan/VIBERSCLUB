@@ -79,7 +79,7 @@
   right: 8px;
   bottom: -1px;
   height: 3px;
-  background: var(--color-amber);
+  background: var(--color-mark, var(--color-amber));
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 0.35s cubic-bezier(0.62, 0, 0.22, 1);

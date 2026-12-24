@@ -99,7 +99,7 @@
   height: 70px;
   padding: 3px;
   border-radius: 50%;
-  background: conic-gradient(var(--color-amber), var(--color-sage), var(--color-amber));
+  background: conic-gradient(var(--color-mark, var(--color-amber)), var(--color-sage), var(--color-mark, var(--color-amber)));
 }
 .ring img {
   width: 100%;
@@ -476,8 +476,8 @@ a.upGo {
   cursor: default;
 }
 .left {
-  background: var(--color-amber);
-  color: var(--color-on-amber);
+  background: var(--color-pick, var(--color-amber));
+  color: var(--color-on-pick, var(--color-on-amber));
 }
 .right {
   background: var(--color-espresso);
@@ -690,7 +690,7 @@ a.upGo {
   border: 1.5px solid var(--color-espresso);
 }
 .dots i.on {
-  background: var(--color-amber);
+  background: var(--color-mark, var(--color-amber));
   border-color: var(--color-amber);
 }
 .barcode {

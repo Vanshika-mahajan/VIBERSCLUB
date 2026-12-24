@@ -60,7 +60,7 @@
   color: var(--color-ink);
 }
 .item[aria-current="page"] .label {
-  box-shadow: inset 0 -2px 0 var(--color-amber);
+  box-shadow: inset 0 -2px 0 var(--color-mark, var(--color-amber));
   padding-bottom: 3px;
 }
 .item:active .icon {
@@ -101,8 +101,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--color-amber);
-  color: var(--color-on-amber);
+  background: var(--color-mark, var(--color-amber));
+  color: var(--color-on-mark, var(--color-on-amber));
   font: 700 11px/18px var(--font-sans);
   text-align: center;
 }

@@ -27,7 +27,7 @@
 .tick {
   width: 7px;
   height: 7px;
-  background: var(--color-amber);
+  background: var(--color-mark, var(--color-amber));
   animation: tick 1s steps(2, jump-none) infinite;
 }
 @keyframes tick {
