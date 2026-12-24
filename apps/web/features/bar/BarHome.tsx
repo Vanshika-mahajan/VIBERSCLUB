@@ -91,7 +91,7 @@ const TripSplit = split(
   // ARPIT (2026-12-24, "combine plans you could crash and whos in town", then "just combine them directly to
   // phone"): one part, plans then people, live on phones. The two separate parts above are kept, unused.
   [
-    { id: "crash", title: "Plans and people", line: "Open plans, and who's in town.", blocks: ["crash", "who", "crash-more"], looking: ["Plans around the club", "Open plans, every place."], undated: (w) => ["Plans and people", `Open plans in ${w}, and who's into it.`] },
+    { id: "crash", title: "What's on, who's in", line: "Open plans, and who's in town.", blocks: ["crash", "who", "crash-more"], looking: ["Plans around the club", "Open plans, every place."], undated: (w) => ["What's on, who's in", `Open plans in ${w}, and who's into it.`] },
     { id: "trip", title: "Your trip", line: "Your pass, your vibe, your people.", blocks: ["trip"] },
   ],
 );
