@@ -1,8 +1,8 @@
 "use client";
 
-import { PARKED, useStep } from "@/features/daily/NextDemo";
+import { PARKED, useNextDemo, useStep } from "@/features/daily/NextDemo";
 import { planActions, startOf } from "@/lib/demo/plans";
-import { ChatDoor, openGroupChat } from "./chatDoor";
+import { ChatDoor, openGroupChat, sayInGroupChat, takeGroupMessages } from "./chatDoor";
 import { Block } from "@/features/bar/block";
 import Link from "next/link";
 import {
@@ -396,6 +396,44 @@ function GroupDoor() {
   const trip = useTrip();
   const place = (trip?.place || "Manali").split(",")[0];
   const last = groupLines.at(-1)!;
+  const preview = useNextDemo();
+  const [draft, setDraft] = useState("");
+  if (preview)
+    // the demo: a live preview of the chat; sending opens the chat in Chats with the message in it, like WhatsApp
+    return (
+      <section className={s.nudge} aria-label={`${place} group chat`}>
+        <Faces ids={vibers.slice(0, 4).map((v) => v.id)} more={20} />
+        <b>{place} group chat · 24 Vibers on your dates</b>
+        <ol className="grid w-full gap-1.5" aria-label="Latest messages">
+          {groupLines.slice(-3).map((l, i) => (
+            <li key={i} className="text-[14px]">
+              <b>{byId(l.from).name}</b> {l.text}
+            </li>
+          ))}
+        </ol>
+        <form
+          className="flex w-full gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const t = draft.trim();
+            if (!t) return;
+            setDraft("");
+            sayInGroupChat(t);
+          }}
+        >
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Message the group</span>
+            <input className="field" value={draft} maxLength={500} placeholder="Message the group" onChange={(e) => setDraft(e.target.value)} />
+          </label>
+          <button type="submit" className="btn" disabled={!draft.trim()}>
+            Send
+          </button>
+        </form>
+        <button type="button" className="link text-sm" onClick={openGroupChat}>
+          Open the group chat
+        </button>
+      </section>
+    );
   return (
     <section className={s.nudge} aria-label={`${place} group chat`}>
       <Faces ids={vibers.slice(0, 4).map((v) => v.id)} more={20} />
@@ -473,6 +511,23 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
     setSent((v) => [...v, t]);
     setMineFeed((v) => [...v, { kind: "msg", text: t }]);
   };
+  // a message sent from Home's preview lands here (demo; chatDoor.ts)
+  useEffect(() => {
+    const take = () => {
+      const got = takeGroupMessages();
+      if (got.length) {
+        setSent((v) => [...v, ...got]);
+        setMineFeed((v) => [...v, ...got.map((text) => ({ kind: "msg" as const, text }))]);
+        // like WhatsApp: the chat opens at your message, just above the box
+        setTimeout(() => {
+          document.getElementById("group-compose")?.scrollIntoView({ block: "end" });
+        }, 350);
+      }
+    };
+    take();
+    addEventListener("vc:group-say", take);
+    return () => removeEventListener("vc:group-say", take);
+  }, []);
   const update = (id: string, f: (c: Card) => Card) => setCards((v) => v.map((c) => (c.id === id ? f(c) : c)));
   const card = (c: Card) =>
     c.kind === "ask" ? (
@@ -640,6 +695,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
               />
             )}
             <form
+              id="group-compose"
               className={s.compose}
               onSubmit={(e) => {
                 e.preventDefault();

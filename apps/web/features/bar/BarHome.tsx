@@ -10,6 +10,7 @@ import { HomeMore } from "@/features/home/HomeMore";
 import { TabOpener } from "@/features/home/tabs/HomeTabs";
 import { Notes } from "@/features/inbox/Inbox";
 import { ChatsScreen } from "@/features/chats/ChatsScreen";
+import { PlanGroupRows } from "@/features/plans/PlanGroupRows";
 import { ChatDoor } from "@/features/phone/chatDoor";
 import { TripGroupRow } from "@/features/phone/PhoneClub";
 import { EventsPage } from "@/features/club/EventsPage";
@@ -265,7 +266,18 @@ function ChatOnHome() {
   );
 }
 function ChatsTab() {
-  return <ChatsScreen embedded inHome pinned={<TripGroupRow />} />;
+  return (
+    <ChatsScreen
+      embedded
+      inHome
+      pinned={
+        <>
+          <TripGroupRow />
+          <PlanGroupRows />
+        </>
+      }
+    />
+  );
 }
 /** someone just looking still gets the chat they asked for (a "Message" tap elsewhere) */
 function QuietOrChat() {

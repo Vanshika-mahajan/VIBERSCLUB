@@ -97,6 +97,7 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const seating = plans.find((p) => p.id === seatId);
   // step 1 of ARPIT's screens (demo only): the open plan with the fewest seats left, as one big card
   const step1 = useStep(1);
+  const chatDemo = useStep(1);
   // plans you can join straight away come first, so the steps after it can follow
   const needsAsk = (p: Plan) => (joinRule(genderOf(p.hostId)) === "approve" ? 1 : 0);
   const leftOf = (p: Plan) => liveSpotsLeft(spotsLeft(s, p), live.extra[p.id]);
@@ -110,11 +111,16 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
         const p = allPlans(s, Date.now(), true).find((x) => x.id === id);
         planActions.join(id);
         journeyActions.clearAsk(id);
-        if (p && viberById[p.hostId]) toast(`${firstName(viberById[p.hostId])} approved you. You're in ${p.title}.`);
+        if (p && viberById[p.hostId])
+          toast(
+            `${firstName(viberById[p.hostId])} approved you. You're in ${p.title}.`,
+            // the demo: the approval opens the plan's chat in one tap (ARPIT, 2026-12-24)
+            chatDemo ? { label: "Open the chat", run: () => setOpenId(id) } : undefined,
+          );
       }
     }, 3500);
     return () => clearTimeout(t);
-  }, [journey.asked, s]);
+  }, [journey.asked, s, chatDemo]);
 
   const towns = ["all", ...new Set(plans.map((p) => p.place ?? "Manali"))];
   // one place open (Manali first, 2026-12-24): no row of one chip

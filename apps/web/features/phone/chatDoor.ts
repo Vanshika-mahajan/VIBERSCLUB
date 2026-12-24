@@ -13,3 +13,21 @@ export function openGroupChat() {
   dispatchEvent(new CustomEvent("vc:open-tab", { detail: "group-chat" }));
   here?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/*
+ * ARPIT (2026-12-24, demo first): "whenever a person sends a message in the chat preview showing in group chat
+ * in home then it automatically closes the preview and opens into chats, just like a whatsapp group chat".
+ * A message typed in Home's preview waits here until the chat in Chats picks it up.
+ */
+let waiting: string[] = [];
+export function sayInGroupChat(text: string) {
+  waiting = [...waiting, text];
+  dispatchEvent(new Event("vc:group-say"));
+  openGroupChat();
+}
+/** the chat in Chats takes every waiting message, once */
+export function takeGroupMessages(): string[] {
+  const out = waiting;
+  waiting = [];
+  return out;
+}

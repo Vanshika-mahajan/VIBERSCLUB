@@ -124,19 +124,21 @@ export function Toggle({ label, hint, checked, onChange }: { label: string; hint
 }
 
 /* ---------- toasts ---------- */
-type Toast = { id: number; text: string };
+type ToastAction = { label: string; run: () => void };
+type Toast = { id: number; text: string; action?: ToastAction };
 let toasts: Toast[] = [];
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
-export function toast(text: string) {
+/** a short note at the foot of the screen; with an action it stays longer and carries one button */
+export function toast(text: string, action?: ToastAction) {
   const id = Date.now() + Math.random();
-  toasts = [...toasts.slice(-2), { id, text }];
+  toasts = [...toasts.slice(-2), { id, text, action }];
   emit();
   setTimeout(() => {
     toasts = toasts.filter((t) => t.id !== id);
     emit();
-  }, 3800);
+  }, action ? 7000 : 3800);
 }
 
 const empty: Toast[] = [];
@@ -152,8 +154,21 @@ export function Toaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[90] mx-auto grid w-[min(520px,92vw)] gap-2 md:bottom-6">
       {list.map((t) => (
-        <div key={t.id} className="vc-toast rounded-[2px] bg-brand px-4 py-3 text-sm font-medium text-on-cta">
-          {t.text}
+        <div key={t.id} className="vc-toast flex items-center justify-between gap-3 rounded-[2px] bg-brand px-4 py-3 text-sm font-medium text-on-cta">
+          <span>{t.text}</span>
+          {t.action && (
+            <button
+              type="button"
+              className="pointer-events-auto shrink-0 border border-current px-3 py-1.5 text-[0.82rem] font-semibold"
+              onClick={() => {
+                t.action!.run();
+                toasts = toasts.filter((x) => x.id !== t.id);
+                emit();
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

@@ -1605,3 +1605,11 @@ ARPIT: "complete all steps". DEMO_STEP = 8. features/plans/GroupDay.tsx + groupd
 6 Vote together: "Make it a plan" on the trip chat poll. 7 the winner becomes a real plan under Your plans; a plan's chat starts with its photo, meet time and spot, and who's going.
 8 After "Would repeat": the group photo, then Stay in touch.
 /home shows none of it. Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo, place-first: 127 passed, the known two fail.
+
+## 2026-12-24: group chats like WhatsApp (demo, /preview/home only)
+
+ARPIT (via the place-first thread): sending a message in Home's group chat preview should close the preview and open the chat in Chats; every plan you join should have its group chat in Chats; an approval to join should come with an option to open the chat.
+- Home's Group chat tab shows the last three messages and a message box; Send carries the message into the group chat in Chats (chatDoor.ts sayInGroupChat/takeGroupMessages) and opens it at your message.
+- Chats lists a row for every plan you're in (features/plans/PlanGroupRows.tsx), under the trip's group chat; a row opens the plan's chat.
+- toast() takes an optional action; a host's approval says "Open the chat", which opens that plan's chat.
+Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo, discover: 132 passed, the known two fail, /preview/bar/app flaked once (6/6 on repeat).
