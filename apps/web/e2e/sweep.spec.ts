@@ -23,7 +23,7 @@ const routes = [
   "/vibers/meera-kapoor",
   "/universe",
   "/plans",
-  "/preview", "/preview/home", "/preview/daily", "/preview/layouts", "/phone", "/preview/phone", "/preview/phone/app", "/preview/bar", "/preview/bar/app", "/preview/place", "/preview/place/phone", "/people/jas", "/people/kabir", "/preview/tabs", "/preview/profile", "/preview/profile/settings", "/preview/profile-v2", "/preview/profile-v2/letter", "/preview/profile-v2/split", "/preview/profile-v2/album",
+  "/preview", "/preview/home", "/preview/home/phone", "/preview/daily", "/preview/layouts", "/phone", "/preview/phone", "/preview/phone/app", "/preview/bar", "/preview/bar/app", "/preview/place", "/preview/place/phone", "/people/jas", "/people/kabir", "/preview/tabs", "/preview/profile", "/preview/profile/settings", "/preview/profile-v2", "/preview/profile-v2/letter", "/preview/profile-v2/split", "/preview/profile-v2/album",
   "/home-v2",
   "/home-v2/vibers/lena-fischer",
   "/palette-preview",
