@@ -4,8 +4,10 @@ from pydantic import ValidationError
 from app.core.config import Settings
 
 
-def test_accepts_asyncpg_url() -> None:
-    settings = Settings(database_url="postgresql+asyncpg://u:p@localhost:5432/db")
+def test_accepts_asyncpg_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Ignore APP_ENV from the shell, CI or a local .env, so this checks the real default.
+    monkeypatch.delenv("APP_ENV", raising=False)
+    settings = Settings(_env_file=None, database_url="postgresql+asyncpg://u:p@localhost:5432/db")
     assert settings.app_env == "local"
 
 

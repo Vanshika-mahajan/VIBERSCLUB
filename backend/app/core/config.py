@@ -19,9 +19,21 @@ class Settings(BaseSettings):
     # SQLAlchemy URL using the asyncpg driver, e.g.
     # postgresql+asyncpg://postgres:postgres@localhost:5432/vibers
     database_url: str
+    # Connections each API process keeps open. Supabase's pooler limits the total,
+    # so keep pool size plus overflow small and multiply by the number of copies.
+    database_pool_size: int = 5
+    database_max_overflow: int = 5
+    # Any single query slower than this is cancelled, so one slow query cannot jam
+    # every connection. 0 means no limit.
+    database_statement_timeout_ms: int = 15_000
 
     # Comma-separated list of website origins allowed to call the API from a browser.
     cors_allowed_origins: str = "http://localhost:3000"
+
+    # Sentry error reporting. Empty means off (local development and tests).
+    sentry_dsn: str | None = None
+    # Share of requests whose timing is recorded for performance views (0 to 1).
+    sentry_traces_sample_rate: float = 0.0
 
     @property
     def cors_origins(self) -> list[str]:
