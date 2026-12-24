@@ -98,8 +98,8 @@ const TripSplit = split(
 const TodaySplit = split("Parts of Today", [
   { id: "fresh", title: "Fresh today", line: "Up next, today's stranger, this or that.", blocks: ["today", "t-fresh"] },
   { id: "live", title: "Happening now", line: "Plans starting as you read this.", blocks: ["today", "t-live"] },
-  { id: "play", title: "Play", line: "Swipe plans, the club map.", blocks: ["today", "t-play"] },
-  { id: "crew", title: "Your crew", line: "Trip squad and stamps.", blocks: ["today", "t-crew"] },
+  // Your crew sits under Play (ARPIT, 2026-12-24, "combine your crew with play under play tab")
+  { id: "play", title: "Play", line: "Swipe plans, the club map, your crew.", blocks: ["today", "t-play", "t-crew"] },
   { id: "memories", title: "Memories", line: "The polaroid wall.", blocks: ["today", "t-memories"] },
 ]);
 

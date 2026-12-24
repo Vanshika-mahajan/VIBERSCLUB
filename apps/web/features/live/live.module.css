@@ -250,3 +250,12 @@
     display: none;
   }
 }
+/* the plan's photo across the top of its card (ARPIT, 2026-12-24) */
+.photo {
+  display: block;
+  margin: -14px -14px 12px;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--color-espresso);
+}

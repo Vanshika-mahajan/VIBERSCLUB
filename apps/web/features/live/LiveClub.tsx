@@ -12,6 +12,7 @@ import { joinRule } from "@/lib/demo/trust";
 import { useDemo } from "@/lib/demo/store";
 import { playSound } from "@/lib/sound";
 import { agoShort, liveSpotsLeft, startsIn, useLive, useLiveRunner, useNow, useSoonPlans } from "./live";
+import { planPhoto } from "@/features/daily/daily";
 import l from "./live.module.css";
 
 /**
@@ -124,6 +125,8 @@ function LiveCard({ plan: p, now }: { plan: Plan; now: number }) {
 
   return (
     <li id={`live-${p.id}`} className={l.card} data-in={mine ? "" : undefined}>
+      {/* the plan's own photo on top (ARPIT, 2026-12-24, "add photos here") */}
+      <span className={l.photo} style={{ backgroundImage: `url(${planPhoto(p)})` }} aria-hidden="true" />
       <p className={l.when}>
         <span>{startsIn(p, clock || now)}</span>
         <span className={l.kind}>
