@@ -5,10 +5,10 @@ name: backend
 
 on:
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "render.yaml", ".github/workflows/backend.yml"]
   push:
     branches: [main]
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "render.yaml", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read
@@ -58,3 +58,11 @@ jobs:
         run: uv run mypy app tests migrations
       - name: Tests (unit and integration, against real Postgres)
         run: uv run pytest -q
+
+  image:
+    # Proves the image Render deploys still builds, before anything reaches main.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build -t vibers-api backend
