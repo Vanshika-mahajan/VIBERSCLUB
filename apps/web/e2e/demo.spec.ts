@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { lookAroundFirst } from "./trip";
 
 test.beforeEach(async ({ page }) => {
   // sample photos come from a CDN; keep tests independent of the network
   await page.route("**/images.pexels.com/**", (r) => r.abort());
+  // a phone's "Message" opens Home's Chats tab, under the start on a first visit (2026-12-24)
+  await lookAroundFirst(page);
 });
 
 test("the pitch journey: vibe → discover → connect → chat → RSVP", async ({ page, isMobile }) => {
@@ -63,10 +66,12 @@ test("host an event, then find it on Events", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Sunset at Lamadugh/ })).toBeVisible();
 });
 
-test("block someone from a chat and they disappear", async ({ page }) => {
+test("block someone from a chat and they disappear", async ({ page }, info) => {
   await page.goto("/chats?with=tashi");
   await page.getByRole("button", { name: "Block" }).click();
   await page.getByRole("button", { name: "Confirm block" }).click();
-  await expect(page.getByRole("heading", { name: "What's new", level: 1 })).toBeVisible();
+  // a phone shows the list in Home's Chats tab (2026-12-24)
+  if (info.project.name === "phone") await expect(page.getByRole("tab", { name: /^Chats \(/ })).toBeVisible();
+  else await expect(page.getByRole("heading", { name: "What's new", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: /Tashi/ })).toHaveCount(0);
 });

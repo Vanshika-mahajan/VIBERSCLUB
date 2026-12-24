@@ -8,7 +8,10 @@ import { BubbleChatIcon, CampfireIcon, Home01Icon, Ticket01Icon, UserGroupIcon }
 import { HomeSections } from "@/features/home/HomeSections";
 import { HomeMore } from "@/features/home/HomeMore";
 import { TabOpener } from "@/features/home/tabs/HomeTabs";
-import { Inbox } from "@/features/inbox/Inbox";
+import { Notes } from "@/features/inbox/Inbox";
+import { ChatsScreen } from "@/features/chats/ChatsScreen";
+import { ChatDoor } from "@/features/phone/chatDoor";
+import { TripGroupRow } from "@/features/phone/PhoneClub";
 import { EventsPage } from "@/features/club/EventsPage";
 import { PartsWay, usePartsWay, WayParts } from "@/features/blocks/ways";
 import { useBellCount } from "@/components/TopBar";
@@ -198,7 +201,8 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
         looking: { label: "Discover", body: DiscoverSplit },
       },
       { id: "today", label: "Today", body: TodaySplit },
-      { id: "chat", label: "Group chat", body: vibe("chat") },
+      // a door to the chat, which opens in Chats (ARPIT, 2026-12-24: "chats should be the tab")
+      { id: "chat", label: "Group chat", body: ChatOnHome },
       { id: "safe", label: "Stay safe", body: () => <HomeMore only="safe" opener={opener} /> },
     ],
   },
@@ -242,12 +246,39 @@ const SLOTS: { id: Slot; label: string; tabs: Tab[] }[] = [
     id: "chats",
     label: "Chats",
     tabs: [
-      { id: "inbox", label: "Chats", body: () => <Inbox />, looking: { label: "Chats", body: QuietInbox } },
-      // the trip group chat lives here too, as well as on Home (ARPIT, 2026-12-22)
+      // chats open right here; the trip's group chat leads the list (ARPIT, 2026-12-24)
+      { id: "inbox", label: "Chats", body: ChatsTab, looking: { label: "Chats", body: QuietOrChat } },
+      // the trip group chat lives here (ARPIT, 2026-12-22); Home's tab opens it
       { id: "group", label: "Group chat", body: vibe("chat") },
+      // what used to open first under Chats, now a tab of its own (nothing removed)
+      { id: "notes", label: "Notifications", body: NotesTab },
     ],
   },
 ];
+
+const ChatVibe = vibe("chat");
+function ChatOnHome() {
+  return (
+    <ChatDoor.Provider value>
+      <ChatVibe />
+    </ChatDoor.Provider>
+  );
+}
+function ChatsTab() {
+  return <ChatsScreen embedded inHome pinned={<TripGroupRow />} />;
+}
+/** someone just looking still gets the chat they asked for (a "Message" tap elsewhere) */
+function QuietOrChat() {
+  const [asked] = useState(() => typeof window !== "undefined" && !!sessionStorage.getItem("vc:open-chat"));
+  return asked ? <ChatsTab /> : <QuietInbox />;
+}
+function NotesTab() {
+  return (
+    <div className="vc-inbox max-w-2xl">
+      <Notes />
+    </div>
+  );
+}
 
 const ICON = { home: Home01Icon, plans: CampfireIcon, events: Ticket01Icon, vibers: UserGroupIcon, chats: BubbleChatIcon };
 

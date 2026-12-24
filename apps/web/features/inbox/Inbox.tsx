@@ -36,7 +36,7 @@ export function Inbox() {
   );
 }
 
-function Notes() {
+export function Notes() {
   const state = useDemo((s) => s);
   const [now] = useState(() => Date.now());
   const near = useNearby().notes;

@@ -1,5 +1,6 @@
 "use client";
 
+import { openGroupChat } from "@/features/phone/chatDoor";
 import { useTripFacts } from "@/features/placefirst/facts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -297,7 +298,7 @@ export function TripSquad({ now }: { now: number }) {
         onClick={() =>
           // phone preview: the trip group chat is open from the moment you set dates (ARPIT, Trip rooms plan)
           phone && me.dateFrom
-            ? document.getElementById("ph-chats")?.scrollIntoView({ behavior: "smooth", block: "start" })
+            ? openGroupChat()
             : toast(me.dateFrom ? "The squad chat opens 3 days before you land." : "Add your dates first, then meet your squad.")
         }
       >

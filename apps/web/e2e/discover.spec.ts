@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { lookAroundFirst } from "./trip";
 
 /** Discover without swiping (ARPIT, 2026-12-07): Vibers on your dates and in your plans. Connect is a small first step (2026-12-09). */
 test.beforeEach(async ({ page }) => {
   // sample portraits come from a photo CDN; keep tests independent of the network
   await page.route("**/images.pexels.com/**", (r) => r.abort());
+  // a phone's "Message" opens Home's Chats tab, under the start on a first visit (2026-12-24)
+  await lookAroundFirst(page);
   await page.goto("/discover");
 });
 
@@ -19,7 +22,8 @@ test("Connect (with a first chat idea), then Message once they accept", async ({
   // Meera is a sample Viber who accepts straight away in the demo
   await page.getByRole("button", { name: / with Meera$/ }).first().click();
   await page.getByRole("link", { name: "Message Meera" }).first().click();
-  await expect(page).toHaveURL(/\/chats\?with=/);
+  // a phone opens it in Home's Chats tab (ARPIT, 2026-12-24)
+  await expect(page).toHaveURL(/\/chats\?with=|\/home#chats/);
   // the chat suggests a first message; tapping one fills the box
   const ideas = page.getByRole("group", { name: "Ideas for your first message" });
   await ideas.getByRole("button").first().click();

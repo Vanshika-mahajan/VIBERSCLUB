@@ -131,6 +131,8 @@ test("the bell on Home holds notifications and chats", async ({ page }, info) =>
   await page.goto("/home");
   const bell = phone ? bar.getByRole("button", { name: /Chats, \d+ new/ }) : page.getByRole("link", { name: /Chats and notifications, \d+ new/ });
   await bell.click();
+  // on a phone, notifications are their own tab beside Chats (ARPIT, 2026-12-24)
+  if (phone) await page.getByRole("tab", { name: "Notifications" }).click();
   const notes = page.getByRole("list", { name: "Notifications" });
   await expect(notes.getByText(/wants to connect/).first()).toBeVisible();
   await expect(notes.getByText(/Sunrise walk to Jogini falls is (tomorrow|today)/)).toBeVisible();

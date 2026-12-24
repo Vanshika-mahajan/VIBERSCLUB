@@ -1,8 +1,10 @@
 "use client";
 
+import { ChatDoor, openGroupChat } from "./chatDoor";
 import { Block } from "@/features/bar/block";
 import Link from "next/link";
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -379,7 +381,66 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   // the group is everyone on your dates in your place, so it needs both (ARPIT, 2026-12-22)
   if (facts.looking) return <LockedChat />;
   if (facts.place && !facts.hasDates) return <PlaceChat />;
-  return <GroupChat onOpen={onOpen} />;
+  return <GroupDoorOr onOpen={onOpen} />;
+}
+
+/** on a phone's Home tabs, a door to the chat in Chats; everywhere else the chat itself */
+function GroupDoorOr({ onOpen }: { onOpen: (v: Viber) => void }) {
+  const door = useContext(ChatDoor);
+  return door ? <GroupDoor /> : <GroupChat onOpen={onOpen} />;
+}
+
+function GroupDoor() {
+  const trip = useTrip();
+  const place = (trip?.place || "Manali").split(",")[0];
+  const last = groupLines.at(-1)!;
+  return (
+    <section className={s.nudge} aria-label={`${place} group chat`}>
+      <Faces ids={vibers.slice(0, 4).map((v) => v.id)} more={20} />
+      <p>
+        24 Vibers on your dates in {place} are talking. Latest, from {byId(last.from).name}: &ldquo;{last.text}&rdquo;
+      </p>
+      <button type="button" className={s.btn2} onClick={openGroupChat}>
+        Open the group chat
+      </button>
+    </section>
+  );
+}
+
+/**
+ * The trip's group chat as the first row in Chats (ARPIT, 2026-12-24). Nothing for someone just
+ * looking around; a place without dates says what it takes to get in.
+ */
+export function TripGroupRow() {
+  const facts = useTripFacts();
+  if (facts.looking) return null;
+  const place = (facts.place || "Manali").split(",")[0];
+  const last = groupLines.at(-1)!;
+  return (
+    <ul className="mb-4 border-y border-ink" aria-label="Your trip">
+      <li>
+        <button
+          type="button"
+          onClick={openGroupChat}
+          className="flex w-full items-center gap-3 p-4 text-left hover:bg-sand"
+        >
+          <span
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent-wash text-xs font-semibold text-ink2"
+            aria-hidden="true"
+          >
+            {facts.hasDates ? 24 : "+"}
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="block">{place} group chat</b>
+            <small className="block truncate text-muted">
+              {facts.hasDates ? `${byId(last.from).name}: ${last.text}` : "Add your dates to join"}
+            </small>
+          </span>
+          <small className="text-muted">Group</small>
+        </button>
+      </li>
+    </ul>
+  );
 }
 
 function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
