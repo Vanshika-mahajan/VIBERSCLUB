@@ -1,0 +1,187 @@
+/* The bottom-bar demo (ARPIT, 2026-12-21). Five places along the foot on phones and laptops alike,
+   Events raised in the middle as the club's highlight. */
+.area {
+  min-height: calc(100svh - 68px);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.panel.panel {
+  /* the rise-in keeps no transform once it ends, or sheets opened inside would be pinned to the
+     tab instead of the screen and run off its foot */
+  animation-fill-mode: backwards;
+}
+.panel {
+  padding-top: 8px;
+  /* rails that run past the edge scroll inside their own box, never the page */
+  overflow-x: clip;
+}
+.chats {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 24px max(16px, env(safe-area-inset-left)) 0;
+}
+
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  /* the same layer as the old bar of five, so sheets and stories open over it */
+  z-index: 46;
+  transform: translateX(-50%);
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-ink);
+}
+/* and it steps aside while a sheet is open, so nothing in the sheet hides behind it */
+:global(body:has([aria-modal="true"])) .bar {
+  display: none;
+}
+@media (min-width: 761px) {
+  .bar {
+    bottom: 16px;
+    border: 1px solid var(--color-ink);
+  }
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  color: var(--color-ink2);
+  font: 600 12px/1 var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.item[aria-current="page"] {
+  color: var(--color-ink);
+}
+.item[aria-current="page"] .label {
+  box-shadow: inset 0 -2px 0 var(--color-mark, var(--color-amber));
+  padding-bottom: 3px;
+}
+.item:active .icon {
+  transform: scale(0.9);
+}
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  transition: transform 0.15s;
+}
+
+/* Events: the one thing on the bar in the action colour, lifted above the line */
+.main {
+  padding-bottom: 8px;
+}
+.main .icon {
+  width: 58px;
+  height: 58px;
+  margin-top: -22px;
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  border: 1px solid var(--color-ink);
+}
+.main[aria-current="page"] .icon {
+  box-shadow: 0 0 0 3px var(--color-canvas), 0 0 0 4px var(--color-ink);
+}
+.main .label {
+  font-weight: 700;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  left: 15px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-mark, var(--color-amber));
+  color: var(--color-on-mark, var(--color-on-amber));
+  font: 700 11px/18px var(--font-sans);
+  text-align: center;
+}
+
+/* the old bar of five and the docked contents step aside on this page; your initial and the bell stay
+   in the top line on phones, since You and the bell are not in the new bar */
+:global(html[data-bar-demo]) :global(.vc-tabbar) {
+  display: none;
+}
+/* the contents list the old chapters, which are the bar now: hidden outright, not just faded */
+:global(html[data-bar-demo]) :global(.vc-contents) {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  :global(html[data-bar-demo]) :global(.vc-top .vc-profile__button) {
+    display: block;
+  }
+  /* the bell keeps its own centring (display: grid), so its icon sits in the middle of the circle */
+  :global(html[data-bar-demo]) :global(.vc-top a.vc-bell) {
+    display: grid;
+  }
+  :global(html[data-bar-demo]) body {
+    padding-bottom: 0;
+  }
+  /* five round buttons and the logo share one line on a phone: slimmer buttons and a smaller logo,
+     so + Post no longer sits on top of CLUB (ARPIT, 2026-12-21) */
+  :global(html[data-bar-demo]) :global(.vc-top) {
+    gap: 6px;
+    right: calc(12px + env(safe-area-inset-right));
+  }
+  :global(html[data-bar-demo]) :global(.vc-top) > :global(*) {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+  }
+  /* the initial's circle has its size inline, so only !important can bring it in line */
+  :global(html[data-bar-demo]) :global(.vc-top .vc-profile__button) > :global(*) {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  :global(html[data-bar-demo]) :global(.vc-logo) {
+    font-size: 0.78rem;
+  }
+}
+
+/* Quick plans' rails made the whole page wider than the phone (layout viewport 1648px), so the bar
+   could not be tapped; clipping the area keeps the page at the phone's width (2026-12-21) */
+.area {
+  overflow-x: clip;
+}
+/* the smallest phones (360px wide) take a little more off, so nothing touches the logo */
+@media (max-width: 380px) {
+  :global(html[data-bar-demo]) :global(.vc-top) {
+    gap: 4px;
+  }
+  :global(html[data-bar-demo]) :global(.vc-top) > :global(*) {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+}
+
+/* Popular now, for someone with no place picked (place-first demo) */
+.nudge {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 8px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--color-ink);
+}
+.nudge p {
+  margin: 0;
+  font-size: 15px;
+}
+.nudge :global(.btn) {
+  justify-self: start;
+}
+.nudgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

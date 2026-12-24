@@ -1,0 +1,444 @@
+/* Options B to D of the reimagined profile (ARPIT, 2026-12-12). Colours come from .page in
+   profileV2.module.css: ivory paper, espresso type, sage for people, amber for the one action. */
+
+/* =================== B: The Letter =================== */
+.letterHead {
+  text-align: center;
+  padding: 3rem 0 2.5rem;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+.crest {
+  width: 150px;
+  height: 150px;
+  color: var(--ink);
+  display: block;
+  margin: 0 auto 1.5rem;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.crest:hover {
+  transform: rotate(-12deg);
+}
+.crestRing {
+  fill: currentColor;
+  font: 600 10.5px var(--font-sans);
+  letter-spacing: 0.2em;
+}
+.crestInitial {
+  fill: currentColor;
+  font: 800 64px var(--font-display);
+}
+.letterKicker {
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage-ink);
+  margin: 0 0 0.75rem;
+}
+.letterName {
+  font: 800 clamp(3.5rem, 11vw, 7.5rem) / 0.9 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.letterLine {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: rgba(42, 27, 19, 0.82);
+}
+.flourish {
+  width: 7rem;
+  margin: 2rem auto;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  position: relative;
+  overflow: visible;
+}
+.flourish::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--amber);
+  transform: translateX(-50%) rotate(45deg);
+}
+.letterVibe {
+  font: 600 clamp(1.3rem, 2.8vw, 1.85rem) / 1.3 var(--font-display);
+  letter-spacing: -0.015em;
+  margin: 0 auto;
+  max-width: 32ch;
+}
+.letterTags {
+  margin: 1.25rem 0 0;
+  font: 600 0.85rem/1.6 var(--font-sans);
+  color: var(--sage-ink);
+}
+.sep {
+  margin: 0 0.6rem;
+  color: rgba(42, 27, 19, 0.5);
+}
+.letterActions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.band {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bandInner {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0 0 0 var(--main-ml);
+  max-width: calc(64rem + 2 * var(--main-pl));
+  padding: 0 var(--main-pl);
+}
+.bandInner > div {
+  text-align: center;
+  padding: 1.75rem 0.5rem;
+  border-left: 1px solid rgba(247, 242, 232, 0.2);
+  display: flex;
+  flex-direction: column-reverse;
+}
+.bandInner > div:nth-child(odd) {
+  border-left: 0;
+}
+.bandInner dd {
+  margin: 0;
+  font: 800 clamp(2.5rem, 5vw, 3.5rem) / 1 var(--font-display);
+}
+.bandInner dt {
+  margin-top: 0.5rem;
+  font: 600 10px/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(247, 242, 232, 0.8);
+}
+@media (min-width: 700px) {
+  .bandInner {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .bandInner > div:nth-child(odd) {
+    border-left: 1px solid rgba(247, 242, 232, 0.2);
+  }
+  .bandInner > div:first-child {
+    border-left: 0;
+  }
+}
+
+.letterBody {
+  display: grid;
+  gap: 3rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 960px) {
+  .letterBody {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+}
+.letterChapters {
+  min-width: 0;
+}
+
+.certificate {
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -7px;
+  padding: 2rem 1.75rem 1.5rem;
+  text-align: center;
+  background: #fbf8f1;
+}
+.certKicker {
+  font: 800 11px/1 var(--font-display);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.certTitle {
+  font: 700 1.45rem/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 0.75rem 0 0.75rem;
+}
+.certFor {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 auto 0.5rem;
+  max-width: 26ch;
+  color: rgba(42, 27, 19, 0.85);
+}
+.certChecks {
+  text-align: left;
+}
+.certSign {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.5rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(42, 27, 19, 0.4);
+  font: 600 10px/1 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* =================== C: The Split =================== */
+.split {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.25rem;
+}
+.splitLeft {
+  display: flex;
+  flex-direction: column;
+}
+.splitPhoto {
+  height: 52svh;
+  min-height: 280px;
+  overflow: hidden;
+  background: var(--ink);
+}
+.splitPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.splitLeft:hover .splitPhoto img {
+  transform: scale(1.04);
+}
+.splitPlate {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+.plateKicker {
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(247, 242, 232, 0.8);
+  margin: 0 0 0.6rem;
+}
+.plateName {
+  font: 800 clamp(3rem, 8vw, 5.5rem) / 0.88 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.plateLine {
+  margin: 0.9rem 0 0;
+  font-size: 0.95rem;
+}
+.plateTick {
+  color: #e6b36b;
+}
+.splitRight {
+  min-width: 0;
+}
+.splitActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+.splitVibe {
+  margin: 2rem 0 0;
+  font: 700 clamp(1.4rem, 2.6vw, 2rem) / 1.2 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.splitFigures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 2rem 0 0;
+  border-top: 1px solid var(--ink);
+}
+.splitFigures > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.splitFigures > div:nth-child(odd) {
+  padding-right: 1rem;
+  border-right: 1px solid var(--line);
+}
+.splitFigures > div:nth-child(even) {
+  padding-left: 1rem;
+}
+.splitFigures dt {
+  font-size: 0.85rem;
+  color: rgba(42, 27, 19, 0.8);
+}
+.splitFigures dd {
+  margin: 0;
+  font: 800 2rem/1 var(--font-display);
+}
+.splitCard {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 0;
+}
+.splitChapters {
+  margin-top: 2.5rem;
+}
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .splitLeft {
+    position: sticky;
+    top: 5.5rem;
+    height: calc(100svh - 7rem);
+  }
+  .splitPhoto {
+    flex: 1;
+    height: auto;
+  }
+}
+
+/* =================== D: The Album =================== */
+.album {
+  position: relative;
+}
+.collage {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  height: clamp(320px, 52vw, 600px);
+  background: var(--paper);
+}
+.collage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tile0 {
+  grid-row: 1 / 3;
+}
+.tile3 {
+  grid-column: 2 / 4;
+}
+.tile4 {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  .collage {
+    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  }
+  .tile3 {
+    grid-column: 2 / 4;
+  }
+  .tile4 {
+    display: block !important;
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+}
+.albumBand {
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.albumBandInner {
+  margin-left: var(--main-ml);
+  padding: 0 var(--main-pl) 1.5rem;
+  max-width: calc(64rem + 2 * var(--main-pl));
+  display: grid;
+  gap: 1rem;
+  align-items: end;
+}
+.albumName {
+  font: 800 clamp(4rem, 14vw, 10rem) / 0.8 var(--font-display);
+  letter-spacing: -0.05em;
+  margin: -0.42em 0 0;
+  position: relative;
+  background: var(--paper);
+  width: max-content;
+  max-width: 100%;
+  padding: 0.12em 0.18em 0 0;
+}
+.albumMeta p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.albumMeta p:first-child {
+  font: 600 11px/1.6 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage-ink);
+}
+.albumActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .albumBandInner {
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+  }
+  .albumActions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+.sageBand {
+  background: var(--sage);
+  color: var(--ink);
+  margin-top: 0;
+}
+.sageInner {
+  margin-left: var(--main-ml);
+  padding: 2.75rem var(--main-pl) 2.5rem;
+  max-width: calc(64rem + 2 * var(--main-pl));
+}
+.sageLabel {
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+}
+.sageVibe {
+  font: 700 clamp(1.5rem, 3.4vw, 2.5rem) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 0;
+  max-width: 28ch;
+}
+.sageTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+}
+.sageTags span {
+  border: 1px solid var(--ink);
+  padding: 0.35rem 0.6rem;
+  font: 600 0.8rem/1 var(--font-sans);
+}
+
+.sentence {
+  margin: 2.5rem 0 0;
+  font: 600 clamp(1.2rem, 2.4vw, 1.6rem) / 1.4 var(--font-display);
+  letter-spacing: -0.01em;
+  max-width: 40ch;
+}
+.sentence b {
+  font-weight: 800;
+  border-bottom: 3px solid var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crest,
+  .splitPhoto img {
+    transition: none;
+  }
+}

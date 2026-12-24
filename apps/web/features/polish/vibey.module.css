@@ -1,0 +1,311 @@
+/* Vibey on /preview: the club's poses of Vibey, each moving as a whole character.
+   Every move stops under reduced motion. */
+.vibey {
+  position: relative;
+  margin: 0 auto;
+  text-align: center;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.art img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+/* glide (Your vibe): sips his coffee, steam curls up */
+.glide .art { animation: none; }
+@keyframes sip {
+  0%, 100% { rotate: 0deg; scale: 1 1; }
+  40% { rotate: -3deg; scale: 1.01 1.02; }
+  60% { rotate: -3deg; scale: 1.01 1.02; }
+}
+.steam {
+  position: absolute;
+  top: 40%;
+  left: 38%;
+  width: 6px;
+  height: 18px;
+  border-radius: 999px;
+  border-left: 2px solid rgb(184 107 18 / 0.5);
+  opacity: 0;
+  animation: steam 2.6s ease-out infinite;
+}
+.m2 { left: 43%; animation-delay: 1.3s; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(0) scaleY(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px) scaleY(1.2) rotate(10deg); }
+}
+
+/* host (Quick plans): pumps his +1 sign, Vibers pop in to join */
+.host .art { animation: pump 1.8s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+@keyframes pump {
+  0%, 60%, 100% { translate: 0 0; scale: 1 1; }
+  25% { translate: 0 -10px; scale: 0.98 1.03; }
+  45% { translate: 0 0; scale: 1.03 0.97; }
+}
+.join {
+  position: absolute;
+  right: -30%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+  font: 600 11px/1.3 var(--font-sans);
+  white-space: nowrap;
+  opacity: 0;
+  animation: pop 6s ease-out infinite;
+}
+.j1 { top: 30%; }
+.j2 { top: 48%; animation-delay: 1.4s; }
+.j3 { top: 66%; animation-delay: 2.8s; }
+@keyframes pop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+  8%, 60% { opacity: 1; transform: none; }
+  75%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* wave (Vibers like you): rocks side to side waving, greetings pop */
+.wave .art { animation: waveRock 1.2s ease-in-out infinite; }
+@keyframes waveRock {
+  0%, 100% { rotate: -4deg; }
+  50% { rotate: 4deg; }
+}
+.hi {
+  position: absolute;
+  padding: 3px 9px;
+  border: 1px solid var(--color-line2);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 600 11px/1.3 var(--font-sans);
+  white-space: nowrap;
+  opacity: 0;
+  animation: pop 4.4s ease-out infinite;
+}
+.h1 { top: 6%; left: -10%; }
+.h2 { top: 22%; right: -22%; animation-delay: 2.2s; }
+
+/* week (This week): leans into the calendar, Saturday pops */
+.week .art { animation: lean 3s ease-in-out infinite; }
+@keyframes lean {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 3deg; translate: 2px 1px; }
+}
+.sat {
+  position: absolute;
+  top: 20%;
+  right: -6%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-amber);
+  color: var(--color-espresso);
+  font: 700 11px/1.4 var(--font-sans);
+  opacity: 0;
+  animation: pop 3.6s ease-out infinite 0.8s;
+}
+
+/* trail (Day plans): walks the route, bobbing */
+.trail .art { animation: walk 0.45s ease-in-out infinite alternate; }
+@keyframes walk {
+  from { translate: -2px 0; rotate: -2.5deg; }
+  to { translate: 2px -5px; rotate: 2.5deg; }
+}
+
+/* gig (Events): dances, notes float up */
+.gig .art { animation: dance 0.5s ease-in-out infinite alternate; }
+@keyframes dance {
+  from { translate: 0 0; rotate: -5deg; scale: 1.03 0.97; }
+  to { translate: 0 -10px; rotate: 5deg; scale: 0.98 1.02; }
+}
+.note {
+  position: absolute;
+  bottom: 50%;
+  color: #b86b12;
+  font: 700 20px/1 var(--font-sans);
+  opacity: 0;
+  animation: float 3s ease-out infinite;
+}
+.n1 { left: 4%; }
+.n2 { right: 6%; animation-delay: 1s; }
+.n3 { left: 18%; animation-delay: 2s; }
+@keyframes float {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-56px) rotate(16deg); }
+}
+
+/* seek (Explore): scans the valley with binoculars, something glints */
+.seek .art { animation: scan 4s ease-in-out infinite; }
+@keyframes scan {
+  0%, 100% { rotate: -4deg; }
+  50% { rotate: 4deg; }
+}
+.glint {
+  position: absolute;
+  color: var(--color-amber);
+  font-size: 16px;
+  animation: twinkle 2s ease-in-out infinite;
+}
+.g1 { top: 14%; right: 4%; }
+.g2 { top: 30%; right: -6%; font-size: 11px; animation-delay: 1s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+/* camp (Stay safe): swings his lantern, and it glows */
+.camp .art { animation: swing 3s ease-in-out infinite; }
+@keyframes swing {
+  0%, 100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+.glow {
+  position: absolute;
+  right: 0;
+  top: 34%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(240 164 58 / 0.5), transparent 65%);
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; scale: 0.9; }
+  50% { opacity: 1; scale: 1.08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage * {
+    animation: none !important;
+  }
+  .join,
+  .hi,
+  .note,
+  .glint,
+  .sat {
+    opacity: 1;
+  }
+}
+
+/* the speech line under him */
+.says {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  margin-top: 12px;
+  margin-left: 50%;
+  padding: 10px 16px;
+  border: 1px solid var(--color-line2);
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  transform: translateX(-50%);
+}
+.says::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid var(--color-line2);
+  border-left: 1px solid var(--color-line2);
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+.name {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* perched: Vibey stands on the top edge of a block inside a chapter, his line beside him at head height */
+.perched {
+  position: relative;
+  padding-top: 150px;
+}
+.perch {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  z-index: 2;
+  pointer-events: none;
+}
+.onLeft .perch {
+  right: auto;
+  left: 4%;
+}
+.perchVibey .stage {
+  width: 150px;
+  height: 150px;
+}
+.perchVibey .says {
+  position: absolute;
+  top: 18%;
+  right: 100%;
+  margin: 0 6px 0 0;
+  width: max-content;
+  max-width: min(17rem, 52vw);
+  text-align: left;
+  transform: none;
+}
+.perchVibey .says::before {
+  top: 16px;
+  left: auto;
+  right: -6px;
+  border-left: 0;
+  border-right: 1px solid var(--color-line2);
+  transform: rotate(45deg);
+}
+.onLeft .perchVibey .says {
+  right: auto;
+  left: 100%;
+  margin: 0 0 0 6px;
+}
+.onLeft .perchVibey .says::before {
+  right: auto;
+  left: -6px;
+  border-right: 0;
+  border-left: 1px solid var(--color-line2);
+  border-top: 0;
+  border-bottom: 1px solid var(--color-line2);
+}
+@media (max-width: 767px) {
+  .perched {
+    padding-top: 116px;
+  }
+  .perchVibey,
+  .perchVibey .stage {
+    width: 116px !important;
+    height: 116px;
+  }
+  .perchVibey .says {
+    font-size: 0.78rem;
+    padding: 8px 12px;
+    max-width: min(14rem, 56vw);
+  }
+}
+/* perched, his line already says it: the +1s and greetings would sit on top of it */
+.perchVibey .join,
+.perchVibey .hi {
+  display: none;
+}

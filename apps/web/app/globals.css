@@ -13,25 +13,25 @@
   /* the palette, by name */
   --color-ivory: #f7f2e8;
   --color-espresso: #2a1b13;
-  --color-sage: #879a6b;
-  --color-sage-ink: #5e6e48;
+  --color-sage: #3a442b;
+  --color-sage-ink: #1f2716;
   /* sage deep enough for oversized numbers on ivory (3.3:1, the large-type minimum is 3:1) */
-  --color-sage-num: #798b5e;
+  --color-sage-num: #3a442b;
   --color-amber: #d5851f;
   /* sage at its deepest: the olive of dark atmospheric bands, ivory type on it */
-  --color-olive: #343824;
+  --color-olive: #3a442b;
   /* older names, kept so every screen follows the palette */
   --color-butter: #f7f2e8;
   --color-vanilla: #f7f2e8;
   --color-deep-plum: #2a1b13;
   --color-almond: #efe8da;
-  --color-lavender: #879a6b;
+  --color-lavender: #3a442b;
   --color-cherry: #2a1b13;
   --color-mulberry: #2a1b13;
   --color-plum: #4a382c;
   --color-ivy: #efe8da;
-  --color-moss: #dfe3d2;
-  --color-leaf: #879a6b;
+  --color-moss: #cdccbe;
+  --color-leaf: #3a442b;
 
   /* surfaces: recess (wells, inputs), canvas (the page), surface (panels), raised (hover, menus) */
   --color-recess: #fbf8f1;
@@ -39,10 +39,10 @@
   --color-surface: #efe8da;
   --color-raised: #f2ecdf;
   /* sand is now a pale sage: photo grounds, the other side of a chat */
-  --color-sand: #dfe3d2;
+  --color-sand: #cdccbe;
   /* brand: Deep Espresso fills for active and selected things, with ivory type */
-  --color-brand: #2a1b13;
-  --color-brand-hover: #3d2a1f;
+  --color-brand: #3a442b;
+  --color-brand-hover: #565e47;
   --color-brand-deep: #2a1b13;
   --color-brand-ink: #2a1b13;
   /* the main call to action, one per screen: Amber, set in espresso (5.6 to 1) */
@@ -53,28 +53,28 @@
   /* accent: a readable dark amber for small text and icons; a pale sage wash behind tags */
   --color-accent: #8a4f0c;
   --color-accent-hover: #2a1b13;
-  --color-accent-wash: #e4e7d8;
-  --color-rose: #879a6b;
-  --color-rose-wash: #e4e7d8;
+  --color-accent-wash: #999b8a;
+  --color-rose: #3a442b;
+  --color-rose-wash: #999b8a;
   /* highlight: the one jewel (active dots, new marks): Amber Glow */
   --color-highlight: #d5851f;
   /* the second world (places, nature): sage washes with espresso line work */
   --color-forest: #efe8da;
-  --color-forest-surface: #e4e7d8;
-  --color-support: #879a6b;
-  --color-mist: #e4e7d8;
+  --color-forest-surface: #999b8a;
+  --color-support: #3a442b;
+  --color-mist: #999b8a;
   --color-mist-deep: #d6dcc6;
   /* type: Deep Espresso, a softer espresso for body, a muted brown for metadata */
   --color-ink: #2a1b13;
-  --color-ink2: #4a382c;
+  --color-ink2: #302219;
   --color-muted: #6b5a4d;
   --color-silver: #a89b8c;
   --color-line: rgba(42, 27, 19, 0.14);
   --color-line2: rgba(42, 27, 19, 0.3);
   --color-on-dark: #f7f2e8;
   /* type on a sage wash: sage at its deepest, 5.7 to 1 */
-  --color-on-wine: #4d5b3a;
-  --color-sage-deep: #4d5b3a;
+  --color-on-wine: #1f2716;
+  --color-sage-deep: #1f2716;
   --color-on-forest: #2a1b13;
   /* status, readable on ivory */
   --color-ok: #3f5a2a;
@@ -267,6 +267,11 @@ body > main {
   opacity: 1;
 }
 /* The wordmark, top left: back to the top of Home. Ivory over the dark opening, espresso on paper. */
+/* the logo keeps its own brand colours whatever the palette does (ARPIT, 2026-12-07) */
+:root {
+  --logo-dark: var(--color-espresso);
+  --logo-light: var(--color-ivory);
+}
 .vc-word {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top));
@@ -277,12 +282,12 @@ body > main {
   height: 40px;
   font: 800 1.2rem/1 var(--font-display);
   letter-spacing: -0.03em;
-  color: var(--color-ivory);
+  color: var(--logo-light);
   text-decoration: none;
   transition: color 0.3s;
 }
 .vc-word.is-paper {
-  color: var(--color-espresso);
+  color: var(--logo-dark);
 }
 /* The logo block: a solid block in the wordmark colour (currentColor), the letters in the opposite colour.
    VIBERS heavy, CLUB light, both in the display face. */
@@ -298,7 +303,7 @@ body > main {
 }
 .vc-logo b,
 .vc-logo span {
-  color: var(--color-espresso);
+  color: var(--logo-dark);
   transition: color 0.3s;
 }
 .vc-logo b {
@@ -309,7 +314,7 @@ body > main {
 }
 .vc-word.is-paper .vc-logo b,
 .vc-word.is-paper .vc-logo span {
-  color: var(--color-ivory);
+  color: var(--logo-light);
 }
 .vc-word:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -596,7 +601,7 @@ body::after {
 /* the count on the bell: an amber bead */
 .vc-profile__badge {
   background: var(--color-amber);
-  color: var(--color-espresso);
+  color: var(--color-on-amber);
 }
 /* small labels carry the sage */
 .kicker {
@@ -625,7 +630,7 @@ body::after {
   }
 }
 .vc-panel--espresso {
-  background: var(--color-espresso);
+  background: var(--color-brand); /* deep Sage since 2026-12-07 (ARPIT's mix: Sage at full strength) */
 }
 .vc-panel--olive {
   background: var(--color-olive);
@@ -667,7 +672,8 @@ body::after {
 }
 /* numbered rows on a band: the numeral in amber on hover, the arrow in a thin square */
 .vc-panel .vc-num {
-  color: rgb(247 242 232 / 0.6);
+  /* 0.85, not 0.6: the numerals failed AA contrast on the olive band once Club now showed Day plans open (2026-12-19) */
+  color: rgb(247 242 232 / 0.85);
   transition: color 0.3s;
 }
 .vc-panel a:hover .vc-num {
@@ -691,43 +697,981 @@ body::after {
 }
 
 /* PALETTE BALANCE (2026-11-20). Each colour has one job you can feel on every page:
-   Ivory is the paper. Espresso is the structure: type, hairlines, the selected thing, dark bands.
-   Sage is the second voice, for people and places: tags, photo grounds, labels, the other side of a
-   chat, and a real sage band (Day plans) set in espresso. Amber is the one action on a screen (Join,
+   Ivory is the paper. Espresso is the structure: type and hairlines.
+   Sage (at full strength since 2026-12-07, ARPIT's mix) is the deep colour: every band, the selected
+   thing, tags, labels, the other side of a chat, all set in ivory. Amber is the one action on a screen (Join,
    Host, Post, Send), the open tab, the bell, a touched link. */
 .vc-panel--olive {
-  background: var(--color-sage);
-  color: var(--color-espresso);
-}
-.vc-panel--olive .kicker,
-.vc-panel--olive .text-muted,
-.vc-panel--olive .text-ink2 {
-  color: rgb(42 27 19 / 0.82);
-}
-.vc-panel--olive .text-ink,
-.vc-panel--olive .link {
-  color: var(--color-espresso);
-}
-.vc-panel--olive .border-line2,
-.vc-panel--olive .border-ink {
-  border-color: rgb(42 27 19 / 0.3);
-}
-.vc-panel--olive .vc-num {
-  color: rgb(42 27 19 / 0.7);
-}
-.vc-panel--olive a:hover .vc-num {
-  color: var(--color-espresso);
-}
-.vc-panel--olive .vc-go {
-  border-color: rgb(42 27 19 / 0.5);
-}
-.vc-panel--olive a:hover .vc-go {
-  background: var(--color-espresso);
-  border-color: var(--color-espresso);
-  color: var(--color-ivory);
+  background: var(--color-sage); /* deep Sage, set in ivory like every band (2026-12-07) */
 }
 /* a chip waiting to be picked leans sage under the pointer */
 button.chip:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
   border-color: var(--color-sage-ink);
   background: var(--color-mist);
 }
+
+/* the post composer: faces waiting to match breathe gently until a keyword finds them (2026-12-09) */
+@keyframes vc-ghost-face {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 0.8; transform: translateY(-3px); }
+}
+.vc-ghost-face {
+  animation: vc-ghost-face 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-ghost-face { animation: none; opacity: 0.6; }
+}
+
+/* iPhone Safari gives a date field its own width and ignores the column it sits in (ARPIT saw
+   Leaving run past the card, 2026-12-09): let it shrink to its column, at the usual field height */
+input[type="date"].field {
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 2.75rem;
+}
+input[type="date"].field::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* /preview only: the Vibers Connect polish (ARPIT, 2026-12-09). Their details: rounded pill buttons in
+   sentence case (the club fonts stay: Syne headings, Inter text), tracked capital eyebrows, more air
+   between parts, photos that lift slightly on hover, a hairline under the top line. */
+.vc-polish .btn,
+.vc-polish .btn-ghost {
+  height: 3rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.vc-polish .btn-sm {
+  height: 2.4rem;
+  padding: 0 1.1rem;
+}
+.vc-polish .kicker {
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+html[data-polish] .vc-band {
+  box-shadow: 0 1px 0 var(--color-line);
+}
+.vc-polish .kicker {
+  letter-spacing: 0.24em;
+}
+.vc-polish section + section {
+  margin-top: 4.5rem;
+}
+.vc-polish img {
+  transition: transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.vc-polish a:hover img,
+.vc-polish button:hover img {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-polish a:hover img,
+  .vc-polish button:hover img {
+    transform: none;
+  }
+}
+/* the system status on the dark footer band reads in ivory */
+.vc-polish footer[data-tone="dark"] .text-danger,
+.vc-polish footer[data-tone="dark"] .text-muted,
+.vc-polish footer[data-tone="dark"] .text-ink,
+.vc-polish footer[data-tone="dark"] .text-ink2 {
+  color: rgb(247 242 232 / 0.85);
+}
+.vc-polish footer[data-tone="dark"] .btn-ghost {
+  border-color: rgb(247 242 232 / 0.6);
+  color: var(--color-ivory);
+}
+
+/* /preview: the Your vibe boxes get a little personality (ARPIT, 2026-12-09): a warm paper with stray
+   hashtags for the vibe, linked circles for connections, a contour map of the valley for the trip */
+.vc-polish [data-card="vibe"] {
+  background: #f6e9d4 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22140%22%20viewBox%3D%220%200%20180%20140%22%3E%3Cg%20fill%3D%22%232A1B13%22%20fill-opacity%3D%22.07%22%20font-family%3D%22Georgia%2Cserif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%228%22%20y%3D%2240%22%20font-size%3D%2234%22%3E%23%3C/text%3E%3Ctext%20x%3D%2296%22%20y%3D%2230%22%20font-size%3D%2222%22%3E%E2%80%9C%3C/text%3E%3Ctext%20x%3D%22130%22%20y%3D%2296%22%20font-size%3D%2230%22%3E%23%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%22118%22%20font-size%3D%2224%22%3E%E2%80%9D%3C/text%3E%3C/g%3E%3Cg%20fill%3D%22%23D5851F%22%20fill-opacity%3D%22.22%22%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2270%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2222%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2280%22%20r%3D%222%22/%3E%3C/g%3E%3C/svg%3E");
+}
+.vc-polish [data-card="connections"] {
+  background: #e9ecdf url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233a442b%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%221.5%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2230%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2230%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22M31%2030h14%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2286%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2286%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22M85%2086h14%22/%3E%3C/g%3E%3Cpath%20d%3D%22M58%2064c-3-4-9-2-8%203%201%204%208%208%208%208s7-4%208-8c1-5-5-7-8-3z%22%20fill%3D%22%23D5851F%22%20fill-opacity%3D%22.25%22/%3E%3C/svg%3E");
+}
+.vc-polish [data-card="trip"] {
+  background: #eef0e4 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233a442b%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M-10%20170%20C40%20120%2080%20150%20120%20100%20S200%2040%20250%2080%20330%2060%20340%2040%22/%3E%3Cpath%20d%3D%22M-10%20190%20C40%20140%2090%20170%20130%20120%20S210%2060%20260%20100%20330%2080%20340%2060%22/%3E%3Cpath%20d%3D%22M-10%20150%20C40%20100%2070%20130%20110%2080%20S190%2020%20240%2060%20330%2040%20340%2020%22/%3E%3Cpath%20d%3D%22M60%20200%20C90%20180%20120%20190%20150%20160%20S220%20130%20260%20150%20320%20140%20340%20130%22/%3E%3Cpath%20d%3D%22M200%2020%20c10-12%2030-12%2040%200%20s-10%2022-20%2020%20-30-8-20-20z%22/%3E%3Cpath%20d%3D%22M190%2022%20c14-20%2046-20%2060%200%20s-14%2032-30%2030%20-44-10-30-30z%22/%3E%3C/g%3E%3Cpath%20d%3D%22M222%2026%20l5-9%205%209z%22%20fill%3D%22%23D5851F%22%20fill-opacity%3D%22.35%22/%3E%3C/svg%3E");
+}
+
+/* /preview profile and settings with personality (ARPIT, 2026-12-09: "every component should have its
+   own personality"). Only under .vc-polish; the live pages are unchanged. */
+.vc-polish [data-skin="cover"] {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 28px 24px;
+  background: #3a442b
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200' viewBox='0 0 320 200'%3E%3Cg fill='none' stroke='%23F7F2E8' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M-10 170 C40 120 80 150 120 100 S200 40 250 80 330 60 340 40'/%3E%3Cpath d='M-10 190 C40 140 90 170 130 120 S210 60 260 100 330 80 340 60'/%3E%3Cpath d='M-10 150 C40 100 70 130 110 80 S190 20 240 60 330 40 340 20'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--color-ivory);
+  --color-ink: #f7f2e8;
+  --color-ink2: rgb(247 242 232 / 0.85);
+  --color-muted: rgb(247 242 232 / 0.8);
+}
+.vc-polish [data-skin="cover"] h1 {
+  color: var(--color-ivory);
+}
+.vc-polish [data-skin="cover"] a[aria-label="Settings"] {
+  background: rgb(247 242 232 / 0.12);
+  color: var(--color-ivory);
+}
+/* numbers as ticket stubs */
+.vc-polish [data-skin="stats"] li {
+  padding: 6px 12px;
+  border: 1px dashed rgb(247 242 232 / 0.55);
+  border-radius: 4px;
+}
+/* the vibe line as a note pinned on with tape */
+.vc-polish [data-skin="note"] {
+  position: relative;
+  margin: 8px 0 18px;
+  padding: 22px 24px 18px;
+  background: #fbf3df;
+  box-shadow: 0 1px 0 var(--color-line2), 0 10px 18px -14px rgb(42 27 19 / 0.5);
+  rotate: -0.6deg;
+}
+.vc-polish [data-skin="note"]::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 42%;
+  width: 90px;
+  height: 22px;
+  background: rgb(213 133 31 / 0.35);
+  rotate: 3deg;
+}
+/* interests as luggage tags */
+.vc-polish [data-skin="tags"] span,
+.vc-polish [data-skin="luggage"] .chip {
+  position: relative;
+  padding: 5px 12px 5px 22px;
+  border: 1px solid var(--color-line2);
+  border-radius: 3px 999px 999px 3px;
+  background: #f4e4c8;
+}
+.vc-polish [data-skin="tags"] span::before,
+.vc-polish [data-skin="luggage"] .chip::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: 1px solid var(--color-line2);
+  border-radius: 50%;
+  background: var(--color-canvas);
+}
+.vc-polish [data-skin="luggage"] .chip {
+  height: auto;
+  border-radius: 3px 999px 999px 3px;
+}
+.vc-polish [data-skin="luggage"] .chip[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+
+/* settings: your basics as a boarding pass */
+.vc-polish [data-skin="pass"] {
+  position: relative;
+  padding-left: 76px !important;
+  border: 1px solid var(--color-line2);
+  border-radius: 10px;
+  background: #fbf6ea;
+  overflow: hidden;
+}
+.vc-polish [data-skin="pass"]::before {
+  content: "BOARDING PASS";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 52px;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  background: var(--color-espresso);
+  color: #e9c98a;
+  font: 700 0.7rem/1 var(--font-sans);
+  letter-spacing: 0.3em;
+}
+.vc-polish [data-skin="pass"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 58px;
+  border-left: 2px dashed var(--color-line2);
+}
+/* the vibe line on notebook paper */
+.vc-polish [data-skin="notebook"] {
+  background:
+    linear-gradient(90deg, transparent 38px, rgb(213 133 31 / 0.45) 38px 40px, transparent 40px),
+    repeating-linear-gradient(#fbf6ea 0 27px, rgb(135 154 107 / 0.35) 27px 28px);
+  padding-left: 56px !important;
+}
+.vc-polish [data-skin="notebook"] textarea {
+  background: transparent;
+  line-height: 28px;
+}
+/* interests as a sheet of stickers */
+.vc-polish [data-skin="stickers"] {
+  background: #f1ead8;
+  border-style: dashed;
+}
+.vc-polish [data-skin="stickers"] .chip {
+  height: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #e9dcc0;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(42 27 19 / 0.25);
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n + 1) {
+  rotate: -2deg;
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n + 2) {
+  rotate: 1.5deg;
+  background: #dfe6d2;
+}
+.vc-polish [data-skin="stickers"] .chip:nth-child(3n) {
+  background: #f3dcb6;
+}
+.vc-polish [data-skin="stickers"] .chip[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+/* privacy and safety as a safety kit */
+.vc-polish [data-skin="shield"] {
+  position: relative;
+  padding-left: 72px !important;
+  background: #e9ecdf;
+  border-color: #3a442b;
+}
+.vc-polish [data-skin="shield"]::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 22px;
+  width: 34px;
+  height: 40px;
+  background: #3a442b;
+  clip-path: path("M17 0 L34 6 V20 C34 31 26 37 17 40 C8 37 0 31 0 20 V6 Z");
+}
+/* sounds as a cassette deck */
+.vc-polish [data-skin="tape"] {
+  position: relative;
+  padding-right: 120px !important;
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+  color: var(--color-ivory);
+  --color-ink: #f7f2e8;
+  --color-ink2: rgb(247 242 232 / 0.85);
+  --color-muted: rgb(247 242 232 / 0.8);
+}
+.vc-polish [data-skin="tape"]::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  width: 80px;
+  height: 30px;
+  margin-top: -15px;
+  background:
+    radial-gradient(circle at 15px 15px, #e9c98a 0 5px, transparent 6px 11px, #e9c98a 12px 13px, transparent 14px),
+    radial-gradient(circle at 65px 15px, #e9c98a 0 5px, transparent 6px 11px, #e9c98a 12px 13px, transparent 14px);
+  animation: reels 2s linear infinite;
+}
+@keyframes reels {
+  to {
+    rotate: 0deg;
+    filter: hue-rotate(0deg);
+  }
+}
+
+/* /preview profile layout (ARPIT, 2026-12-10: "change the profile's layout to make it more attractive").
+   A full-width cover with big numbers, then two columns on wide screens: your vibe and tags beside your
+   albums, the trust passport full width as the centrepiece, then posts, and your lists in even columns. */
+.vc-polish [data-skin="profile"] {
+  max-width: 72rem;
+}
+@media (min-width: 1024px) {
+  .vc-polish [data-skin="profile"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-areas:
+      "cover cover"
+      "about albums"
+      "trust trust"
+      "posts posts"
+      "lists lists";
+    column-gap: 48px;
+    align-items: start;
+  }
+  .vc-polish [data-skin="profile"] > [data-skin="cover"] { grid-area: cover; }
+  .vc-polish [data-skin="profile"] > [data-area="about"] { grid-area: about; }
+  .vc-polish [data-skin="profile"] > [data-area="trust"] {
+    grid-area: trust;
+    max-width: none;
+    width: 100%;
+  }
+  .vc-polish [data-skin="profile"] > [data-area="trust"] > * {
+    margin-inline: auto;
+  }
+  .vc-polish [data-skin="profile"] > [data-area="albums"] { grid-area: albums; }
+  .vc-polish [data-skin="profile"] > [data-area="posts"] { grid-area: posts; }
+  .vc-polish [data-skin="profile"] > [data-area="lists"] { grid-area: lists; }
+  .vc-polish [data-area="lists"] > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+/* the cover: bigger picture and name, numbers stacked big over small words */
+.vc-polish [data-skin="cover"] {
+  padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 48px);
+  overflow: hidden;
+}
+.vc-polish [data-skin="cover"] h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.vc-polish [data-skin="cover"] > :first-child {
+  width: clamp(88px, 11vw, 136px) !important;
+  height: clamp(88px, 11vw, 136px) !important;
+  font-size: clamp(2rem, 4vw, 3.2rem) !important;
+  box-shadow: 0 0 0 4px var(--color-amber);
+}
+.vc-polish [data-skin="stats"] {
+  gap: 10px;
+}
+.vc-polish [data-skin="stats"] li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 96px;
+  padding: 8px 14px 10px;
+  font-size: 0.8rem;
+}
+.vc-polish [data-skin="stats"] li b {
+  font: 700 1.8rem/1 var(--font-display);
+}
+/* the lists sit side by side, so the gap between chapters doesn't apply */
+.vc-polish [data-area="lists"] section + section {
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  .vc-polish [data-skin="cover"] {
+    flex-wrap: wrap;
+  }
+  .vc-polish [data-skin="stats"] {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .vc-polish [data-skin="stats"] li {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px 8px;
+    font-size: 0.72rem;
+  }
+  .vc-polish [data-skin="stats"] li b {
+    font-size: 1.4rem;
+  }
+}
+
+
+/* Phones: the bar of five along the foot (components/PhoneTabBar.tsx, 2026-12-19). Chats and your
+   profile live here, so the top line keeps only the wordmark, + Post and the music. */
+.vc-tabbar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .vc-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 46;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+    background: var(--color-ivory);
+    border-top: 1px solid var(--color-espresso);
+  }
+  .vc-tabbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    color: #5c4a3e;
+    font: 600 12px/1 var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vc-tabbar__item[aria-current="page"] {
+    color: var(--color-espresso);
+  }
+  .vc-tabbar__item[aria-current="page"] .vc-tabbar__label {
+    box-shadow: inset 0 -2px 0 var(--color-amber);
+    padding-bottom: 3px;
+  }
+  .vc-tabbar__item:active .vc-tabbar__icon {
+    transform: scale(0.88);
+  }
+  .vc-tabbar__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 26px;
+    transition: transform 0.15s;
+  }
+  .vc-tabbar__badge {
+    position: absolute;
+    top: -6px;
+    left: 15px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-amber);
+    color: var(--color-on-amber);
+    font: 700 11px/18px var(--font-sans);
+    text-align: center;
+  }
+  body:has(.vc-tabbar) {
+    padding-bottom: calc(61px + env(safe-area-inset-bottom));
+  }
+  .vc-top .vc-profile__button,
+  .vc-top a.vc-bell {
+    display: none;
+  }
+}
+
+
+/* Phones: thumb-sized targets and no type under 12px (2026-12-19). Small links get a taller tap
+   area without moving anything (padding taken back by a negative margin). */
+@media (max-width: 760px) {
+  .chip {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 44px;
+  }
+  .vc-plus {
+    height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  button.link,
+  a.link,
+  footer a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .kicker {
+    font-size: 12px;
+  }
+}
+
+
+/* Palette trials (/preview only, 2026-12-19; ARPIT finds the current palette not attractive enough).
+   The switcher (features/palette/PaletteSwitcher.tsx) sets html[data-palette]; every token follows. */
+/* Goa Sunset: sand paper, indigo ink, teal, coral action */
+html[data-palette="goa"] {
+  --color-ivory: #fff6ec; --color-canvas: #fff6ec; --color-butter: #fff6ec; --color-vanilla: #fff6ec;
+  --color-forest: #fbe6d2; --color-ivy: #fbe6d2; --color-on-dark: #fff6ec; --color-on-cta: #fff6ec;
+  --color-almond: #fbe6d2; --color-surface: #fbe6d2; --color-raised: #fbe6d2; --color-recess: #fff6ec;
+  --color-espresso: #1f1a3d; --color-deep-plum: #1f1a3d; --color-cherry: #1f1a3d; --color-mulberry: #1f1a3d;
+  --color-ink: #1f1a3d; --color-ink2: #2c2650; --color-brand-deep: #1f1a3d; --color-brand-ink: #1f1a3d;
+  --color-on-amber: #1f1a3d; --color-accent-hover: #1f1a3d; --color-focus: #1f1a3d; --color-on-forest: #1f1a3d;
+  --color-plum: #3b3463; --color-muted: #5c5778; --color-silver: #5c5778;
+  --color-sage: #0f6e66; --color-olive: #0f6e66; --color-lavender: #0f6e66; --color-leaf: #0f6e66;
+  --color-brand: #0f6e66; --color-rose: #0f6e66; --color-support: #0f6e66; --color-sage-num: #0f6e66;
+  --color-brand-hover: #0a4d47; --color-sage-ink: #0a4d47; --color-sage-deep: #0a4d47; --color-on-wine: #0a4d47;
+  --color-accent-wash: #bfe3de; --color-rose-wash: #bfe3de; --color-mist: #bfe3de; --color-forest-surface: #bfe3de;
+  --color-mist-deep: #e2f2ef; --color-moss: #e2f2ef; --color-sand: #e2f2ef;
+  --color-amber: #ff5a36; --color-cta: #ff5a36; --color-highlight: #ff5a36; --color-cta-hover: #ff7a5c;
+  --color-accent: #b93a12; --color-warn: #b93a12;
+  --color-line: rgba(31, 26, 61, 0.14); --color-line2: rgba(31, 26, 61, 0.3);
+}
+/* Marigold Mela: cream paper, plum ink, magenta, marigold action */
+html[data-palette="mela"] {
+  --color-ivory: #fff9ee; --color-canvas: #fff9ee; --color-butter: #fff9ee; --color-vanilla: #fff9ee;
+  --color-forest: #fdecd0; --color-ivy: #fdecd0; --color-on-dark: #fff9ee; --color-on-cta: #fff9ee;
+  --color-almond: #fdecd0; --color-surface: #fdecd0; --color-raised: #fdecd0; --color-recess: #fff9ee;
+  --color-espresso: #2a0f2e; --color-deep-plum: #2a0f2e; --color-cherry: #2a0f2e; --color-mulberry: #2a0f2e;
+  --color-ink: #2a0f2e; --color-ink2: #3a1a3f; --color-brand-deep: #2a0f2e; --color-brand-ink: #2a0f2e;
+  --color-on-amber: #2a0f2e; --color-accent-hover: #2a0f2e; --color-focus: #2a0f2e; --color-on-forest: #2a0f2e;
+  --color-plum: #4c2a50; --color-muted: #6c5370; --color-silver: #6c5370;
+  --color-sage: #a8285f; --color-olive: #a8285f; --color-lavender: #a8285f; --color-leaf: #a8285f;
+  --color-brand: #a8285f; --color-rose: #a8285f; --color-support: #a8285f; --color-sage-num: #a8285f;
+  --color-brand-hover: #7a1a44; --color-sage-ink: #7a1a44; --color-sage-deep: #7a1a44; --color-on-wine: #7a1a44;
+  --color-accent-wash: #f4c9d9; --color-rose-wash: #f4c9d9; --color-mist: #f4c9d9; --color-forest-surface: #f4c9d9;
+  --color-mist-deep: #fbe7ee; --color-moss: #fbe7ee; --color-sand: #fbe7ee;
+  --color-amber: #ffb020; --color-cta: #ffb020; --color-highlight: #ffb020; --color-cta-hover: #ffc24d;
+  --color-accent: #9a3412; --color-warn: #9a3412;
+  --color-line: rgba(42, 15, 46, 0.14); --color-line2: rgba(42, 15, 46, 0.3);
+}
+/* Mela, spread like ARPIT reference screens (2026-12-24; on the /preview/home demo only until approved): paper carries the page and every card (a hairline, no tan fill); marigold is only the action button and the Events slot; magenta only marks where you are (tab lines, badges, story rings); one soft pink wash picks out a block; toasts are ink */
+html[data-demo="next"][data-palette="mela"] {
+  --color-forest: #fff9ee; --color-ivy: #fff9ee; --color-almond: #fff9ee; --color-surface: #fff9ee; --color-raised: #fff9ee;
+  --color-accent-wash: #fbe3ea; --color-rose-wash: #fbe3ea; --color-mist: #fbe3ea; --color-forest-surface: #fbe3ea;
+  --color-mist-deep: #fdf0f3; --color-moss: #fdf0f3; --color-sand: #fdf0f3;
+  --color-mark: #a8285f; --color-on-mark: #fff9ee; --color-badge: #fff9ee; --color-pick: #fbe3ea; --color-on-pick: #2a0f2e;
+}
+html[data-demo="next"][data-palette="melanight"] {
+  --color-mark: #d9a1b4; --color-on-mark: #120d16; --color-badge: #f4ece4; --color-pick: #2a1f30; --color-on-pick: #f4ece4;
+}
+html[data-demo="next"][data-palette="melanight"] .vc-toast { background: #f4ece4; color: #120d16; }
+html[data-demo="next"][data-palette="mela"] .vc-toast { background: #2a0f2e; color: #fff9ee; }
+html[data-demo="next"][data-palette="mela"] :is(.vc-profile__badge, .vc-tabbar__badge) { background: #a8285f; color: #fff9ee; }
+html[data-demo="next"][data-palette="melanight"] :is(.vc-profile__badge, .vc-tabbar__badge) { background: #d9a1b4; color: #120d16; }
+/* Mint and Tangerine: cool paper, deep teal ink, mint, tangerine action */
+html[data-palette="mint"] {
+  --color-ivory: #f5f7f2; --color-canvas: #f5f7f2; --color-butter: #f5f7f2; --color-vanilla: #f5f7f2;
+  --color-forest: #e4ede5; --color-ivy: #e4ede5; --color-on-dark: #f5f7f2; --color-on-cta: #f5f7f2;
+  --color-almond: #e4ede5; --color-surface: #e4ede5; --color-raised: #e4ede5; --color-recess: #f5f7f2;
+  --color-espresso: #10282b; --color-deep-plum: #10282b; --color-cherry: #10282b; --color-mulberry: #10282b;
+  --color-ink: #10282b; --color-ink2: #1a3539; --color-brand-deep: #10282b; --color-brand-ink: #10282b;
+  --color-on-amber: #10282b; --color-accent-hover: #10282b; --color-focus: #10282b; --color-on-forest: #10282b;
+  --color-plum: #2c4a4e; --color-muted: #4d6366; --color-silver: #4d6366;
+  --color-sage: #1e6b5c; --color-olive: #1e6b5c; --color-lavender: #1e6b5c; --color-leaf: #1e6b5c;
+  --color-brand: #1e6b5c; --color-rose: #1e6b5c; --color-support: #1e6b5c; --color-sage-num: #1e6b5c;
+  --color-brand-hover: #134a40; --color-sage-ink: #134a40; --color-sage-deep: #134a40; --color-on-wine: #134a40;
+  --color-accent-wash: #b9dccf; --color-rose-wash: #b9dccf; --color-mist: #b9dccf; --color-forest-surface: #b9dccf;
+  --color-mist-deep: #deefe8; --color-moss: #deefe8; --color-sand: #deefe8;
+  --color-amber: #ff7a1a; --color-cta: #ff7a1a; --color-highlight: #ff7a1a; --color-cta-hover: #ff954a;
+  --color-accent: #ad4a07; --color-warn: #ad4a07;
+  --color-line: rgba(16, 40, 43, 0.14); --color-line2: rgba(16, 40, 43, 0.3);
+}
+
+/* the palette switcher on /preview: a small espresso tab at the right edge, above the bar of five */
+.vc-palette {
+  position: fixed;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 47;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font: 600 13px/1 var(--font-sans);
+}
+@media (max-width: 760px) {
+  .vc-palette {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+}
+.vc-palette__toggle,
+.vc-palette__list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-espresso);
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+}
+.vc-palette__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+.vc-palette__list button {
+  width: 100%;
+}
+.vc-palette__list button[aria-pressed="true"] {
+  background: var(--color-espresso);
+  color: var(--color-ivory);
+}
+.vc-palette__swatch {
+  display: inline-flex;
+}
+.vc-palette__swatch i {
+  width: 12px;
+  height: 18px;
+  outline: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+
+/* Bolder looks with no beige (/preview only, 2026-12-19; ARPIT: the beige background and the plain look are the problem). */
+/* Night Out: near-black, cream type, lavender, lime action */
+html[data-palette="night"] {
+  --color-ivory: #111015; --color-canvas: #111015; --color-butter: #111015; --color-vanilla: #111015;
+  --color-forest: #1d1b23; --color-ivy: #1d1b23; --color-on-dark: #111015; --color-on-cta: #111015;
+  --color-almond: #1d1b23; --color-surface: #1d1b23; --color-raised: #1d1b23; --color-recess: #111015;
+  --color-espresso: #f5f2ec; --color-deep-plum: #f5f2ec; --color-cherry: #f5f2ec; --color-mulberry: #f5f2ec;
+  --color-ink: #f5f2ec; --color-ink2: #e8e3da; --color-brand-deep: #f5f2ec; --color-brand-ink: #f5f2ec;
+  --color-on-amber: #111015; --color-accent-hover: #f5f2ec; --color-focus: #f5f2ec; --color-on-forest: #f5f2ec;
+  --color-plum: #cfc8bd; --color-muted: #aaa3b5; --color-silver: #aaa3b5;
+  --color-sage: #b69cff; --color-olive: #b69cff; --color-lavender: #b69cff; --color-leaf: #b69cff;
+  --color-brand: #b69cff; --color-rose: #b69cff; --color-support: #b69cff; --color-sage-num: #b69cff;
+  --color-brand-hover: #d6c8ff; --color-sage-ink: #d6c8ff; --color-sage-deep: #d6c8ff; --color-on-wine: #d6c8ff;
+  --color-accent-wash: #3a3150; --color-rose-wash: #3a3150; --color-mist: #3a3150; --color-forest-surface: #3a3150;
+  --color-mist-deep: #2a2537; --color-moss: #2a2537; --color-sand: #2a2537;
+  --color-amber: #c6ff3d; --color-cta: #c6ff3d; --color-highlight: #c6ff3d; --color-cta-hover: #d6ff70;
+  --color-accent: #c6ff3d; --color-warn: #c6ff3d;
+  --color-line: rgba(245, 242, 236, 0.16); --color-line2: rgba(245, 242, 236, 0.34);
+}
+/* Bright White: white, black type, cobalt, red-orange action */
+html[data-palette="white"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f3f1; --color-ivy: #f3f3f1; --color-on-dark: #ffffff; --color-on-cta: #ffffff;
+  --color-almond: #f3f3f1; --color-surface: #f3f3f1; --color-raised: #f3f3f1; --color-recess: #ffffff;
+  --color-espresso: #121212; --color-deep-plum: #121212; --color-cherry: #121212; --color-mulberry: #121212;
+  --color-ink: #121212; --color-ink2: #1d1d1d; --color-brand-deep: #121212; --color-brand-ink: #121212;
+  --color-on-amber: #121212; --color-accent-hover: #121212; --color-focus: #121212; --color-on-forest: #121212;
+  --color-plum: #333333; --color-muted: #5a5a5a; --color-silver: #5a5a5a;
+  --color-sage: #2d5bff; --color-olive: #2d5bff; --color-lavender: #2d5bff; --color-leaf: #2d5bff;
+  --color-brand: #2d5bff; --color-rose: #2d5bff; --color-support: #2d5bff; --color-sage-num: #2d5bff;
+  --color-brand-hover: #1a3fd1; --color-sage-ink: #1a3fd1; --color-sage-deep: #1a3fd1; --color-on-wine: #1a3fd1;
+  --color-accent-wash: #dce5ff; --color-rose-wash: #dce5ff; --color-mist: #dce5ff; --color-forest-surface: #dce5ff;
+  --color-mist-deep: #eef2ff; --color-moss: #eef2ff; --color-sand: #eef2ff;
+  --color-amber: #ff4a1c; --color-cta: #ff4a1c; --color-highlight: #ff4a1c; --color-cta-hover: #ff6a43;
+  --color-accent: #c2300a; --color-warn: #c2300a;
+  --color-line: rgba(18, 18, 18, 0.16); --color-line2: rgba(18, 18, 18, 0.34);
+}
+/* Colour Pop: Bright White plus a colour world per chapter */
+html[data-palette="pop"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f3f1; --color-ivy: #f3f3f1; --color-on-dark: #ffffff; --color-on-cta: #ffffff;
+  --color-almond: #f3f3f1; --color-surface: #f3f3f1; --color-raised: #f3f3f1; --color-recess: #ffffff;
+  --color-espresso: #121212; --color-deep-plum: #121212; --color-cherry: #121212; --color-mulberry: #121212;
+  --color-ink: #121212; --color-ink2: #1d1d1d; --color-brand-deep: #121212; --color-brand-ink: #121212;
+  --color-on-amber: #121212; --color-accent-hover: #121212; --color-focus: #121212; --color-on-forest: #121212;
+  --color-plum: #333333; --color-muted: #5a5a5a; --color-silver: #5a5a5a;
+  --color-sage: #2d5bff; --color-olive: #2d5bff; --color-lavender: #2d5bff; --color-leaf: #2d5bff;
+  --color-brand: #2d5bff; --color-rose: #2d5bff; --color-support: #2d5bff; --color-sage-num: #2d5bff;
+  --color-brand-hover: #1a3fd1; --color-sage-ink: #1a3fd1; --color-sage-deep: #1a3fd1; --color-on-wine: #1a3fd1;
+  --color-accent-wash: #dce5ff; --color-rose-wash: #dce5ff; --color-mist: #dce5ff; --color-forest-surface: #dce5ff;
+  --color-mist-deep: #eef2ff; --color-moss: #eef2ff; --color-sand: #eef2ff;
+  --color-amber: #ff4a1c; --color-cta: #ff4a1c; --color-highlight: #ff4a1c; --color-cta-hover: #ff6a43;
+  --color-accent: #c2300a; --color-warn: #c2300a;
+  --color-line: rgba(18, 18, 18, 0.16); --color-line2: rgba(18, 18, 18, 0.34);
+}
+/* Colour Pop: each chapter of Home is its own colour world; cards stay white on it */
+html[data-palette="pop"] [role="tabpanel"] {
+  background: var(--pop, #ffffff);
+  transition: background 0.4s;
+}
+html[data-palette="pop"] [aria-labelledby="tab-your-vibe"] { --pop: #ffe45c; }
+html[data-palette="pop"] [aria-labelledby="tab-plans"] { --pop: #ffb59c; }
+html[data-palette="pop"] [aria-labelledby="tab-vibers-like-you"] { --pop: #bcc9ff; }
+html[data-palette="pop"] [aria-labelledby="tab-this-week"] { --pop: #cdf27e; }
+html[data-palette="pop"] [aria-labelledby="tab-day-plans"] { --pop: #ffd470; }
+html[data-palette="pop"] [aria-labelledby="tab-events"] { --pop: #f2b0ff; }
+html[data-palette="pop"] [aria-labelledby="tab-explore"] { --pop: #a3e8d6; }
+html[data-palette="pop"] [aria-labelledby="tab-safe"] { --pop: #ffe9a8; }
+
+/* Rethink round (2026-12-19, ARPIT: rethink the palette from scratch). Four new directions, /preview only. */
+/* Rickshaw: white, ink black, street green, rickshaw yellow */
+html[data-palette="rickshaw"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f1f1ee; --color-ivy: #f1f1ee; --color-on-dark: #ffffff; --color-on-cta: #0e0e0e;
+  --color-almond: #f1f1ee; --color-surface: #f1f1ee; --color-raised: #f1f1ee; --color-recess: #ffffff;
+  --color-espresso: #0e0e0e; --color-deep-plum: #0e0e0e; --color-cherry: #0e0e0e; --color-mulberry: #0e0e0e;
+  --color-ink: #0e0e0e; --color-ink2: #1c1c1c; --color-brand-deep: #0e0e0e; --color-brand-ink: #0e0e0e;
+  --color-on-amber: #0e0e0e; --color-accent-hover: #0e0e0e; --color-focus: #0e0e0e; --color-on-forest: #0e0e0e;
+  --color-plum: #333333; --color-muted: #555555; --color-silver: #555555;
+  --color-sage: #00875a; --color-olive: #00875a; --color-lavender: #00875a; --color-leaf: #00875a;
+  --color-brand: #00875a; --color-rose: #00875a; --color-support: #00875a; --color-sage-num: #00875a;
+  --color-brand-hover: #006644; --color-sage-ink: #006644; --color-sage-deep: #006644; --color-on-wine: #006644;
+  --color-accent-wash: #d3f3e5; --color-rose-wash: #d3f3e5; --color-mist: #d3f3e5; --color-forest-surface: #d3f3e5;
+  --color-mist-deep: #ecfaf3; --color-moss: #ecfaf3; --color-sand: #ecfaf3;
+  --color-amber: #ffd400; --color-cta: #ffd400; --color-highlight: #ffd400; --color-cta-hover: #ffe14d;
+  --color-accent: #b02e0c; --color-warn: #b02e0c;
+  --color-line: rgba(14, 14, 14, 0.16); --color-line2: rgba(14, 14, 14, 0.34);
+}
+/* Holi: white, deep indigo, violet people, pink action */
+html[data-palette="holi"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f5f2ff; --color-ivy: #f5f2ff; --color-on-dark: #ffffff; --color-on-cta: #1b1340;
+  --color-almond: #f5f2ff; --color-surface: #f5f2ff; --color-raised: #f5f2ff; --color-recess: #ffffff;
+  --color-espresso: #1b1340; --color-deep-plum: #1b1340; --color-cherry: #1b1340; --color-mulberry: #1b1340;
+  --color-ink: #1b1340; --color-ink2: #271d55; --color-brand-deep: #1b1340; --color-brand-ink: #1b1340;
+  --color-on-amber: #1b1340; --color-accent-hover: #1b1340; --color-focus: #1b1340; --color-on-forest: #1b1340;
+  --color-plum: #3a2f6b; --color-muted: #55507a; --color-silver: #55507a;
+  --color-sage: #6a4cff; --color-olive: #6a4cff; --color-lavender: #6a4cff; --color-leaf: #6a4cff;
+  --color-brand: #6a4cff; --color-rose: #6a4cff; --color-support: #6a4cff; --color-sage-num: #6a4cff;
+  --color-brand-hover: #4b2fd6; --color-sage-ink: #4b2fd6; --color-sage-deep: #4b2fd6; --color-on-wine: #4b2fd6;
+  --color-accent-wash: #e6e0ff; --color-rose-wash: #e6e0ff; --color-mist: #e6e0ff; --color-forest-surface: #e6e0ff;
+  --color-mist-deep: #f3f0ff; --color-moss: #f3f0ff; --color-sand: #f3f0ff;
+  --color-amber: #ff2e7e; --color-cta: #ff2e7e; --color-highlight: #ff2e7e; --color-cta-hover: #ff5a98;
+  --color-accent: #c4004f; --color-warn: #c4004f;
+  --color-line: rgba(27, 19, 64, 0.16); --color-line2: rgba(27, 19, 64, 0.34);
+}
+/* Monsoon: rain mint, deep teal, teal people, tomato action */
+html[data-palette="monsoon"] {
+  --color-ivory: #eef7f4; --color-canvas: #eef7f4; --color-butter: #eef7f4; --color-vanilla: #eef7f4;
+  --color-forest: #dcefe8; --color-ivy: #dcefe8; --color-on-dark: #eef7f4; --color-on-cta: #0b2e2a;
+  --color-almond: #dcefe8; --color-surface: #dcefe8; --color-raised: #dcefe8; --color-recess: #eef7f4;
+  --color-espresso: #0b2e2a; --color-deep-plum: #0b2e2a; --color-cherry: #0b2e2a; --color-mulberry: #0b2e2a;
+  --color-ink: #0b2e2a; --color-ink2: #123a35; --color-brand-deep: #0b2e2a; --color-brand-ink: #0b2e2a;
+  --color-on-amber: #0b2e2a; --color-accent-hover: #0b2e2a; --color-focus: #0b2e2a; --color-on-forest: #0b2e2a;
+  --color-plum: #24504a; --color-muted: #3d5d57; --color-silver: #3d5d57;
+  --color-sage: #0f8577; --color-olive: #0f8577; --color-lavender: #0f8577; --color-leaf: #0f8577;
+  --color-brand: #0f8577; --color-rose: #0f8577; --color-support: #0f8577; --color-sage-num: #0f8577;
+  --color-brand-hover: #0b6b60; --color-sage-ink: #0b6b60; --color-sage-deep: #0b6b60; --color-on-wine: #0b6b60;
+  --color-accent-wash: #c8ece3; --color-rose-wash: #c8ece3; --color-mist: #c8ece3; --color-forest-surface: #c8ece3;
+  --color-mist-deep: #e2f5ef; --color-moss: #e2f5ef; --color-sand: #e2f5ef;
+  --color-amber: #ff5a36; --color-cta: #ff5a36; --color-highlight: #ff5a36; --color-cta-hover: #ff7a5c;
+  --color-accent: #b8330f; --color-warn: #b8330f;
+  --color-line: rgba(11, 46, 42, 0.16); --color-line2: rgba(11, 46, 42, 0.34);
+}
+/* Sundowner: dusk plum, warm white, peach people, gold action */
+html[data-palette="sundowner"] {
+  --color-ivory: #1c1030; --color-canvas: #1c1030; --color-butter: #1c1030; --color-vanilla: #1c1030;
+  --color-forest: #2a1a45; --color-ivy: #2a1a45; --color-on-dark: #1c1030; --color-on-cta: #1c1030;
+  --color-almond: #2a1a45; --color-surface: #2a1a45; --color-raised: #2a1a45; --color-recess: #1c1030;
+  --color-espresso: #fff1e6; --color-deep-plum: #fff1e6; --color-cherry: #fff1e6; --color-mulberry: #fff1e6;
+  --color-ink: #fff1e6; --color-ink2: #f2e2d6; --color-brand-deep: #fff1e6; --color-brand-ink: #fff1e6;
+  --color-on-amber: #1c1030; --color-accent-hover: #fff1e6; --color-focus: #fff1e6; --color-on-forest: #fff1e6;
+  --color-plum: #e6d6e8; --color-muted: #cdbfd8; --color-silver: #cdbfd8;
+  --color-sage: #ff9e7a; --color-olive: #ff9e7a; --color-lavender: #ff9e7a; --color-leaf: #ff9e7a;
+  --color-brand: #ff9e7a; --color-rose: #ff9e7a; --color-support: #ff9e7a; --color-sage-num: #ff9e7a;
+  --color-brand-hover: #ffb89d; --color-sage-ink: #ffb89d; --color-sage-deep: #ffb89d; --color-on-wine: #ffb89d;
+  --color-accent-wash: #3a2560; --color-rose-wash: #3a2560; --color-mist: #3a2560; --color-forest-surface: #3a2560;
+  --color-mist-deep: #2f1d50; --color-moss: #2f1d50; --color-sand: #2f1d50;
+  --color-amber: #ffc93c; --color-cta: #ffc93c; --color-highlight: #ffc93c; --color-cta-hover: #ffd76b;
+  --color-accent: #ffb89d; --color-warn: #ffb89d;
+  --color-line: rgba(255, 241, 230, 0.16); --color-line2: rgba(255, 241, 230, 0.34);
+}
+
+/* Club vibe round (2026-12-19, ARPIT: a palette that suits the vibe of Vibers Club). Colours sampled from the club clips, logo and Vibey. /preview only. */
+/* Campfire Twilight: cloud white, twilight navy, dusk blue people, firelight orange */
+html[data-palette="twilight"] {
+  --color-ivory: #f4f6fa; --color-canvas: #f4f6fa; --color-butter: #f4f6fa; --color-vanilla: #f4f6fa;
+  --color-forest: #e6ebf3; --color-ivy: #e6ebf3; --color-on-dark: #f4f6fa; --color-on-cta: #1b2436;
+  --color-almond: #e6ebf3; --color-surface: #e6ebf3; --color-raised: #e6ebf3; --color-recess: #f4f6fa;
+  --color-espresso: #1b2436; --color-deep-plum: #1b2436; --color-cherry: #1b2436; --color-mulberry: #1b2436;
+  --color-ink: #1b2436; --color-ink2: #243049; --color-brand-deep: #1b2436; --color-brand-ink: #1b2436;
+  --color-on-amber: #1b2436; --color-accent-hover: #1b2436; --color-focus: #1b2436; --color-on-forest: #1b2436;
+  --color-plum: #34425e; --color-muted: #4e5a70; --color-silver: #4e5a70;
+  --color-sage: #3b5277; --color-olive: #3b5277; --color-lavender: #3b5277; --color-leaf: #3b5277;
+  --color-brand: #3b5277; --color-rose: #3b5277; --color-support: #3b5277; --color-sage-num: #3b5277;
+  --color-brand-hover: #2b3d5c; --color-sage-ink: #2b3d5c; --color-sage-deep: #2b3d5c; --color-on-wine: #2b3d5c;
+  --color-accent-wash: #dbe3ef; --color-rose-wash: #dbe3ef; --color-mist: #dbe3ef; --color-forest-surface: #dbe3ef;
+  --color-mist-deep: #ecf0f7; --color-moss: #ecf0f7; --color-sand: #ecf0f7;
+  --color-amber: #ff7a2f; --color-cta: #ff7a2f; --color-highlight: #ff7a2f; --color-cta-hover: #ff9457;
+  --color-accent: #c2410c; --color-warn: #c2410c;
+  --color-line: rgba(27, 36, 54, 0.16); --color-line2: rgba(27, 36, 54, 0.34);
+}
+/* After Dark: night sky, snow type, sky blue people, firelight action */
+html[data-palette="afterdark"] {
+  --color-ivory: #141a26; --color-canvas: #141a26; --color-butter: #141a26; --color-vanilla: #141a26;
+  --color-forest: #1e2636; --color-ivy: #1e2636; --color-on-dark: #141a26; --color-on-cta: #141a26;
+  --color-almond: #1e2636; --color-surface: #1e2636; --color-raised: #1e2636; --color-recess: #141a26;
+  --color-espresso: #f3eee6; --color-deep-plum: #f3eee6; --color-cherry: #f3eee6; --color-mulberry: #f3eee6;
+  --color-ink: #f3eee6; --color-ink2: #e6e0d6; --color-brand-deep: #f3eee6; --color-brand-ink: #f3eee6;
+  --color-on-amber: #141a26; --color-accent-hover: #f3eee6; --color-focus: #f3eee6; --color-on-forest: #f3eee6;
+  --color-plum: #d6d0c6; --color-muted: #b7bfcc; --color-silver: #b7bfcc;
+  --color-sage: #8fb3d9; --color-olive: #8fb3d9; --color-lavender: #8fb3d9; --color-leaf: #8fb3d9;
+  --color-brand: #8fb3d9; --color-rose: #8fb3d9; --color-support: #8fb3d9; --color-sage-num: #8fb3d9;
+  --color-brand-hover: #b3cbe6; --color-sage-ink: #b3cbe6; --color-sage-deep: #b3cbe6; --color-on-wine: #b3cbe6;
+  --color-accent-wash: #26324a; --color-rose-wash: #26324a; --color-mist: #26324a; --color-forest-surface: #26324a;
+  --color-mist-deep: #1b2333; --color-moss: #1b2333; --color-sand: #1b2333;
+  --color-amber: #ff8a3d; --color-cta: #ff8a3d; --color-highlight: #ff8a3d; --color-cta-hover: #ffa266;
+  --color-accent: #ffb07a; --color-warn: #ffb07a;
+  --color-line: rgba(243, 238, 230, 0.16); --color-line2: rgba(243, 238, 230, 0.34);
+}
+/* Golden Hour: white, Vibey brown, glacier teal people, sunset orange */
+html[data-palette="golden"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f3f1ef; --color-ivy: #f3f1ef; --color-on-dark: #ffffff; --color-on-cta: #381f12;
+  --color-almond: #f3f1ef; --color-surface: #f3f1ef; --color-raised: #f3f1ef; --color-recess: #ffffff;
+  --color-espresso: #381f12; --color-deep-plum: #381f12; --color-cherry: #381f12; --color-mulberry: #381f12;
+  --color-ink: #381f12; --color-ink2: #4a2c1b; --color-brand-deep: #381f12; --color-brand-ink: #381f12;
+  --color-on-amber: #381f12; --color-accent-hover: #381f12; --color-focus: #381f12; --color-on-forest: #381f12;
+  --color-plum: #5e3d2a; --color-muted: #6b5546; --color-silver: #6b5546;
+  --color-sage: #2f6f73; --color-olive: #2f6f73; --color-lavender: #2f6f73; --color-leaf: #2f6f73;
+  --color-brand: #2f6f73; --color-rose: #2f6f73; --color-support: #2f6f73; --color-sage-num: #2f6f73;
+  --color-brand-hover: #205255; --color-sage-ink: #205255; --color-sage-deep: #205255; --color-on-wine: #205255;
+  --color-accent-wash: #d8ecec; --color-rose-wash: #d8ecec; --color-mist: #d8ecec; --color-forest-surface: #d8ecec;
+  --color-mist-deep: #edf6f6; --color-moss: #edf6f6; --color-sand: #edf6f6;
+  --color-amber: #f0843c; --color-cta: #f0843c; --color-highlight: #f0843c; --color-cta-hover: #f59c5f;
+  --color-accent: #b4471a; --color-warn: #b4471a;
+  --color-line: rgba(56, 31, 18, 0.16); --color-line2: rgba(56, 31, 18, 0.34);
+}
+
+/* Sunny (2026-12-19, ARPIT: happy, attractive and aesthetic). White paper, soft sunny chapter grounds, ink plum-black, sky blue for people, coral for action. /preview only. */
+html[data-palette="sunny"] {
+  --color-ivory: #ffffff; --color-canvas: #ffffff; --color-butter: #ffffff; --color-vanilla: #ffffff;
+  --color-forest: #f6f4fb; --color-ivy: #f6f4fb; --color-on-dark: #ffffff; --color-on-cta: #1f1a2e;
+  --color-almond: #f6f4fb; --color-surface: #f6f4fb; --color-raised: #f6f4fb; --color-recess: #ffffff;
+  --color-espresso: #1f1a2e; --color-deep-plum: #1f1a2e; --color-cherry: #1f1a2e; --color-mulberry: #1f1a2e;
+  --color-ink: #1f1a2e; --color-ink2: #2b2540; --color-brand-deep: #1f1a2e; --color-brand-ink: #1f1a2e;
+  --color-on-amber: #1f1a2e; --color-accent-hover: #1f1a2e; --color-focus: #1f1a2e; --color-on-forest: #1f1a2e;
+  --color-plum: #3d3654; --color-muted: #575170; --color-silver: #575170;
+  --color-sage: #2f6fdb; --color-olive: #2f6fdb; --color-lavender: #2f6fdb; --color-leaf: #2f6fdb;
+  --color-brand: #2f6fdb; --color-rose: #2f6fdb; --color-support: #2f6fdb; --color-sage-num: #2f6fdb;
+  --color-brand-hover: #1f55b3; --color-sage-ink: #1f55b3; --color-sage-deep: #1f55b3; --color-on-wine: #1f55b3;
+  --color-accent-wash: #dce9ff; --color-rose-wash: #dce9ff; --color-mist: #dce9ff; --color-forest-surface: #dce9ff;
+  --color-mist-deep: #eef4ff; --color-moss: #eef4ff; --color-sand: #eef4ff;
+  --color-amber: #ff6b57; --color-cta: #ff6b57; --color-highlight: #ff6b57; --color-cta-hover: #ff8574;
+  --color-accent: #c63a26; --color-warn: #c63a26;
+  --color-line: rgba(31, 26, 46, 0.14); --color-line2: rgba(31, 26, 46, 0.3);
+}
+html[data-palette="sunny"] [role="tabpanel"] { background: var(--sun, #ffffff); transition: background 0.4s; }
+html[data-palette="sunny"] [aria-labelledby="tab-your-vibe"] { --sun: #fff3c4; }
+html[data-palette="sunny"] [aria-labelledby="tab-plans"] { --sun: #ffe1d6; }
+html[data-palette="sunny"] [aria-labelledby="tab-vibers-like-you"] { --sun: #e1ecff; }
+html[data-palette="sunny"] [aria-labelledby="tab-this-week"] { --sun: #def6e7; }
+html[data-palette="sunny"] [aria-labelledby="tab-day-plans"] { --sun: #ffebbd; }
+html[data-palette="sunny"] [aria-labelledby="tab-events"] { --sun: #f2e1ff; }
+html[data-palette="sunny"] [aria-labelledby="tab-explore"] { --sun: #d9f3ee; }
+html[data-palette="sunny"] [aria-labelledby="tab-safe"] { --sun: #fff3c4; }
+
+/* Blossom (2026-12-19, from ARPIT reference palettes: Tea Rose, Sakura, Willow and Moss, Cornflower, Dark Chocolate). /preview only. */
+html[data-palette="blossom"] {
+  --color-ivory: #fff7f8; --color-canvas: #fff7f8; --color-butter: #fff7f8; --color-vanilla: #fff7f8;
+  --color-forest: #ffeeee; --color-ivy: #ffeeee; --color-on-dark: #fff7f8; --color-on-cta: #443025;
+  --color-almond: #ffeeee; --color-surface: #ffeeee; --color-raised: #ffeeee; --color-recess: #fff7f8;
+  --color-espresso: #443025; --color-deep-plum: #443025; --color-cherry: #443025; --color-mulberry: #443025;
+  --color-ink: #443025; --color-ink2: #4f3a2e; --color-brand-deep: #443025; --color-brand-ink: #443025;
+  --color-on-amber: #443025; --color-accent-hover: #443025; --color-focus: #443025; --color-on-forest: #443025;
+  --color-plum: #5e4639; --color-muted: #6f574a; --color-silver: #6f574a;
+  --color-sage: #6b7a2a; --color-olive: #6b7a2a; --color-lavender: #6b7a2a; --color-leaf: #6b7a2a;
+  --color-brand: #6b7a2a; --color-rose: #6b7a2a; --color-support: #6b7a2a; --color-sage-num: #6b7a2a;
+  --color-brand-hover: #55621f; --color-sage-ink: #55621f; --color-sage-deep: #55621f; --color-on-wine: #55621f;
+  --color-accent-wash: #eef1d2; --color-rose-wash: #eef1d2; --color-mist: #eef1d2; --color-forest-surface: #eef1d2;
+  --color-mist-deep: #f6f8e6; --color-moss: #f6f8e6; --color-sand: #f6f8e6;
+  --color-amber: #ec9c9d; --color-cta: #ec9c9d; --color-highlight: #ec9c9d; --color-cta-hover: #f2b3b4;
+  --color-accent: #a8434a; --color-warn: #a8434a;
+  --color-line: rgba(68, 48, 37, 0.16); --color-line2: rgba(68, 48, 37, 0.32);
+}
+html[data-palette="blossom"] [role="tabpanel"] { background: var(--bloom, #fff7f8); transition: background 0.4s; }
+html[data-palette="blossom"] [aria-labelledby="tab-your-vibe"] { --bloom: #ffe8e7; }
+html[data-palette="blossom"] [aria-labelledby="tab-plans"] { --bloom: #eeefcb; }
+html[data-palette="blossom"] [aria-labelledby="tab-vibers-like-you"] { --bloom: #dcebee; }
+html[data-palette="blossom"] [aria-labelledby="tab-this-week"] { --bloom: #ffdcdb; }
+html[data-palette="blossom"] [aria-labelledby="tab-day-plans"] { --bloom: #e6ebc2; }
+html[data-palette="blossom"] [aria-labelledby="tab-events"] { --bloom: #f4dfe6; }
+html[data-palette="blossom"] [aria-labelledby="tab-explore"] { --bloom: #d6e6ea; }
+html[data-palette="blossom"] [aria-labelledby="tab-safe"] { --bloom: #ffe8e7; }
+
+/* Mela Nights (2026-12-19). First a bright dusk plum with hot pink and marigold; ARPIT found that cheap, so now a deep aubergine night, warm cream type, dusty rose for people and burnished gold for action. Night partner of mela. /preview only. */
+html[data-palette="melanight"] {
+  --color-ivory: #120d16; --color-canvas: #120d16; --color-butter: #120d16; --color-vanilla: #120d16;
+  --color-forest: #1d1622; --color-ivy: #1d1622; --color-on-dark: #120d16; --color-on-cta: #120d16;
+  --color-almond: #1d1622; --color-surface: #1d1622; --color-raised: #1d1622; --color-recess: #120d16;
+  --color-espresso: #f4ece4; --color-deep-plum: #f4ece4; --color-cherry: #f4ece4; --color-mulberry: #f4ece4;
+  --color-ink: #f4ece4; --color-ink2: #e6dcd2; --color-brand-deep: #f4ece4; --color-brand-ink: #f4ece4;
+  --color-on-amber: #120d16; --color-accent-hover: #f4ece4; --color-focus: #f4ece4; --color-on-forest: #f4ece4;
+  --color-plum: #d8ccd4; --color-muted: #b5a8b4; --color-silver: #b5a8b4;
+  --color-sage: #d9a1b4; --color-olive: #d9a1b4; --color-lavender: #d9a1b4; --color-leaf: #d9a1b4;
+  --color-brand: #d9a1b4; --color-rose: #d9a1b4; --color-support: #d9a1b4; --color-sage-num: #d9a1b4;
+  --color-brand-hover: #e8bccb; --color-sage-ink: #e8bccb; --color-sage-deep: #e8bccb; --color-on-wine: #e8bccb;
+  --color-accent-wash: #2a1f30; --color-rose-wash: #2a1f30; --color-mist: #2a1f30; --color-forest-surface: #2a1f30;
+  --color-mist-deep: #1d1622; --color-moss: #1d1622; --color-sand: #1d1622;
+  --color-amber: #d9a54a; --color-cta: #d9a54a; --color-highlight: #d9a54a; --color-cta-hover: #e4b766;
+  --color-accent: #e8bccb; --color-warn: #e8bccb;
+  --color-line: rgba(244, 236, 228, 0.14); --color-line2: rgba(244, 236, 228, 0.28);
+}
+
+/* Any trial palette (/preview, 2026-12-19): the bar of five and the quiet words on a band follow the palette, so they keep AA contrast */
+html[data-palette] .vc-tabbar__item {
+  color: var(--color-muted);
+}
+html[data-palette] .vc-panel .kicker,
+html[data-palette] .vc-panel .text-muted,
+html[data-palette] .vc-panel .text-ink2 {
+  color: color-mix(in srgb, var(--color-ivory) 90%, transparent);
+}
+html[data-palette] .vc-panel .vc-num {
+  color: color-mix(in srgb, var(--color-ivory) 88%, transparent);
+}
+html[data-palette] .bg-\[\#B3261E\] {
+  color: #fff8f0;
+}
+/* dark trial palettes: the settings skins are real paper (notebook, stickers, safety kit), so they keep dark ink */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])
+  .vc-polish
+  :is([data-skin="notebook"], [data-skin="stickers"], [data-skin="shield"], [data-skin="pass"]) {
+  --color-ink: #2a1b13;
+  --color-ink2: #302219;
+  --color-muted: #5c4a3e;
+  color: #2a1b13;
+}
+/* luggage tags stay paper coloured, so unpicked ones keep dark ink too */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"])
+  .vc-polish [data-skin="luggage"] .chip:not([aria-pressed="true"]) {
+  color: #2a1b13;
+}
+/* dark trial palettes turn the espresso bands light, so their gold words go dark gold */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"]) {
+  --band-gold: #7a4a00;
+}
+
+/* /preview: a locked chapter's parts as lanes side by side (2026-12-20). Wide screens see them next to
+   each other; phones swipe sideways from lane to lane. Nothing folds. */
+.vc-lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(420px, 1fr);
+  gap: 0;
+  align-items: start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.vc-lanes::-webkit-scrollbar {
+  display: none;
+}
+.vc-lanes--one {
+  grid-auto-columns: 100%;
+}
+.vc-lane {
+  min-width: 0;
+  scroll-snap-align: start;
+  padding-left: 24px;
+  padding-right: 24px;
+  border-left: 1px solid var(--color-line2);
+}
+.vc-lane:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.vc-lane:last-child {
+  padding-right: 0;
+}
+@media (max-width: 767px) {
+  .vc-lanes {
+    grid-auto-columns: 100%;
+  }
+  .vc-lane,
+  .vc-lane:first-child,
+  .vc-lane:last-child {
+    padding-left: 0;
+    padding-right: 16px;
+    border-left: 0;
+  }
+}
+/* dark palettes: the + Post button stays light over the dark opening and the dark top line */
+:is(html[data-palette="melanight"], html[data-palette="night"], html[data-palette="afterdark"], html[data-palette="sundowner"]) .vc-plus {
+  color: var(--color-ink);
+}
+
+/* the Your vibe boxes in the chosen palette (ARPIT, 2026-12-20: "i want them as per the palette").
+   Plain grounds, no patterns (ARPIT, 2026-12-20). Mela by day: marigold, magenta and plum washes.
+   Mela Nights: plum-black grounds, and gold, cream and rose headers set in plum-black. */
+html[data-palette="mela"] .vc-polish [data-card="vibe"] { background: #fff1d6; }
+html[data-palette="mela"] .vc-polish [data-card="connections"] { background: #fbe6ef; }
+html[data-palette="mela"] .vc-polish [data-card="trip"] { background: #f7ecf2; }
+html[data-palette="melanight"] .vc-polish [data-card="vibe"] { background: #1d1622; }
+html[data-palette="melanight"] .vc-polish [data-card="connections"] { background: #221a28; }
+html[data-palette="melanight"] .vc-polish [data-card="trip"] { background: #1a1420; }
+html[data-palette="melanight"] .vc-polish article[aria-labelledby="vibe-title"] > h2 { background: #d9a54a; color: #120d16; }
+html[data-palette="melanight"] .vc-polish article[aria-labelledby="connections-title"] > h2 { background: #f4ece4; color: #120d16; }
+html[data-palette="melanight"] .vc-polish article[aria-labelledby="trip-title"] > h2 { background: #d9a1b4; color: #120d16; }
+html[data-palette="melanight"] .vc-polish article:is([aria-labelledby="vibe-title"], [aria-labelledby="connections-title"], [aria-labelledby="trip-title"]) > h2 :is(.text-ivory\/85, .text-ink2) { color: #2a1f30; }

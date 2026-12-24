@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { Avatar } from "@/components/ui";
+import { PlanPhoto, PlanTop } from "./GroupDay";
 import { firstName, viberById } from "@/lib/demo/people";
-import { chatFor, kindLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
-import { areas } from "@/lib/taxonomy";
+import { AfterTogether } from "./StayInTouch";
+import { chatFor, kindLabel, placeLabel, peopleIn, planActions, planStatus, whenLabel, type Plan, usePlansState } from "@/lib/demo/plans";
 
 export const nameOf = (id: string) => (id === "me" ? "You" : viberById[id] ? firstName(viberById[id]) : "A Viber");
 
@@ -13,6 +14,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
   const s = usePlansState();
   const [text, setText] = useState("");
   const status = planStatus(plan, now);
+  const [after, setAfter] = useState(false);
   const messages = chatFor(s, plan.id);
   const people = ["me", plan.hostId, ...plan.goingIds].filter((x, i, a) => a.indexOf(x) === i);
 
@@ -23,8 +25,9 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
 
   return (
     <div>
+      <PlanPhoto plan={plan} />
       <p className="kicker mb-2">
-        {kindLabel(plan.kind)} · {areas[plan.area].label}
+        {kindLabel(plan.kind)} · {placeLabel(plan)}
       </p>
       <h2 className="display pr-10 text-[1.8rem] leading-none">{plan.title}</h2>
       <p className="mt-2 text-sm text-ink2">
@@ -39,6 +42,7 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
           </li>
         ))}
       </ul>
+      <PlanTop plan={plan} now={now} />
 
       <ol className="mt-5 flex max-h-[38svh] flex-col gap-2 overflow-y-auto border-t border-line pt-4" aria-label="Plan chat">
         {messages.map((m) => (
@@ -50,6 +54,14 @@ export function PlanChat({ plan, now, onLeave }: { plan: Plan; now: number; onLe
         {messages.length === 0 && <li className="text-sm text-muted">Say hi, and what you&apos;ll be wearing.</li>}
       </ol>
 
+      {/* after any plan: who you'd like to see again (ARPIT, 2026-12-24) */}
+      {/* demo: see the after-plan flow before the plan has happened (ARPIT, 2026-12-24, "where is the demo") */}
+      {status !== "ended" && !after && (
+        <button type="button" className="link mt-4 text-sm" onClick={() => setAfter(true)}>
+          Demo: see it as after the plan
+        </button>
+      )}
+      {(status === "ended" || after) && <AfterTogether id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} title={plan.title} day={plan.startsAt} host={plan.hostId} />}
       {status === "ended" ? (
         <p className="mt-4 rounded-[3px] border border-line2 p-3 text-center text-sm text-muted" role="status">
           The plan has ended, so this chat is closed. It disappears tomorrow.

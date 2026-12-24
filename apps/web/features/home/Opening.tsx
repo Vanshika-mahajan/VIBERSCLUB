@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Dust, clamp, ease, plain, span, toned } from "./dust";
 import s from "./opening.module.css";
 
@@ -26,8 +26,17 @@ const GIRL = { x: 194, y: 80, w: 657, h: 775 },
  *      (the live three.js planet from the journey fades in over the still and keeps turning)
  *   5. chapter I, Your vibe, rises                                          p .80 to .98
  * Scrolling back plays it in reverse. With reduced motion it is a still: the Earth and chapter I.
+ *
+ * With `drive` (the phone preview's start, ARPIT 2026-12-20) it doesn't scroll: it fills the screen,
+ * `drive.current` is the progress, and the pair stand aside (above the trip question on phones, right
+ * of it on wider screens) until the progress moves, when they glide to the middle and meet.
  */
-export function Opening({ line }: { line?: string } = {}) {
+export function Opening({
+  line,
+  num: numeral = "I",
+  word: chapterWord = "Your vibe",
+  drive,
+}: { line?: string; num?: string; word?: string; drive?: RefObject<number | null> } = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -62,7 +71,7 @@ export function Opening({ line }: { line?: string } = {}) {
 
     // the live planet, only where the 3D journey runs (it shares the same tests)
     import("@/features/journey/world/support").then(({ canUse3D }) => {
-      if (!alive || !canUse3D() || !globe.current) return;
+      if (!alive || drive || !canUse3D() || !globe.current) return;
       import("./openingPlanet")
         .then(({ makeOpeningPlanet }) =>
           makeOpeningPlanet(globe.current!).then((p) => {
@@ -75,32 +84,51 @@ export function Opening({ line }: { line?: string } = {}) {
 
     const frame = (time: number) => {
       raf = requestAnimationFrame(frame);
-      const w = wrap.current!,
-        st = stage.current!;
+      const w = wrap.current,
+        st = stage.current;
+      // the stage is gone while Home is hidden behind another page
+      if (!w || !st) return;
       const r = w.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) {
         planet?.render(false, time);
         return;
       }
       const total = r.height - innerHeight;
-      const p = reduce ? 0.99 : clamp(-r.top / total);
+      const driven = drive?.current != null;
+      const p = driven ? drive!.current! : reduce ? 0.99 : clamp(-r.top / total);
       const W = st.clientWidth,
         H = st.clientHeight;
       const wide = W > 760;
-      // the burst point: the middle of the screen, right of the docked contents on wider screens
-      const ox = wide ? (W + 268) / 2 : W / 2,
-        oy = H * 0.5;
+      // the burst point: the middle of the screen, right of the docked contents on wider screens;
+      // when driven, they start beside the question and glide to the middle as they meet
+      const mid = driven ? ease(span(p, 0, 0.22)) : 1;
+      const side = wide ? 480 : 0;
+      const ox = driven
+          ? (wide ? (W + side) / 2 : W / 2) * (1 - mid) + (W / 2) * mid
+          : wide ? (W + 268) / 2 : W / 2,
+        oy = driven ? H * ((wide ? 0.5 : 0.19) * (1 - mid) + 0.5 * mid) : H * 0.5;
 
       // 1. the two Vibers float apart, idling before you scroll, then leap in until their
       //    fingertips almost touch at the burst point, as in the illustration
       const meet = ease(span(p, 0.04, 0.3));
-      const k = Math.min(
-        (H * (wide ? 0.66 : 0.5)) / PAIR_H,
-        ((wide ? W - 268 : W) * 0.96) / PAIR_W,
-      );
-      const apart = (1 - meet) * Math.min(W * 0.16, 260);
+      // driven: big from the start and far apart, half out at the edges on a phone, then bigger still
+      // as they leap in, so the meeting fills the screen (ARPIT, 2026-12-20: "it should feel magical")
+      const grow = ease(span(p, 0, 0.3));
+      const kStart = wide
+          ? Math.min((H * 0.72) / PAIR_H, ((W - side) * 1.15) / PAIR_W)
+          : (W * 1.25) / PAIR_W,
+        kMeet = wide
+          ? Math.min((H * 0.9) / PAIR_H, (W * 1.05) / PAIR_W)
+          : Math.min((W * 1.45) / PAIR_W, (H * 0.5) / PAIR_H);
+      const k = driven
+        ? kStart + (kMeet - kStart) * grow
+        : Math.min(
+            (H * (wide ? 0.66 : 0.5)) / PAIR_H,
+            ((wide ? W - 268 : W) * 0.96) / PAIR_W,
+          );
+      const apart = (1 - meet) * (driven ? W * (wide ? 0.06 : 0.22) : Math.min(W * 0.16, 260));
       // on a phone they come in once the contents have moved aside, as they cover the list there
-      const show = wide ? 1 : span(p, 0.01, 0.06);
+      const show = wide || driven ? 1 : span(p, 0.01, 0.06);
       const fade = Math.min(show, 1 - span(p, 0.36, 0.44));
       const place = (
         el: HTMLImageElement,
@@ -124,7 +152,7 @@ export function Opening({ line }: { line?: string } = {}) {
       // the spark and the burst start between the fingertips
       const tx = ox,
         ty = oy + (TOUCH.y - PAIR_MID) * k;
-      aside.current!.style.opacity = String(1 - span(p, 0.02, 0.1));
+      if (aside.current) aside.current.style.opacity = String(1 - span(p, 0.02, 0.1));
 
       // 2 and 3. the meadow breaks into stardust, then 4. the stars gather into the Earth
       const out = span(p, 0.34, 0.56),
@@ -153,7 +181,7 @@ export function Opening({ line }: { line?: string } = {}) {
       planet?.render(live > 0, time);
 
       // 5. chapter I rises
-      const rise = ease(span(p, 0.8, 0.98));
+      const rise = driven ? 0 : ease(span(p, 0.8, 0.98));
       word.current!.style.transform = `translateY(${(1 - rise) * 60}%)`;
       word.current!.style.opacity = String(rise);
       num.current!.style.opacity = String(rise);
@@ -170,10 +198,10 @@ export function Opening({ line }: { line?: string } = {}) {
       removeEventListener("resize", onResize);
       planet?.dispose();
     };
-  }, []);
+  }, [drive]);
 
   return (
-    <div ref={wrap} className={`vc-bleed ${s.opening}`}>
+    <div ref={wrap} className={drive ? s.driven : `vc-bleed ${s.opening}`}>
       <div ref={stage} className={s.stage} data-tone="dark">
         <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
         <div ref={globe} className={s.globe} aria-hidden="true" />
@@ -188,11 +216,12 @@ export function Opening({ line }: { line?: string } = {}) {
           Viber
         </span>
         <p ref={num} className={s.num} aria-hidden="true">
-          I
+          {numeral}
         </p>
         <h2 ref={word} className={s.word} aria-hidden="true">
-          Your vibe
+          {chapterWord}
         </h2>
+        {!drive && (
         <div ref={aside} className={s.aside} aria-hidden="true">
           {line ? (
             <p className={s.line}>
@@ -207,6 +236,7 @@ export function Opening({ line }: { line?: string } = {}) {
             32.32° N · 77.16° E
           </p>
         </div>
+        )}
       </div>
     </div>
   );

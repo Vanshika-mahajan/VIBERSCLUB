@@ -14,12 +14,12 @@ export const navItems = [
 export const contents = [
   { label: "Your vibe", href: "/home#your-vibe" },
   { label: "Quick plans", href: "/home#plans", page: "/plans" },
-  { label: "Vibers like you", href: "/home#vibers-like-you" },
+  { label: "Vibers like you", href: "/home#vibers-like-you", page: "/discover" },
   { label: "This week", href: "/home#this-week" },
   { label: "Day plans", href: "/home#day-plans" },
-  { label: "Discover", href: "/home#discover", page: "/discover" },
   { label: "Events", href: "/home#events", page: "/events" },
   { label: "Explore", href: "/home#explore", page: "/explore" },
+  { label: "Stay safe", href: "/home#safe" },
 ] as const;
 
 export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"] as const;
@@ -34,4 +34,4 @@ export function activeNav(pathname: string): string | undefined {
 }
 
 /** full screen pages draw their own menus */
-export const isFullScreen = (pathname: string) => pathname === "/" || pathname === "/intro" || pathname === "/universe";
+export const isFullScreen = (pathname: string) => pathname === "/" || pathname === "/intro" || pathname === "/intro-window" || pathname === "/universe" || pathname === "/preview/phone";

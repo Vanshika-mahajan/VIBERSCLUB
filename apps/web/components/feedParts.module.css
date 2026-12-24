@@ -1,0 +1,84 @@
+/* App feed layout for chapter parts on /preview/daily (ARPIT picked it, 2026-12-20). */
+.feed {
+  display: flex;
+  flex-direction: column;
+}
+.part {
+  scroll-margin-top: 10rem;
+  padding-top: 28px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.head h3 {
+  margin: 0;
+  font: 700 1.45rem/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-ink2);
+}
+/* lists of things become rails you swipe sideways (not bullet lists of text) */
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm)) {
+  display: flex !important;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 10px;
+  margin-inline: 0;
+  border: 0 !important;
+}
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm) > li) {
+  flex: 0 0 min(78%, 290px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+/* the leading part's first card is the big one */
+.lead :global(ul:has(> li:nth-child(2)):not(.text-sm) > li:first-child) {
+  flex-basis: min(92%, 560px);
+}
+.part > :last-child {
+  margin-bottom: 0 !important;
+}
+/* rows of a list become cards in the rail: one column, framed */
+.part :global(ul:has(> li:nth-child(2)):not(.text-sm) > li) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-content: start;
+}
+.part :global(ul.border-t:has(> li:nth-child(2)) > li),
+.part :global(ul.border-b:has(> li:nth-child(2)):not(.text-sm) > li) {
+  border: 2px solid var(--color-espresso);
+  padding: 14px 16px;
+}
+
+/* a part's name locked at the top of the chapter while its list scrolls under it */
+.stuck {
+  position: sticky;
+  /* at the top of a locked chapter, or under the top line and the tabs where the page scrolls */
+  top: var(--home-stick, 0px);
+  z-index: 15;
+  margin: 0 -4px 12px;
+  padding: 10px 4px;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line2);
+}
+/* "Show all" opens the whole list as a grid you scroll down, not a longer rail (ARPIT, 2026-12-24) */
+.part :global(ul[data-all]:has(> li:nth-child(2))) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+.part :global(ul[data-all]:has(> li:nth-child(2)) > li),
+.lead :global(ul[data-all]:has(> li:nth-child(2)) > li:first-child) {
+  flex: none;
+}

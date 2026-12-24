@@ -208,6 +208,11 @@
   .dock .t {
     font-size: 1.05rem;
   }
+  /* 2026-12-19: on phones the bar of five along the foot (PhoneTabBar) replaces this strip of
+     chapters; Home's own row of tabs lists them */
+  .dock .list {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

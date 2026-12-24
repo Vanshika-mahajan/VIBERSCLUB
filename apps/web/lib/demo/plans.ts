@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { AreaId } from "@/lib/taxonomy";
+import { areas, type AreaId } from "@/lib/taxonomy";
+import { dateGate } from "./dateGate";
 
 /**
  * Quick plans (the vision's heart, "plans over profiles"): any Viber posts a small plan in about
@@ -28,6 +29,8 @@ export type Plan = {
   area: AreaId;
   /** a named public spot, never anyone's live location */
   spot: string;
+  /** a town or city outside Manali (ARPIT, 2026-12-09: plans can be anywhere); `area` is then unused */
+  place?: string;
   /** start, ms since epoch (sample plans are set relative to when the page opens) */
   startsAt: number;
   durationHours: number;
@@ -80,6 +83,47 @@ const seeds: SeedPlan[] = [
     time: "09:30", day: -1, durationHours: 1.5, spots: 4, hostId: "pema", goingIds: ["tashi"], sample: true,
     chat: [["pema", "Grabbed a table outside!"], ["me", "On my way, 5 minutes"], ["tashi", "That was lovely, same time tomorrow?"]],
   },
+  // more sample plans, so Quick plans shows a fuller day (ARPIT, 2026-12-21)
+  {
+    id: "p-thali", kind: "food", title: "Himachali thali lunch", area: "vashisht", spot: "Vashisht dhaba lane",
+    time: "13:00", durationHours: 1.5, spots: 5, hostId: "zoya-khan", goingIds: ["aditya-verma"], sample: true,
+    chat: [["zoya-khan", "Order the siddu. Trust me, and also my column."]],
+  },
+  {
+    id: "p-laptops", kind: "cafe", title: "Laptops and chai at The Slow Pine", area: "old_manali", spot: "The Slow Pine",
+    time: "14:00", durationHours: 3, spots: 5, hostId: "ananya-rao", goingIds: ["ishaan-malhotra", "naina-kapoor"], sample: true,
+    chat: [["ananya-rao", "Big table by the window. Silent hour, then we talk."]],
+  },
+  {
+    id: "p-openmic", kind: "jam", title: "Open mic warm-up", area: "old_manali", spot: "Drifters café",
+    time: "19:30", durationHours: 2, spots: 8, hostId: "amara-okafor", goingIds: ["kwame-mensah", "sahil"], sample: true,
+    chat: [["amara-okafor", "Two songs each. Kwame promised one clean joke."], ["kwame-mensah", "I promised nothing."]],
+  },
+  {
+    id: "p-games", kind: "other", title: "Board games by the fire", area: "old_manali", spot: "Harish's rooftop guesthouse",
+    time: "20:30", durationHours: 2.5, spots: 6, hostId: "ishaan-malhotra", goingIds: ["mei-lin"], sample: true,
+    chat: [["ishaan-malhotra", "Bringing Codenames and a dangerous amount of competitiveness."]],
+  },
+  {
+    id: "p-stars", kind: "other", title: "Stargazing at the meadow", area: "solang", spot: "Solang meadows",
+    time: "22:00", durationHours: 2, spots: 6, hostId: "elias-berg", goingIds: ["arya"], sample: true,
+    chat: [["elias-berg", "Clear sky tonight. Thermos of chai is on me, blankets are on you."]],
+  },
+  {
+    id: "p-pancakes", kind: "food", title: "Pancake breakfast", area: "old_manali", spot: "Pine Bunk hostel",
+    time: "08:30", day: 1, durationHours: 1.5, spots: 4, hostId: "riya-sharma", goingIds: ["ananya-rao"], sample: true,
+    chat: [["riya-sharma", "Banana and honey. The hostel cook said yes, so it's happening."]],
+  },
+  {
+    id: "p-lake", kind: "hike", title: "Morning walk on the Lamadugh trail", area: "old_manali", spot: "Lamadugh trail start",
+    time: "07:30", day: 1, durationHours: 4, spots: 5, hostId: "dev-bhatia", goingIds: ["sofia-mendes", "elias-berg"], sample: true,
+    chat: [["dev-bhatia", "Steady pace. Carry water, there's none on the way."]],
+  },
+  {
+    id: "p-quiz", kind: "other", title: "Pub quiz on Mall Road", area: "mall_road", spot: "Mall Road",
+    time: "21:00", day: 1, durationHours: 2, spots: 6, hostId: "kwame-mensah", goingIds: ["luca-romano"], sample: true,
+    chat: [["kwame-mensah", "Team name ideas welcome. Ours is currently 'Altitude Sickness'."]],
+  },
 ];
 
 type Stored = { version: 1; created: Plan[]; joined: string[]; left: string[]; messages: Record<string, PlanMessage[]> };
@@ -125,9 +169,49 @@ export function usePlansState(): Stored {
   );
 }
 
-/** every plan, newest first, with sample plans placed around `now` */
-export function allPlans(s: Stored, now: number): Plan[] {
-  const sample = seeds.map((seed): Plan => {
+/**
+ * Sample plans in other places, shown only to someone with no place picked (place-first demo,
+ * ARPIT, 2026-12-22: discover what's up everywhere first). Everyone else sees the list above, unchanged.
+ */
+const elsewhere: SeedPlan[] = [
+  {
+    id: "x-arambol-drum", kind: "jam", title: "Drum circle at sunset", area: "old_manali", place: "Arambol, Goa", spot: "Arambol beach, north end",
+    time: "17:45", durationHours: 2, spots: 10, hostId: "noa-levi", goingIds: ["kavya-anand", "sahil", "pema"], sample: true,
+    chat: [["noa-levi", "Bring anything you can hit. Rhythm optional."]],
+  },
+  {
+    id: "x-arambol-lake", kind: "hike", title: "Walk to Sweet Water Lake", area: "old_manali", place: "Arambol, Goa", spot: "Arambol cliff steps",
+    time: "08:00", day: 1, durationHours: 3, spots: 6, hostId: "jiya-kohli", goingIds: ["meera-kapoor"], sample: true,
+    chat: [["jiya-kohli", "Early, before the sun gets opinions."]],
+  },
+  {
+    id: "x-kasol-trail", kind: "hike", title: "Chalal trail and riverside chai", area: "old_manali", place: "Kasol", spot: "Kasol bridge",
+    time: "10:30", day: 1, durationHours: 3, spots: 5, hostId: "tenzin", goingIds: ["tashi", "noor"], sample: true,
+    chat: [["tenzin", "Flat walk, loud river, very good chai."]],
+  },
+  {
+    id: "x-kasol-cafe", kind: "cafe", title: "Slow breakfast at a riverside café", area: "old_manali", place: "Kasol", spot: "Evergreen café",
+    time: "09:30", day: 1, durationHours: 2, spots: 4, hostId: "ananya-rao", goingIds: ["freya-lindqvist", "harish-negi"], sample: true,
+    chat: [["ananya-rao", "Shakshuka for the table. Arguments about hiking for later."]],
+  },
+  {
+    id: "x-rishikesh-aarti", kind: "other", title: "Ganga aarti, then momos", area: "old_manali", place: "Rishikesh", spot: "Triveni Ghat",
+    time: "18:00", durationHours: 2, spots: 6, hostId: "zoya-khan", goingIds: ["aditya-verma"], sample: true,
+    chat: [["zoya-khan", "Get there by 5:45 for a step to sit on."]],
+  },
+  {
+    id: "x-hampi-boulder", kind: "sunset", title: "Sunset from Hemakuta hill", area: "old_manali", place: "Hampi", spot: "Hemakuta hill steps",
+    time: "17:30", day: 1, durationHours: 1.5, spots: 6, hostId: "elias-berg", goingIds: ["arya"], sample: true,
+    chat: [["elias-berg", "Flip-flops are a bad idea. Ask me how I know."]],
+  },
+];
+
+const OTHER_PLACES_OPEN = false;
+
+/** every plan, newest first, with sample plans placed around `now`; `everywhere` adds other places' plans */
+export function allPlans(s: Stored, now: number, everywhere = false): Plan[] {
+  // Manali first (ARPIT, 2026-12-24): other places' plans wait until those places open
+  const sample = (everywhere && OTHER_PLACES_OPEN ? [...seeds, ...elsewhere] : seeds).map((seed): Plan => {
     const { time, day = 0, chat, ...p } = seed;
     void chat;
     let startsAt = startOf({ day, time }, now);
@@ -138,7 +222,7 @@ export function allPlans(s: Stored, now: number): Plan[] {
 }
 
 export function seedChat(id: string): PlanMessage[] {
-  const seed = seeds.find((p) => p.id === id);
+  const seed = seeds.find((p) => p.id === id) ?? elsewhere.find((p) => p.id === id);
   return (seed?.chat ?? []).map(([from, text], i) => ({ id: `${id}-${i}`, from, text }));
 }
 
@@ -165,13 +249,17 @@ export function whenLabel(startsAt: number, now: number): string {
   return `${day}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 }
 
-export type NewPlan = { kind: PlanKind; custom: string; area: AreaId; spot: string; day: 0 | 1; time: string; spots: number };
-export type PlanErrors = Partial<Record<"custom" | "spot" | "time" | "spots", string>>;
+export type NewPlan = { kind: PlanKind; custom: string; area: AreaId; place?: string; spot: string; day: 0 | 1; time: string; spots: number };
+export type PlanErrors = Partial<Record<"custom" | "place" | "spot" | "time" | "spots", string>>;
+
+/** where a plan is, in words: the Manali area, or the town it is in */
+export const placeLabel = (p: Pick<Plan, "area" | "place">) => p.place ?? areas[p.area].label;
 
 /** the rules the API will apply: a named spot, a time that has not passed, 2 to 12 people */
 export function validatePlan(f: NewPlan, now: number): PlanErrors {
   const e: PlanErrors = {};
   if (f.kind === "other" && f.custom.trim().length < 3) e.custom = "Say what the plan is, like “Momos at 8”.";
+  if (f.place !== undefined && f.place.trim().length < 2) e.place = "Name the town or city, like Kasol or Delhi.";
   if (f.spot.trim().length < 3) e.spot = "Name a public spot, like a café or a viewpoint.";
   if (!/^\d{2}:\d{2}$/.test(f.time)) e.time = "Pick a time.";
   else if (startOf(f, now) < now - 15 * 60_000) e.time = "That time has passed today. Pick a later one, or tomorrow.";
@@ -191,7 +279,8 @@ export function startOf(f: { day: number; time: string }, now: number): number {
 export function buildPlan(f: NewPlan, now: number, id = `my-${now.toString(36)}`): Plan {
   const spot = f.spot.trim();
   const title = f.kind === "other" ? f.custom.trim() : planKinds.find((k) => k.id === f.kind)!.title(spot);
-  return { id, kind: f.kind, title, area: f.area, spot, startsAt: startOf(f, now), durationHours: f.kind === "hike" ? 4 : 2, spots: f.spots, hostId: "me", goingIds: [], sample: false };
+  const place = f.place?.trim() || undefined;
+  return { id, kind: f.kind, title, area: f.area, ...(place ? { place } : {}), spot, startsAt: startOf(f, now), durationHours: f.kind === "hike" ? 4 : 2, spots: f.spots, hostId: "me", goingIds: [], sample: false };
 }
 
 export const planActions = {
@@ -199,6 +288,9 @@ export const planActions = {
     set((s) => ({ ...s, created: [p, ...s.created] }));
   },
   join(id: string) {
+    load();
+    const p = allPlans(stored, Date.now(), true).find((x) => x.id === id);
+    if (p) dateGate.fill?.(new Date(p.startsAt), p.title, p.place ?? "Manali");
     set((s) => ({ ...s, joined: s.joined.includes(id) ? s.joined : [...s.joined, id], left: s.left.filter((x) => x !== id) }));
   },
   leave(id: string) {

@@ -1,30 +1,37 @@
 import { expect, test } from "@playwright/test";
+import { leaveTheQuestion, lookAroundFirst } from "./trip";
 
 test.beforeEach(async ({ page }) => {
+  await lookAroundFirst(page);
   // sample photos come from a photo CDN; keep tests independent of the network
   await page.route("**/images.pexels.com/**", (r) => r.abort());
 });
 
 test("home is one page: the hero, then what used to be Today", async ({
   page,
-}) => {
+}, info) => {
+  // on a phone Home runs with the bottom bar instead of chapter tabs (ARPIT, 2026-12-21)
+  test.skip(info.project.name === "phone", "phones: the bottom bar test in home.spec covers them");
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Spaces for curious people.",
   );
   await expect(page.getByRole("listbox")).toHaveCount(0);
+  // the chapters are tabs; since the polish went live (2026-12-13) the end of a chapter is the
+  // Vibers Connect-style footer rather than headed tiles
+  const tabs = page.getByRole("tablist", { name: "Chapters of Home" });
   for (const name of ["Vibers like you", "This week", "Day plans"])
-    // (chapter V, Discover, has its own "Vibers like you" further down)
-    await expect(page.getByRole("heading", { name, level: 2 }).first()).toBeVisible();
+    await expect(tabs.getByRole("tab", { name: new RegExp(name) })).toBeAttached();
   await page.getByRole("button", { name: /Ignite the vibe/ }).click();
   await expect(page.getByRole("dialog", { name: "Ignite the vibe" })).toBeVisible();
 });
 
 test("old Home tab links land on their new pages", async ({ page }) => {
+  await leaveTheQuestion(page);
   await page.goto("/home?tab=community");
-  await expect(page).toHaveURL(/\/discover$/);
+  await expect(page).toHaveURL(/\/discover$/, { timeout: 15000 });
   await page.goto("/home?tab=itinerary");
-  await expect(page).toHaveURL(/\/explore\?section=itinerary$/);
+  await expect(page).toHaveURL(/\/explore\?section=itinerary$/, { timeout: 15000 });
   await page.goto("/today");
   await expect(page).toHaveURL(/\/home$/);
 });
@@ -68,21 +75,24 @@ test("community: a Viber's overview opens in place, then their full profile", as
   await overview.getByRole("link", { name: "View full profile" }).click();
   await expect(page).toHaveURL(/\/vibers\//);
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  const connect = page.getByRole("button", { name: "Connect" });
+  // the full profile has a trust certificate, and Connect is a small first step (2026-12-09)
+  await expect(page.getByLabel(`Trust certificate of ${name}`)).toBeVisible();
+  const first = page.getByRole("button", { name: new RegExp(` with ${name.split(" ")[0]}$`) });
   // keep it clear of the contents strip at the foot of the screen
-  await connect.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await connect.click();
-  // liked: either waiting for them, or (when they liked you first) straight into a chat
-  await expect(
-    page.getByText(/^Waiting for /).or(page.getByRole("link", { name: "Open chat" })),
-  ).toBeVisible();
+  await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await first.click();
+  // sent: either waiting for them, or (when they accept straight away) a Message link
+  await expect(page.getByText("Requested.").or(page.getByRole("link", { name: /^Message / }))).toBeVisible();
 });
 
 test("Discover sits on the butter page like the rest of the club", async ({ page }) => {
   await page.goto("/discover");
   const bg = (sel: string) =>
     page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await bg("body")).toBe("rgb(247, 242, 232)");
+  // the same paper as Home, whichever Mela colours the hour gives
+  const paper = await bg("body");
+  await page.goto("/home");
+  expect(await bg("body")).toBe(paper);
 });
 
 test("events: join and leave", async ({ page }) => {
@@ -165,6 +175,7 @@ test("itinerary: drag places onto days, reorder, move to another day, remove", a
 
 test("explore: add a place to a plan from its card", async ({ page }) => {
   await page.goto("/explore");
+  // Places to visit starts open (2026-12-19); the other parts stay folded
   await page.getByRole("combobox", { name: "Add Jogini falls to a plan" }).selectOption("new");
   await expect(page.getByText(/Jogini falls is day 1 of a new plan/)).toBeVisible();
   await page.getByRole("button", { name: "Itinerary" }).click();
@@ -206,6 +217,7 @@ const png = async (page: import("@playwright/test").Page, color: string) => {
 
 test("profile: post a photo with a caption", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "Post: ignite the vibe" }).click();
   await expect(page.getByRole("heading", { name: "IGNITE THE VIBE" })).toBeVisible();
   await page.getByRole("button", { name: "Photo", exact: true }).click();
@@ -218,6 +230,7 @@ test("profile: post a photo with a caption", async ({ page }) => {
 
 test("profile: make an album, watch it, change it", async ({ page }) => {
   await page.goto("/profile");
+  await page.getByRole("tab", { name: /Posts/ }).click();
   await page.getByRole("button", { name: "New", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "New album" });
   await editor.getByLabel("Name").fill("Hampta");

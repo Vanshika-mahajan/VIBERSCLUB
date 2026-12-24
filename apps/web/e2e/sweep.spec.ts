@@ -9,6 +9,7 @@ import { expect, test } from "@playwright/test";
 const routes = [
   "/",
   "/intro",
+  "/intro-window",
   "/home",
   "/discover",
   "/explore",
@@ -22,6 +23,11 @@ const routes = [
   "/vibers/meera-kapoor",
   "/universe",
   "/plans",
+  "/preview", "/preview/home", "/preview/home/phone", "/preview/daily", "/preview/layouts", "/phone", "/preview/phone", "/preview/phone/app", "/preview/bar", "/preview/bar/app", "/preview/place", "/preview/place/phone", "/people/jas", "/people/kabir", "/preview/tabs", "/preview/profile", "/preview/profile/settings", "/preview/profile-v2", "/preview/profile-v2/letter", "/preview/profile-v2/split", "/preview/profile-v2/album",
+  "/home-v2",
+  "/home-v2/vibers/lena-fischer",
+  "/palette-preview",
+  "/vibey-3d",
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -41,8 +47,9 @@ for (const route of routes) {
     });
     await page.goto(route, { waitUntil: "load" });
     // on the first page Home sits under the entry's door, so its headings only have to be there
-    if (route === "/intro") await expect(page.locator("h1, h2").first()).toBeAttached({ timeout: 15_000 });
-    else await expect(page.locator("h1, h2").first()).toBeVisible({ timeout: 15_000 });
+    if (route === "/intro" || route === "/intro-window") await expect(page.locator("h1, h2").first()).toBeAttached({ timeout: 15_000 });
+    // a phone's /chats?with= moves to Home's Chats tab, where the start can stand over it (2026-12-24)
+    else await expect(page.locator("h1, h2").filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(800);
 
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

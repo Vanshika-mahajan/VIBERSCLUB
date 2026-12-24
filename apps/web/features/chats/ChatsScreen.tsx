@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { AfterTogether } from "@/features/plans/StayInTouch";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Empty, PageHeader, toast } from "@/components/ui";
 import type { ChatMessage, DemoEvent } from "@/lib/demo/data";
 import { groupStatus, type GroupStatus } from "@/lib/demo/groups";
@@ -10,28 +11,79 @@ import { allEvents, firstName, viberById } from "@/lib/demo/people";
 import { actions, useDemo } from "@/lib/demo/store";
 import { areas } from "@/lib/taxonomy";
 import { playSound } from "@/lib/sound";
+import { chatIdeas } from "@/lib/demo/journey";
+import { stayOf } from "@/lib/demo/dates";
+import { useToday } from "@/lib/demo/useToday";
+import { useMyRange } from "@/features/trust/useMyRange";
 
 const ago = (m: number) => (m < 1 ? "now" : m < 60 ? `${m} min` : m < 60 * 24 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`);
 const none: ChatMessage[] = [];
 
+/** where a chat asked from another page waits for the Chats tab on a phone's Home (ARPIT, 2026-12-24) */
+const PENDING = "vc:open-chat";
+type Opened = { with?: string; group?: string };
+
 /** Chats with people you are connected to, event group chats, and requests. `embedded` sits inside
- * the inbox (the bell on Home), without its own page title. */
-export function ChatsScreen({ embedded = false }: { embedded?: boolean }) {
+ * the inbox (the bell on Home), without its own page title. `inHome` is the Chats tab of the phone's
+ * Home: chats open right there, and `pinned` (the trip's group chat) leads the list. */
+export function ChatsScreen({
+  embedded = false,
+  inHome = false,
+  pinned,
+}: {
+  embedded?: boolean;
+  inHome?: boolean;
+  pinned?: ReactNode;
+}) {
   const router = useRouter();
   const params = useSearchParams();
-  const open = params.get("with");
-  const groupId = params.get("group");
+  const [here, setHere] = useState<Opened>({});
+  // a "Message" link elsewhere on a phone lands here (ARPIT: "chats should be the tab")
+  useEffect(() => {
+    if (!inHome) return;
+    const raw = sessionStorage.getItem(PENDING);
+    if (!raw) return;
+    sessionStorage.removeItem(PENDING);
+    try {
+      // an effect, not first state: Home stays mounted, and its effects run again each time it shows
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHere(JSON.parse(raw) as Opened);
+    } catch {}
+  }, [inHome]);
+  // on a phone, /chats?with= opens the chat in Home's Chats tab instead of a page of its own
+  const asked = params.get("with") ?? params.get("group");
+  // nothing shows until we know it's not a phone, so nobody types into a chat that is about to move
+  const [stay, setStay] = useState(false);
+  useEffect(() => {
+    if (inHome || embedded || !asked || !matchMedia("(max-width: 767px)").matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStay(true);
+      return;
+    }
+    const o: Opened = params.get("with") ? { with: params.get("with")! } : { group: params.get("group")! };
+    sessionStorage.setItem(PENDING, JSON.stringify(o));
+    router.replace("/home#chats");
+  }, [inHome, embedded, asked, params, router]);
+  const open = inHome ? (here.with ?? null) : params.get("with");
+  const groupId = inHome ? (here.group ?? null) : params.get("group");
+  const go = (o: Opened) => (e: MouseEvent) => {
+    if (!inHome) return;
+    e.preventDefault();
+    setHere(o);
+    scrollTo({ top: 0 });
+  };
   const connections = useDemo((s) => s.connections);
   const messages = useDemo((s) => s.messages);
   const groups = useGroups();
   const [tab, setTab] = useState<"chats" | "requests">("chats");
-  const back = () => router.push("/inbox?tab=chats");
+  const back = () => (inHome ? setHere({}) : router.push("/inbox?tab=chats"));
 
   const entries = Object.entries(connections).filter(([id]) => viberById[id]);
   const chats = entries.filter(([, c]) => c === "connected").map(([id]) => id);
   const incoming = entries.filter(([, c]) => c === "incoming").map(([id]) => id);
   const sent = entries.filter(([, c]) => c === "requested").map(([id]) => id);
 
+  if (asked && !inHome && !embedded && !stay) return null;
   if (open && connections[open] === "connected" && viberById[open]) return <Thread id={open} onBack={back} />;
   const group = groups.find((g) => g.event.id === groupId);
   if (group) return <GroupThread event={group.event} status={group.status} onBack={back} />;
@@ -43,6 +95,7 @@ export function ChatsScreen({ embedded = false }: { embedded?: boolean }) {
           You can message someone only after you both say yes.
         </PageHeader>
       )}
+      {pinned}
       <div className="mb-4 flex gap-2" role="tablist" aria-label="Chats and requests">
         <button type="button" role="tab" aria-selected={tab === "chats"} className="chip" onClick={() => setTab("chats")}>
           Chats ({chats.length + groups.length})
@@ -58,7 +111,7 @@ export function ChatsScreen({ embedded = false }: { embedded?: boolean }) {
           <ul className="divide-y divide-line2 border-y border-ink">
             {groups.map(({ event: e, status, last }) => (
               <li key={e.id}>
-                <Link href={`/chats?group=${e.id}`} className="flex items-center gap-3 p-4 hover:bg-sand">
+                <Link href={`/chats?group=${e.id}`} onClick={go({ group: e.id })} className="flex items-center gap-3 p-4 hover:bg-sand">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent-wash text-xs font-semibold text-ink2" aria-hidden="true">
                     {e.goingIds.length + 1}
                   </span>
@@ -77,7 +130,7 @@ export function ChatsScreen({ embedded = false }: { embedded?: boolean }) {
               const last = (messages[id] ?? none).at(-1);
               return (
                 <li key={id}>
-                  <Link href={`/chats?with=${id}`} className="flex items-center gap-3 p-4 hover:bg-sand">
+                  <Link href={`/chats?with=${id}`} onClick={go({ with: id })} className="flex items-center gap-3 p-4 hover:bg-sand">
                     <Avatar name={v.name} src={v.photoUrl} size={48} />
                     <span className="min-w-0 flex-1">
                       <b className="block">{v.name}</b>
@@ -143,8 +196,16 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
   const [text, setText] = useState("");
   const [confirmBlock, setConfirmBlock] = useState(false);
   const end = useRef<HTMLLIElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const today = useToday();
+  const mine = useMyRange();
+  const myInterests = useDemo((s) => s.me.interests);
+  // first-message ideas until I have said something (ARPIT, 2026-12-09)
+  const ideas = today && mine && !list.some((m) => m.from === "me") ? chatIdeas(v, stayOf(v, today), mine, v.interests.filter((i) => myInterests.includes(i))) : [];
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // scroll only the message list: scrollIntoView also scrolled the page, which slid the header under the top bar
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [list.length]);
 
   const submit = (e: FormEvent) => {
@@ -154,15 +215,19 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col">
-      <header className="card mb-3 flex items-center gap-3 p-3">
+      {/* wraps on a narrow phone, so the name keeps one line and Report and Block drop below (2026-12-24) */}
+      <header className="card mb-3 flex flex-wrap items-center gap-3 p-3">
         <button type="button" className="btn-ghost btn-sm" onClick={onBack} aria-label="Back to chats">
           ←
         </button>
-        <Avatar name={v.name} src={v.photoUrl} size={42} />
-        <span className="min-w-0 flex-1">
-          <h1 className="text-lg leading-tight font-semibold">{v.name}</h1>
-          <small className="text-muted">{areas[v.area].label}</small>
-        </span>
+        {/* the person's picture and name open their profile (ARPIT, 2026-12-09) */}
+        <Link href={`/vibers/${v.id}`} className="group flex min-w-[12rem] flex-1 items-center gap-3" aria-label={`See ${v.name}'s profile`}>
+          <Avatar name={v.name} src={v.photoUrl} size={42} />
+          <span className="min-w-0">
+            <h1 className="text-lg leading-tight font-semibold underline decoration-transparent decoration-1 underline-offset-4 transition group-hover:decoration-current">{v.name}</h1>
+            <small className="text-muted">{areas[v.area].label} · See profile</small>
+          </span>
+        </Link>
         <button
           type="button"
           className="btn-ghost btn-sm"
@@ -181,7 +246,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
           </button>
         )}
       </header>
-      <ol className="card min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages with ${v.name}`}>
+      <ol className="card max-h-[58svh] min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages with ${v.name}`}>
         <li className="pb-2 text-center text-xs text-muted">You connected. Meet in public places, and tell someone your plans.</li>
         {list.map((m) => (
           <li key={m.id} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`}>
@@ -190,11 +255,31 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
         ))}
         <li ref={end} aria-hidden="true" />
       </ol>
+      {ideas.length > 0 && (
+        <div className="mt-3" role="group" aria-label="Ideas for your first message">
+          <p className="mb-2 text-sm font-semibold">Not sure what to say? Start with one:</p>
+          <div className="flex flex-wrap gap-2">
+            {ideas.map((i) => (
+              <button
+                key={i.label}
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setText(i.message);
+                  input.current?.focus();
+                }}
+              >
+                {i.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <form className="mt-3 flex gap-2" onSubmit={submit}>
         <label className="sr-only" htmlFor="msg">
           Message {v.name}
         </label>
-        <input id="msg" className="field flex-1" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder={`Message ${firstName(v)}`} autoComplete="off" />
+        <input ref={input} id="msg" className="field flex-1" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder={`Message ${firstName(v)}`} autoComplete="off" />
         <button type="submit" className="btn" disabled={!text.trim()}>
           Send
         </button>
@@ -225,7 +310,9 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
   const [text, setText] = useState("");
   const end = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // scroll only the message list: scrollIntoView also scrolled the page, which slid the header under the top bar
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [list.length]);
   const ended = status !== "open";
 
@@ -261,7 +348,7 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
           </button>
         )}
       </header>
-      <ol className="card min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages in ${e.title}`}>
+      <ol className="card max-h-[58svh] min-h-[45vh] space-y-2 overflow-y-auto p-4" aria-label={`Messages in ${e.title}`}>
         <li className="pb-2 text-center text-xs text-muted">
           Everyone going is here. The chat closes when the event ends. Meet at {e.meetingPoint}.
         </li>
@@ -280,6 +367,8 @@ function GroupThread({ event: e, status, onBack }: { event: DemoEvent; status: G
         ))}
         <li ref={end} aria-hidden="true" />
       </ol>
+      {/* after any event too: who you'd like to see again (ARPIT, 2026-12-24) */}
+      {ended && <AfterTogether id={`event-${e.id}`} people={[e.hostId, ...e.goingIds]} title={e.title} day={0} host={e.hostId} />}
       {ended ? (
         <p className="mt-3 rounded-[3px] border border-line2 p-3 text-center text-sm text-muted" role="status">
           This event has ended, so the chat is read only. You can delete it.

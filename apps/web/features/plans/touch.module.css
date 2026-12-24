@@ -1,0 +1,130 @@
+/* Stay in touch? after a plan or an event (ARPIT, 2026-12-24) */
+.touch {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 2px solid var(--color-ink);
+}
+.title {
+  margin: 0;
+  font: 700 1.6rem/1 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.sub {
+  margin: 6px 0 0;
+  color: var(--color-ink2);
+}
+.card {
+  margin-top: 14px;
+  border: 1px solid var(--color-ink);
+}
+.photo {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--color-ink);
+}
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--color-accent-wash, var(--color-sand));
+  font-weight: 500;
+  line-height: 1.35;
+}
+.list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line2);
+}
+.who {
+  display: grid;
+  min-width: 0;
+}
+.who small {
+  color: var(--color-ink2);
+  font-size: 0.85rem;
+}
+.pick {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.pick[aria-pressed="true"] {
+  background: var(--color-accent-wash, var(--color-sand));
+}
+.pick:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+.save {
+  margin-top: 14px;
+  width: 100%;
+  justify-content: center;
+}
+.done {
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+}
+.skip {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  font-weight: 600;
+}
+.shot {
+  margin: 14px 0 0;
+  padding: 10px;
+  border: 1px solid var(--color-ink);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.shot figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+.shot figcaption span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--color-ink2);
+}
+.ask {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-accent-wash, var(--color-sand));
+}
+.ask > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ask .pick {
+  justify-content: center;
+  background: var(--color-ivory);
+}
+.ask .pick[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}

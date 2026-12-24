@@ -1,0 +1,81 @@
+Demo photos for the phone preview, from Pexels (free to use under the Pexels license, no attribution required). Replace with real member photos once the backend is live.
+
+- place-arambol.webp: https://www.pexels.com/photo/1450353/
+- place-kasol.webp: https://www.pexels.com/photo/1271619/
+- place-vagator.webp: https://www.pexels.com/photo/3155666/
+- place-hampi.webp: https://www.pexels.com/photo/2166553/
+- place-rishikesh.webp: https://www.pexels.com/photo/3225517/
+- place-spiti.webp: https://www.pexels.com/photo/1287145/
+- cover-tara.webp: https://www.pexels.com/photo/1323550/
+- cover-rohan.webp: https://www.pexels.com/photo/1366919/
+- cover-jas.webp: https://www.pexels.com/photo/1371360/
+- cover-nikhil.webp: https://www.pexels.com/photo/1525041/
+- cover-aisha.webp: https://www.pexels.com/photo/1586298/
+- cover-kabir.webp: https://www.pexels.com/photo/1755385/
+- cover-sana.webp: https://www.pexels.com/photo/1758531/
+- cover-dev.webp: https://www.pexels.com/photo/2104152/
+- cover-ira.webp: https://www.pexels.com/photo/2161467/
+- cover-me.webp: https://www.pexels.com/photo/2832034/
+- plan-bonfire.webp: https://www.pexels.com/photo/1061640/
+- plan-sunrise.webp: https://www.pexels.com/photo/1032650/
+- plan-shack.webp: https://www.pexels.com/photo/167636/
+- plan-walk.webp: https://www.pexels.com/photo/1659438/
+- kind-cafe.webp: https://www.pexels.com/photo/1307698/
+- kind-hike.webp: https://www.pexels.com/photo/2387873/
+- kind-sunset.webp: https://www.pexels.com/photo/189349/
+- kind-jam.webp: https://www.pexels.com/photo/1677710/
+- kind-food.webp: https://www.pexels.com/photo/958545/
+- kind-other.webp: https://www.pexels.com/photo/3935702/
+- p-momos.webp: https://www.pexels.com/photo/958545/
+- p-breakfast.webp: https://www.pexels.com/photo/302899/
+- p-solang.webp: https://www.pexels.com/photo/1563355/
+- p-coffee.webp: https://www.pexels.com/photo/312418/
+- footer.webp: https://www.pexels.com/photo/2662116/
+- verified.webp: https://www.pexels.com/photo/3889843/
+- p-thali.webp: https://www.pexels.com/photo/3184183/
+- p-laptops.webp: https://www.pexels.com/photo/1438072/
+- p-openmic.webp: https://www.pexels.com/photo/1309240/
+- p-games.webp: https://www.pexels.com/photo/1708601/
+- p-stars.webp: https://www.pexels.com/photo/1252869/
+- p-pancakes.webp: https://www.pexels.com/photo/376464/
+- p-lake.webp: https://www.pexels.com/photo/3933881/
+- p-quiz.webp: https://www.pexels.com/photo/1269043/
+- cover-zara.webp: https://www.pexels.com/photo/712513/
+- cover-arjun.webp: https://www.pexels.com/photo/1043471/
+- cover-leela.webp: https://www.pexels.com/photo/733872/
+- cover-omar.webp: https://www.pexels.com/photo/614810/
+- plan-swim.webp: https://www.pexels.com/photo/3155729/
+- plan-camp.webp: https://www.pexels.com/photo/2422265/
+
+Full profile photo strips (2026-12-21):
+- strip-tara-1.webp: https://www.pexels.com/photo/2398220/
+- strip-tara-2.webp: https://www.pexels.com/photo/1761279/
+- strip-rohan-1.webp: https://www.pexels.com/photo/2440024/
+- strip-rohan-2.webp: https://www.pexels.com/photo/1179229/
+- strip-jas-1.webp: https://www.pexels.com/photo/1652353/
+- strip-jas-2.webp: https://www.pexels.com/photo/6150432/
+- strip-nikhil-1.webp: https://www.pexels.com/photo/1430677/
+- strip-nikhil-2.webp: https://www.pexels.com/photo/2253821/
+- strip-aisha-1.webp: https://www.pexels.com/photo/3007370/
+- strip-aisha-2.webp: https://www.pexels.com/photo/7525161/
+- strip-kabir-1.webp: https://www.pexels.com/photo/1821684/
+- strip-kabir-2.webp: https://www.pexels.com/photo/2876511/
+- strip-sana-1.webp: https://www.pexels.com/photo/1591373/
+- strip-sana-2.webp: https://www.pexels.com/photo/3601425/
+- strip-dev-1.webp: https://www.pexels.com/photo/2007401/
+- strip-dev-2.webp: https://www.pexels.com/photo/2526878/
+- strip-ira-1.webp: https://www.pexels.com/photo/3622517/
+- strip-ira-2.webp: https://www.pexels.com/photo/4321069/
+- strip-zara-1.webp: https://www.pexels.com/photo/2166711/
+- strip-zara-2.webp: https://www.pexels.com/photo/3278215/
+- strip-arjun-1.webp: https://www.pexels.com/photo/2754200/
+- strip-arjun-2.webp: https://www.pexels.com/photo/1574843/
+- strip-leela-1.webp: https://www.pexels.com/photo/1770809/
+- strip-leela-2.webp: https://www.pexels.com/photo/1365428/
+- strip-omar-1.webp: https://www.pexels.com/photo/4825701/
+- strip-omar-2.webp: https://www.pexels.com/photo/3375903/
+
+Your own profile (2026-12-21):
+- you-cover.webp: https://www.pexels.com/photo/4652275/
+- plan-sunrise-manali.webp: https://www.pexels.com/photo/41104203/ (Manali first, 2026-12-24)
+- plan-river.webp: https://www.pexels.com/photo/29494184/ (Manali first, 2026-12-24)
