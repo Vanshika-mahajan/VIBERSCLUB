@@ -892,8 +892,8 @@ a.upGo {
   border-left: 1px solid var(--color-espresso);
 }
 .ticketShow button[aria-pressed="true"] {
-  background: var(--color-brand);
-  color: var(--color-on-cta);
+  background: var(--color-accent-wash);
+  color: var(--color-ink);
 }
 .ticketShow button:focus-visible {
   outline: 2px solid var(--color-espresso);
@@ -904,9 +904,9 @@ a.upGo {
   place-items: center;
   align-content: center;
   aspect-ratio: 16 / 10;
-  /* magenta from the palette, not yellow (ARPIT, 2026-12-24) */
-  background: var(--color-brand);
-  color: var(--color-on-cta);
+  /* the palette soft pink, not yellow (ARPIT, 2026-12-24: "choose a lighter shade") */
+  background: var(--color-accent-wash);
+  color: var(--color-ink);
   font: 800 96px/0.9 var(--font-display);
   letter-spacing: -0.04em;
 }
