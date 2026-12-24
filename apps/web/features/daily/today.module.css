@@ -874,3 +874,43 @@ a.upGo {
   margin: 0 0 12px;
   font-size: 14px;
 }
+/* the table card: the picture, or just the table number (ARPIT, 2026-12-24) */
+.ticketShow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 2px solid var(--color-espresso);
+}
+.ticketShow button {
+  all: unset;
+  box-sizing: border-box;
+  padding: 9px 6px;
+  text-align: center;
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
+}
+.ticketShow button + button {
+  border-left: 1px solid var(--color-espresso);
+}
+.ticketShow button[aria-pressed="true"] {
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+}
+.ticketShow button:focus-visible {
+  outline: 2px solid var(--color-espresso);
+  outline-offset: -3px;
+}
+.ticketNumber {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  aspect-ratio: 16 / 10;
+  background: var(--color-amber);
+  color: var(--color-on-amber);
+  font: 800 96px/0.9 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.ticketNumber small {
+  font: 700 16px var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

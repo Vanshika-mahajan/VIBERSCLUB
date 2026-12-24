@@ -168,6 +168,14 @@ function AskSheet({ now, onClose }: { now: number; onClose: () => void }) {
 /* ---------- a table card, to find your group at the meeting point ---------- */
 
 const CODES = ["Pink cassette", "Blue kettle", "Yellow kite", "Green tram", "Red umbrella"];
+// every card has its picture (ARPIT, 2026-12-24, "i want a picture for these too"); sources in public/daily/README.md
+const PICS: Record<string, string> = {
+  "Pink cassette": "/daily/cassette.webp",
+  "Blue kettle": "/daily/card-kettle.webp",
+  "Yellow kite": "/daily/card-kite.webp",
+  "Green tram": "/daily/card-tram.webp",
+  "Red umbrella": "/daily/card-umbrella.webp",
+};
 export const tableCode = (p: Plan) => {
   const n = seed(p.id);
   return { word: CODES[n % CODES.length], table: String((n % 20) + 1).padStart(2, "0") };
@@ -187,6 +195,7 @@ export function TableCardButton({ plan }: { plan: Plan }) {
 
 export function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }) {
   const c = tableCode(plan);
+  const [numberOnly, setNumberOnly] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", key);
@@ -199,20 +208,30 @@ export function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }
           <span>VIBERS CLUB</span>
           <b>Table {c.table}</b>
         </p>
-        {c.word === "Pink cassette" ? (
-          <img src="/daily/cassette.webp" alt="" className={s.ticketPic} />
-        ) : (
-          <span className={s.ticketWord} aria-hidden="true">
-            {c.word}
+        {/* the card, or just the table number (ARPIT, 2026-12-24, "an option to just have table number") */}
+        <div className={s.ticketShow} role="group" aria-label="What to hold up">
+          <button type="button" aria-pressed={!numberOnly} onClick={() => setNumberOnly(false)}>
+            Card
+          </button>
+          <button type="button" aria-pressed={numberOnly} onClick={() => setNumberOnly(true)}>
+            Table number only
+          </button>
+        </div>
+        {numberOnly ? (
+          <span className={s.ticketNumber}>
+            <small>Table</small>
+            {c.table}
           </span>
+        ) : (
+          <img src={PICS[c.word]} alt={c.word} className={s.ticketPic} />
         )}
-        <h3 className={s.ticketName}>{c.word === "Pink cassette" ? c.word : "Hold this up"}</h3>
+        <h3 className={s.ticketName}>{numberOnly ? "Hold this up" : c.word}</h3>
         <p className={s.ticketWhere}>
           <b>
             {plan.spot} · {time(plan)}
           </b>
           <br />
-          Look for someone holding up the same card. Your live location stays private.
+          {numberOnly ? `Look for someone holding up Table ${c.table}.` : "Look for someone holding up the same card."} Your live location stays private.
         </p>
         <button type="button" className={`btn ${m.wide}`} onClick={onClose}>
           We found each other
