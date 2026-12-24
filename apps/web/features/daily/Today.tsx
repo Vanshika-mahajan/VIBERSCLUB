@@ -1,5 +1,6 @@
 "use client";
 
+import { AskVibey, StayInTouch, TableCardButton } from "./Extras";
 import { usePlanWhere } from "@/features/placefirst/facts";
 import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
@@ -59,6 +60,8 @@ export function TodayInTheClub() {
         <>
           {/* the phone bottom bar shows these groups one at a time, as block tabs (ARPIT, 2026-12-22) */}
           <Block id="t-fresh">
+          {/* from ARPIT's screens (2026-12-24), added on top of what was here */}
+          <AskVibey now={now} />
           <Stories now={now} />
           <UpNext now={now} />
           <div className={s.grid}>
@@ -286,9 +289,11 @@ function UpNext({ now }: { now: number }) {
     [ps, now, st.checkins],
   );
   const [said, setSaid] = useState<"good" | "off" | null>(null);
+  const [was, setWas] = useState<Plan | null>(null);
 
   if (said)
     return (
+      <>
       <div className={s.upnext} role="status">
         <span className={s.upLabel}>Noted</span>
         <span className={s.upMain}>{said === "good" ? "Love that. Same crew, new plan?" : "Sorry it wasn't right. Tell us, and someone acts on it."}</span>
@@ -302,9 +307,12 @@ function UpNext({ now }: { now: number }) {
           </Link>
         )}
       </div>
+      {said === "good" && was && <StayInTouch plan={was} />}
+      </>
     );
   if (done)
     return (
+      <>
       <div className={s.upnext}>
         <span className={s.upLabel}>Verdict?</span>
         <span className={s.upMain}>
@@ -318,6 +326,7 @@ function UpNext({ now }: { now: number }) {
               className={s.hi}
               onClick={() => {
                 daily.checkin(done.id, h);
+                setWas(done);
                 setSaid(h);
               }}
             >
@@ -326,6 +335,8 @@ function UpNext({ now }: { now: number }) {
           ))}
         </span>
       </div>
+      {next && <TableCardButton plan={next} />}
+      </>
     );
   if (!next)
     return (
@@ -341,6 +352,7 @@ function UpNext({ now }: { now: number }) {
   const mins = Math.max(0, Math.round((next.startsAt - now) / 60_000));
   const left = live ? "Now" : mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
   return (
+    <>
     <button type="button" className={s.upnext} onClick={() => openTab("plans")}>
       <span className={s.upLabel}>Up next</span>
       <span className={s.upMain}>
@@ -348,6 +360,9 @@ function UpNext({ now }: { now: number }) {
       </span>
       <span className={s.upWhen}>{left}</span>
     </button>
+    {/* how the group finds each other at the meeting point (ARPIT's screens, 2026-12-24) */}
+    <TableCardButton plan={next} />
+    </>
   );
 }
 

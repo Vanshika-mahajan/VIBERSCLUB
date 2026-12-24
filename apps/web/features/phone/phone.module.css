@@ -1068,3 +1068,20 @@
   text-underline-offset: 2px;
   cursor: pointer;
 }
+
+/* show or hide the group chat's catch-up (2026-12-24) */
+.catchToggle {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 14px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.catchToggle:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}

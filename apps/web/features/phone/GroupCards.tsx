@@ -94,11 +94,16 @@ export function AskCard({ a, onToggle }: { a: Ask; onToggle: () => void }) {
 export function PollCard({
   p,
   onVote,
+  onPlan,
 }: {
   p: Poll;
   onVote: (i: number) => void;
+  /** turn the leading answer into a count-me-in card (ARPIT's screens, 2026-12-24) */
+  onPlan?: (leader: string) => void;
 }) {
   const total = p.votes.reduce((x, y) => x + y, 0) + (p.my === null ? 0 : 1);
+  const counts = p.options.map((_, i) => p.votes[i] + (p.my === i ? 1 : 0));
+  const leader = p.options[counts.indexOf(Math.max(...counts))];
   return (
     <div className={s.task} role="group" aria-label={`Poll: ${p.q}`}>
       <small className={s.from}>
@@ -131,6 +136,14 @@ export function PollCard({
         {total} {total === 1 ? "vote" : "votes"}
         {p.my === null ? " · tap to vote" : " · tap again to change"}
       </span>
+      {onPlan && p.my !== null && (
+        <div className={s.row}>
+          <span className={s.k}>Make it a plan? {leader} is ahead. Voting doesn&apos;t sign anyone up.</span>
+          <button type="button" className={s.btn2} onClick={() => onPlan(leader)}>
+            Make it a plan
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -449,6 +449,8 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const place = trip?.place || "Manali";
   const to = me.dateTo ? parseDay(me.dateTo) : me.dateFrom ? parseDay(me.dateFrom) : null;
   const [cards, setCards] = useState<Card[]>(sampleCards);
+  const [planned, setPlanned] = useState<string[]>([]);
+  const [caught, setCaught] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
   const [mineFeed, setMineFeed] = useState<({ kind: "msg"; text: string } | { kind: "card"; id: string })[]>([]);
   const [making, setMaking] = useState(false);
@@ -471,8 +473,30 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
     c.kind === "ask" ? (
       <AskCard key={c.id} a={c} onToggle={() => update(c.id, (x) => ({ ...(x as Ask), mine: !(x as Ask).mine }))} />
     ) : (
-      <PollCard key={c.id} p={c} onVote={(i) => update(c.id, (x) => ({ ...(x as Poll), my: (x as Poll).my === i ? null : i }))} />
+      <PollCard
+        key={c.id}
+        p={c}
+        onVote={(i) => update(c.id, (x) => ({ ...(x as Poll), my: (x as Poll).my === i ? null : i }))}
+        onPlan={
+          planned.includes(c.id)
+            ? undefined
+            : (leader) => {
+                // the poll's leading answer becomes a count-me-in card everyone can join
+                const id = `plan-${c.id}`;
+                const title = `${c.q.split(/[:?]/)[0].trim()}: ${leader.toLowerCase()}`;
+                setCards((v) => [...v, { kind: "ask", id, by: "me", title, need: 6, when: "", cost: 0, joined: 1, mine: false }]);
+                setMineFeed((v) => [...v, { kind: "card", id }]);
+                setPlanned((v) => [...v, c.id]);
+                toast("Posted to the group. Now people can say they're in.");
+              }
+        }
+      />
     );
+  // what you missed, in two lines (ARPIT's screens, "Vibey's catch-up", 2026-12-24)
+  const cab = cards.find((c): c is Ask => c.kind === "ask" && c.id === "cab");
+  const poll = cards.find((c): c is Poll => c.kind === "poll" && c.id === "sunset");
+  const seatsLeft = cab ? cab.need - cab.joined - (cab.mine ? 1 : 0) : 0;
+  const lead = poll ? [...poll.options].sort((a, b) => poll.votes[poll.options.indexOf(b)] - poll.votes[poll.options.indexOf(a)])[0] : "";
 
   if (left)
     return (
@@ -540,6 +564,20 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
               Coincidence is a strong word.
             </p>
             <p className={s.groupNote}>You joined today. You can read back 7 days, nothing older.</p>
+            <div className={s.task} role="group" aria-label="Catch-up">
+              <div className={s.row}>
+                <b>Vibey&apos;s catch-up</b>
+                <button type="button" className={s.catchToggle} aria-expanded={!caught} onClick={() => setCaught(!caught)}>
+                  {caught ? "Show" : "Hide"}
+                </button>
+              </div>
+              {!caught && (
+                <span className={s.k}>
+                  {seatsLeft > 0 ? `${seatsLeft === 1 ? "One cab seat is" : `${seatsLeft} cab seats are`} left for the morning. ` : "The cab is full. "}
+                  {lead ? `${byId("jas").name} is taking votes on sunset, and "${lead}" leads.` : ""}
+                </span>
+              )}
+            </div>
             {cards.slice(0, 1).map(card)}
             <div className={s.msgs}>
               {groupLines.map((m) => (

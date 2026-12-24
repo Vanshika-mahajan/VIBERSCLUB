@@ -634,3 +634,11 @@
     animation: none;
   }
 }
+
+/* why the boredom cure picked this one (2026-12-24) */
+.slotWhy {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--color-amber) 18%, transparent);
+  font-size: 14px;
+}
