@@ -29,7 +29,8 @@ import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { PlaceChat, planDay } from "@/features/placefirst/PlaceCards";
 import pfs from "@/features/placefirst/placefirst.module.css";
 import { isBeach, useTripFacts } from "@/features/placefirst/facts";
-import { ClubAround, LockedChat, around, planTown } from "@/features/placefirst/Looking";
+import { ClubAround, LockedChat, around, planArea, planTown } from "@/features/placefirst/Looking";
+import { awayNote, minutesBetween } from "@/features/placefirst/areas";
 
 /**
  * The phone templates (ARPIT, 2026-12-20): professional, and still the trip. They sit at the top of
@@ -100,8 +101,11 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
         ? "Just dreaming. Following it."
         : "No dates yet. No pressure.";
   // the place's own plans first; the others say where they are
+  // then, with an area of Manali picked, the nearest first (2026-12-24)
   const shown = [...plans].sort(
-    (a, b) => Number(planTown[b.id] === facts.place) - Number(planTown[a.id] === facts.place),
+    (a, b) =>
+      Number(planTown[b.id] === facts.place) - Number(planTown[a.id] === facts.place) ||
+      minutesBetween(facts.area, planArea[a.id]) - minutesBetween(facts.area, planArea[b.id]),
   );
   const [plan, setPlan] = useState<Plan | null>(null);
   const [viber, setViber] = useState<Viber | null>(null);
@@ -217,6 +221,8 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
           onJoin={(on) => {
             // joining sets the trip's dates in the place-first demo, when there are none yet
             if (on && pf) pf.fillFrom(planDay(plan.when), plan.title, planTown[plan.id]);
+            const note = on ? awayNote(facts.area, { area: planArea[plan.id] ?? "", title: plan.title }) : "";
+            if (note) toast(note);
             setJoined((j) =>
               on ? [...j, plan.id] : j.filter((x) => x !== plan.id),
             );

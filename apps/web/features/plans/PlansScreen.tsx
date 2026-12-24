@@ -1,5 +1,7 @@
 "use client";
 
+import { awayNote, minutesBetween } from "@/features/placefirst/areas";
+import { usePlaceState } from "@/features/placefirst/PlaceFirst";
 import { usePlanWhere } from "@/features/placefirst/facts";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import { planPhoto, useDaily } from "@/features/daily/daily";
@@ -69,6 +71,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const looking = !!usePlaceFirst()?.looking;
   const [town, setTown] = useState("all");
   const plans = useMemo(() => (now ? allPlans(s, now, looking) : []), [s, now, looking]);
+  const { area } = usePlaceState();
+  const near = (p: Plan) => (area && !p.place ? minutesBetween(area, p.area) : 0);
   // /preview: sample Vibers joining live take spots too (empty elsewhere)
   const live = useLive();
   const mine = plans.filter((p) => isIn(s, p)).sort((a, b) => a.startsAt - b.startsAt);
@@ -82,7 +86,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     .filter((p) => when === "all" || (when === "today" ? p.startsAt < midnight : p.startsAt >= midnight))
     .filter((p) => kind === "all" || p.kind === kind)
     .filter((p) => !looking || town === "all" || (p.place ?? "Manali") === town)
-    .sort((a, b) => a.startsAt - b.startsAt);
+    // your area of Manali first, then nearest; nothing is hidden (2026-12-24)
+    .sort((a, b) => near(a) - near(b) || a.startsAt - b.startsAt);
   const current = plans.find((p) => p.id === openId);
 
   // the demo's hosts approve a request after a moment (a woman's plan: she picks who joins)
@@ -112,6 +117,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   );
 
   const join = (p: Plan) => {
+    const note = awayNote(area, p);
+    if (note) toast(note);
     planActions.join(p.id);
     setOpenId(p.id);
   };

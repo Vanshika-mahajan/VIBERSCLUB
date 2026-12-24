@@ -21,10 +21,11 @@ import s from "./placefirst.module.css";
 
 export type Mood = "" | "here" | "soon" | "dreaming";
 /** `looking`: picked "Show me what's on", so the start stays away until they tap something that needs a place */
-type Stored = { mood: Mood; follows: string[]; looking: boolean };
+/** `area`: where in Manali (an AreaId, or "" for not sure yet; ARPIT, 2026-12-24) */
+type Stored = { mood: Mood; follows: string[]; looking: boolean; area: string };
 
 const KEY = "vibers.placefirst.v1";
-const blank: Stored = { mood: "", follows: [], looking: false };
+const blank: Stored = { mood: "", follows: [], looking: false, area: "" };
 let state: Stored = blank;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -66,6 +67,10 @@ export const placeFirst = {
     // dreamers follow the place, so the club can nudge them later (idea 5)
     const follows = mood === "dreaming" && place && !state.follows.includes(place) ? [...state.follows, place] : state.follows;
     set({ ...state, mood, follows });
+  },
+  setArea(area: string) {
+    load();
+    set({ ...state, area });
   },
   look(on: boolean) {
     load();

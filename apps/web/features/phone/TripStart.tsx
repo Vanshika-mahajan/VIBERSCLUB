@@ -306,7 +306,8 @@ function Step({
             }
             onFinish(() => {
               actions.updateMe({ dateFrom: start, dateTo: end });
-              trip.setPlace(typed);
+              // Manali first: "manali" or an area of it ("Kasol") is saved as Manali (2026-12-24)
+              trip.setPlace(isOpen(typed) ? "Manali" : typed);
               // land on Home with the trip line at the top, where it lives from now on
               scrollTo({ top: 0 });
             });

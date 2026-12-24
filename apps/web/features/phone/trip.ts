@@ -1,5 +1,6 @@
 "use client";
 
+import { areaFromText } from "@/features/placefirst/areas";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -14,7 +15,8 @@ import { useSyncExternalStore } from "react";
 export const places = ["Manali"];
 export const SOON = "More places coming soon";
 /** true for a place the club is open in (typed "manali" or "Manali, HP" both count) */
-export const isOpen = (p: string) => places.some((x) => x.toLowerCase() === p.trim().split(",")[0].trim().toLowerCase());
+export const isOpen = (p: string) =>
+  places.some((x) => x.toLowerCase() === p.trim().split(",")[0].trim().toLowerCase()) || !!areaFromText(p);
 export const later = [
   "Arambol, Goa",
   "Rishikesh",

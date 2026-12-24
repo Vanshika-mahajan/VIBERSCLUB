@@ -2,7 +2,8 @@
 
 import { trip } from "@/features/phone/trip";
 import { useDemo } from "@/lib/demo/store";
-import { usePlaceFirst } from "./PlaceFirst";
+import { usePlaceFirst, usePlaceState } from "./PlaceFirst";
+import { areaLabel } from "./areas";
 import { around } from "./Looking";
 import t from "@/features/phone/trip.module.css";
 import s from "./placefirst.module.css";
@@ -13,6 +14,7 @@ const moodLine = { "": "Dates whenever you like", here: "Here now", soon: "Going
 export function PlaceBar() {
   const pf = usePlaceFirst()!;
   const me = useDemo((x) => x.me);
+  const { area } = usePlaceState();
   const short = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   if (!pf.place)
     return (
@@ -37,6 +39,7 @@ export function PlaceBar() {
         </small>
         <b>
           {pf.place}
+          {area ? ` · ${areaLabel(area)}` : ""}
           {pf.hasDates ? `, ${short(me.dateFrom)} to ${short(me.dateTo || me.dateFrom)}` : `. ${moodLine[pf.mood]}`}
         </b>
       </span>

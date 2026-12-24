@@ -1,5 +1,7 @@
 "use client";
 
+import { usePlaceState } from "./PlaceFirst";
+import { nearLine } from "./areas";
 import { usePhone } from "@/features/phone/phone";
 import { useTrip } from "@/features/phone/trip";
 import { useDemo } from "@/lib/demo/store";
@@ -19,8 +21,11 @@ export function useTripFacts() {
   const me = useDemo((d) => d.me);
   const place = phone ? (tr?.place ?? "") : "Manali";
   const ready = !phone || !!tr;
+  // where in Manali, once picked (place-first demo, 2026-12-24); "" means all of Manali
+  const area = usePlaceState().area;
   return {
     place,
+    area,
     where: place.split(",")[0],
     hasDates: !!me.dateFrom,
     /** no place picked (only once the browser has read the trip, so nothing flashes) */
@@ -38,11 +43,13 @@ export const isBeach = (place: string) => /goa|arambol|vagator|varkala|gokarna|p
  * the area (Vashisht), so anyone not in Manali also sees the town.
  */
 export function usePlanWhere() {
-  const { place } = useTripFacts();
+  const { place, area } = useTripFacts();
   // with no place picked, Manali (the club's one open place) counts as yours
   const mine = place.split(",")[0] || "Manali";
   return (p: Pick<Plan, "area" | "place">) => {
     const town = p.place ?? "Manali";
+    // an area of Manali picked: say how near (2026-12-24)
+    if (!p.place && area && town === mine) return nearLine(area, p.area);
     return p.place || town === mine ? placeLabel(p) : `${placeLabel(p)}, ${town}`;
   };
 }

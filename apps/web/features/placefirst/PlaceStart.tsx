@@ -1,5 +1,6 @@
 "use client";
 
+import { areaFromText, areaIds, areaLabel } from "./areas";
 import { useEffect, useRef, useState } from "react";
 import { StartScene, useSceneFinish } from "@/features/phone/TripStart";
 import { isOpen, places, SOON, trip, useTrip } from "@/features/phone/trip";
@@ -40,6 +41,7 @@ export function PlaceStart() {
     trip.setPlace("");
     placeFirst.setMood("", "");
     placeFirst.look(false);
+    placeFirst.setArea("");
     actions.updateMe({ dateFrom: "", dateTo: "" });
     history.replaceState(null, "", location.pathname);
   }, []);
@@ -70,7 +72,9 @@ function Ask({
   onFinish?: (save: () => void) => void;
 }) {
   const { mood: mood0 } = usePlaceState();
-  const [phase, setPhase] = useState<"place" | "vibes" | "mood">("place");
+  const { area: area0 } = usePlaceState();
+  const [phase, setPhase] = useState<"place" | "vibes" | "area" | "mood">("place");
+  const [area, setArea] = useState(area0);
   const [place, setPlace] = useState(startPlace);
   const [tried, setTried] = useState(false);
   const box = useRef<HTMLInputElement>(null);
@@ -80,7 +84,8 @@ function Ask({
   const exact = places.some((p) => p.toLowerCase() === typed.toLowerCase());
   const shown = exact || !typed ? places : places.filter((p) => p.toLowerCase().includes(typed.toLowerCase()));
   const listOn = !onScene || inPick;
-  const where = typed.split(",")[0];
+  // Manali first: "manali" or an area of it ("Kasol") is Manali (2026-12-24)
+  const where = isOpen(typed) ? "Manali" : typed.split(",")[0];
 
   useEffect(() => {
     if (!onScene) box.current?.focus();
@@ -105,12 +110,18 @@ function Ask({
       box.current?.focus();
       return;
     }
-    setPhase("mood");
+    // typed an area ("Kasol", "Old Manali"): we know where in Manali already
+    const known = areaFromText(typed);
+    if (known) {
+      setArea(known);
+      setPhase("mood");
+    } else setPhase("area");
   };
   const done = (mood: Mood) =>
     onFinish(() => {
-      trip.setPlace(typed);
-      placeFirst.setMood(mood, typed);
+      trip.setPlace("Manali");
+      placeFirst.setArea(area);
+      placeFirst.setMood(mood, "Manali");
       scrollTo({ top: 0 });
     });
 
@@ -186,7 +197,7 @@ function Ask({
                         type="button"
                         onClick={() => {
                           setPlace(p);
-                          setPhase("mood");
+                          setPhase("area");
                         }}
                       >
                         {p.split(",")[0]}
@@ -202,10 +213,45 @@ function Ask({
           </>
         )}
 
+        {phase === "area" && (
+          <>
+            <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
+              Where in Manali?
+            </h2>
+            <p className={s.areaSub}>Roughly. It puts what&apos;s near you first and hides nothing.</p>
+            <ul className={s.areas}>
+              {areaIds.map((id) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-pressed={area === id}
+                    onClick={() => {
+                      setArea(id);
+                      setPhase("mood");
+                    }}
+                  >
+                    {areaLabel(id)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className={t.skip}
+              onClick={() => {
+                setArea("");
+                setPhase("mood");
+              }}
+            >
+              Not sure yet, all of Manali
+            </button>
+          </>
+        )}
+
         {phase === "mood" && (
           <>
             <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
-              {where}. Where are you with it?
+              {area ? `${areaLabel(area)}, Manali` : where}. Where are you with it?
             </h2>
             <ul className={s.moods}>
               {moods.map((m) => (
@@ -223,7 +269,7 @@ function Ask({
           </>
         )}
 
-        {phase !== "mood" && (
+        {phase !== "mood" && phase !== "area" && (
           <button
             type="button"
             className={t.skip}

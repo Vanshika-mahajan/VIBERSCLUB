@@ -22,6 +22,16 @@ export const planTown: Record<string, string> = {
   camp: "Manali",
 };
 
+/** the Manali area of each sample plan on the phone Home (2026-12-24) */
+export const planArea: Record<string, string> = {
+  bonfire: "old_manali",
+  sunrise: "old_manali",
+  shack: "old_manali",
+  walk: "vashisht",
+  swim: "old_manali",
+  camp: "solang",
+};
+
 /** busiest first; the places list in trip.ts stays the source of names */
 // Manali first (ARPIT, 2026-12-24): one open place; the rest are "coming soon", unnamed
 export const around = [
