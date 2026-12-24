@@ -100,7 +100,8 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   }, [journey.asked, s]);
 
   const towns = ["all", ...new Set(plans.map((p) => p.place ?? "Manali"))];
-  const placeChips = (
+  // one place open (Manali first, 2026-12-24): no row of one chip
+  const placeChips = towns.length <= 2 ? null : (
     <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Place">
       {towns.map((t) => (
         <button key={t} type="button" className="chip" aria-pressed={town === t} onClick={() => setTown(t)}>

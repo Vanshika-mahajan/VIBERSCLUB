@@ -139,7 +139,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                         ? "The beach gets louder after 9."
                         : "Louder after 9. Bring a jacket."
                     : looking
-                      ? "Exploring everywhere. Fair."
+                      ? "Just looking. Fair."
                       : pfSub}
                 </p>
                 {looking && !night && (
@@ -177,7 +177,8 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
                 >
                   <span className={s.when}>
                     {night ? p.whenNight : p.when}
-                    {planTown[p.id] && planTown[p.id] !== facts.place ? ` · ${planTown[p.id].split(",")[0]}` : ""}
+                    {/* the town only when it isn't yours (Manali is the club's one place for now) */}
+                    {planTown[p.id] && planTown[p.id] !== (facts.place || "Manali") ? ` · ${planTown[p.id].split(",")[0]}` : ""}
                   </span>
                   <span className={s.posterTitle}>{p.title}</span>
                   <span className={s.posterFoot}>
@@ -378,7 +379,7 @@ function TripChat({ onOpen }: { onOpen: (v: Viber) => void }) {
 function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const trip = useTrip();
   const me = useDemo((d) => d.me);
-  const place = trip?.place || "Arambol, Goa";
+  const place = trip?.place || "Manali";
   const to = me.dateTo ? parseDay(me.dateTo) : me.dateFrom ? parseDay(me.dateFrom) : null;
   const [cards, setCards] = useState<Card[]>(sampleCards);
   const [sent, setSent] = useState<string[]>([]);

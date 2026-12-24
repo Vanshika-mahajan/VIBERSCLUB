@@ -39,8 +39,10 @@ export const isBeach = (place: string) => /goa|arambol|vagator|varkala|gokarna|p
  */
 export function usePlanWhere() {
   const { place } = useTripFacts();
+  // with no place picked, Manali (the club's one open place) counts as yours
+  const mine = place.split(",")[0] || "Manali";
   return (p: Pick<Plan, "area" | "place">) => {
     const town = p.place ?? "Manali";
-    return p.place || town === place.split(",")[0] ? placeLabel(p) : `${placeLabel(p)}, ${town}`;
+    return p.place || town === mine ? placeLabel(p) : `${placeLabel(p)}, ${town}`;
   };
 }

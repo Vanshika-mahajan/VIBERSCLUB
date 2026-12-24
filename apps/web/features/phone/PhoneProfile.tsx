@@ -1,5 +1,6 @@
 "use client";
 
+import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/components/ui";
@@ -16,6 +17,8 @@ const bg = (url: string) => ({ backgroundImage: `url(${url})` });
  * quick sheet, then the rest: their photos, plans they're in, trip stickers and what Vibers said.
  */
 export function PhoneProfile({ id }: { id: string }) {
+  // only what we know about your trip (no conflicts, 2026-12-22)
+  const facts = useTripFacts();
   const v = vibers.find((x) => x.id === id);
   const x = phoneExtras[id];
   const [said, setSaid] = useState(false);
@@ -63,7 +66,7 @@ export function PhoneProfile({ id }: { id: string }) {
           >
             {said ? "Said hi" : "Say hi"}
           </button>
-          <span className={s.k}>In Arambol on your dates. Speaks {x.speaks.join(", ")}.</span>
+          <span className={s.k}>{facts.where ? `In ${facts.where}${facts.hasDates ? " on your dates" : ""}.` : ""} Speaks {x.speaks.join(", ")}.</span>
         </div>
       </ProfileOpening>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { StartScene, useSceneFinish } from "@/features/phone/TripStart";
-import { places, trip, useTrip } from "@/features/phone/trip";
+import { isOpen, places, SOON, trip, useTrip } from "@/features/phone/trip";
 import { actions } from "@/lib/demo/store";
 import { placeFirst, usePlaceState, type Mood } from "./PlaceFirst";
 import t from "@/features/phone/trip.module.css";
@@ -10,10 +10,11 @@ import s from "./placefirst.module.css";
 
 /** "Not sure yet?": a vibe, and the places that have it (idea 4) */
 const vibes: { id: string; label: string; line: string; places: string[] }[] = [
-  { id: "snow", label: "Snow", line: "Cold hands, warm chai.", places: ["Manali", "Spiti", "Kasol"] },
-  { id: "beach", label: "Beach", line: "Sand in everything. Worth it.", places: ["Arambol, Goa", "Varkala", "Gokarna"] },
-  { id: "cafe", label: "Cafés", line: "One more cup, then we explore.", places: ["Pondicherry", "Kasol", "Rishikesh"] },
-  { id: "party", label: "Party", line: "Sleep is for the bus home.", places: ["Arambol, Goa", "Kasol", "Manali"] },
+  // Manali first (ARPIT, 2026-12-24): a vibe with no open place says coming soon, naming none
+  { id: "snow", label: "Snow", line: "Cold hands, warm chai.", places: ["Manali"] },
+  { id: "beach", label: "Beach", line: "Sand in everything. Worth it.", places: [] },
+  { id: "cafe", label: "Cafés", line: "One more cup, then we explore.", places: ["Manali"] },
+  { id: "party", label: "Party", line: "Sleep is for the bus home.", places: ["Manali"] },
 ];
 
 /** the one optional tap after the place (idea 2) */
@@ -99,7 +100,7 @@ function Ask({
     box.current?.blur();
   };
   const toMood = () => {
-    if (!typed) {
+    if (!typed || !isOpen(typed)) {
       setTried(true);
       box.current?.focus();
       return;
@@ -152,23 +153,17 @@ function Ask({
                     </button>
                   </li>
                 ))}
-                {typed && !exact && (
-                  <li>
-                    <button type="button" onClick={() => pick(typed)}>
-                      Go with &ldquo;{typed}&rdquo;
-                    </button>
-                  </li>
-                )}
+                <li className={t.soon}>{typed && !exact ? `Not there yet. ${SOON}.` : `${SOON}.`}</li>
               </ul>
             </div>
             <button type="button" className={s.unsure} onClick={() => setPhase("vibes")}>
               Not sure yet? Pick a vibe
             </button>
             <p className={t.nudge} role="status">
-              {tried && !typed ? "Somewhere first. Type a place or pick one." : ""}
+              {!tried ? "" : !typed ? "Somewhere first. Type a place or pick one." : !isOpen(typed) ? `We're in Manali for now. ${SOON}.` : ""}
             </p>
             <button type="button" className={t.go} onClick={toMood}>
-              {typed ? `${where}, let's go` : "Ready to be a Viber"}
+              {typed && isOpen(typed) ? `${where}, let's go` : "Ready to be a Viber"}
             </button>
           </>
         )}
@@ -184,6 +179,7 @@ function Ask({
                   <b>{v.label}</b>
                   <small>{v.line}</small>
                   <span className={s.vibePlaces}>
+                    {v.places.length === 0 && <small className={s.vibeSoon}>Coming soon</small>}
                     {v.places.map((p) => (
                       <button
                         key={p}

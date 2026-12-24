@@ -1,8 +1,11 @@
 "use client";
 
+import { SOON } from "@/features/phone/trip";
 import { useState, type FormEvent } from "react";
 import { buildPlan, planKinds, validatePlan, type NewPlan, type Plan, type PlanErrors } from "@/lib/demo/plans";
 import { areas, type AreaId } from "@/lib/taxonomy";
+
+const OTHER_PLACES = false;
 
 const step = "grid grid-cols-[30px_minmax(0,1fr)] gap-3 border-t border-line py-4";
 const num = "grid h-[30px] w-[30px] place-items-center rounded-full bg-amber text-sm font-semibold text-on-amber";
@@ -64,9 +67,14 @@ export function NewPlanForm({ now, onPosted }: { now: number; onPosted: (p: Plan
             <button type="button" className="chip" aria-pressed={f.place === undefined} onClick={() => up({ place: undefined })}>
               In Manali
             </button>
-            <button type="button" className="chip" aria-pressed={f.place !== undefined} onClick={() => up({ place: f.place ?? "" })}>
-              Somewhere else
-            </button>
+            {/* Manali first (ARPIT, 2026-12-24): other places come later; flip OTHER_PLACES to bring this back */}
+            {OTHER_PLACES ? (
+              <button type="button" className="chip" aria-pressed={f.place !== undefined} onClick={() => up({ place: f.place ?? "" })}>
+                Somewhere else
+              </button>
+            ) : (
+              <span className="self-center text-sm text-muted">{SOON}</span>
+            )}
           </div>
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
             {f.place === undefined ? (
@@ -89,7 +97,7 @@ export function NewPlanForm({ now, onPosted }: { now: number; onPosted: (p: Plan
               <input className="field" value={f.spot} maxLength={50} placeholder={f.place === undefined ? "Hampta viewpoint" : "A café or a landmark"} aria-invalid={!!errors.spot} onChange={(e) => up({ spot: e.target.value })} />
             </label>
           </div>
-          <p className="mt-1 text-xs text-muted">Plans can be anywhere you travel. Name a public spot, never your live location.</p>
+          <p className="mt-1 text-xs text-muted">Name a public spot, never your live location.</p>
           {errors.place && <p className="mt-1 text-sm text-danger">{errors.place}</p>}
           {errors.spot && <p className="mt-1 text-sm text-danger">{errors.spot}</p>}
         </div>

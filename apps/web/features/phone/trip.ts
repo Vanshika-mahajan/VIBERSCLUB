@@ -7,8 +7,15 @@ import { useSyncExternalStore } from "react";
  * The dates live on the Viber (me.dateFrom, me.dateTo) so the whole club follows them; the place is
  * kept here for the phone preview until the API stores a trip. Pan-India, not Manali only.
  */
-export const places = [
-  "Manali",
+/**
+ * Manali first (ARPIT, 2026-12-24): the club opens in Manali only, and every list says "More places
+ * coming soon" without naming any. `later` keeps the pan-India list for when they open; nothing shows it.
+ */
+export const places = ["Manali"];
+export const SOON = "More places coming soon";
+/** true for a place the club is open in (typed "manali" or "Manali, HP" both count) */
+export const isOpen = (p: string) => places.some((x) => x.toLowerCase() === p.trim().split(",")[0].trim().toLowerCase());
+export const later = [
   "Arambol, Goa",
   "Rishikesh",
   "Kasol",

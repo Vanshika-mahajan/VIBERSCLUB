@@ -206,9 +206,12 @@ const elsewhere: SeedPlan[] = [
   },
 ];
 
+const OTHER_PLACES_OPEN = false;
+
 /** every plan, newest first, with sample plans placed around `now`; `everywhere` adds other places' plans */
 export function allPlans(s: Stored, now: number, everywhere = false): Plan[] {
-  const sample = (everywhere ? [...seeds, ...elsewhere] : seeds).map((seed): Plan => {
+  // Manali first (ARPIT, 2026-12-24): other places' plans wait until those places open
+  const sample = (everywhere && OTHER_PLACES_OPEN ? [...seeds, ...elsewhere] : seeds).map((seed): Plan => {
     const { time, day = 0, chat, ...p } = seed;
     void chat;
     let startsAt = startOf({ day, time }, now);

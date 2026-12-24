@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { trip } from "@/features/phone/trip";
+import { SOON, trip } from "@/features/phone/trip";
 import { usePlaceFirst } from "./PlaceFirst";
 import s from "./placefirst.module.css";
 
@@ -14,22 +14,18 @@ import s from "./placefirst.module.css";
 
 /** the town of each sample plan on the phone Home */
 export const planTown: Record<string, string> = {
-  bonfire: "Arambol, Goa",
-  sunrise: "Arambol, Goa",
-  shack: "Vagator, Goa",
-  walk: "Kasol",
-  swim: "Arambol, Goa",
-  camp: "Kasol",
+  bonfire: "Manali",
+  sunrise: "Manali",
+  shack: "Manali",
+  walk: "Manali",
+  swim: "Manali",
+  camp: "Manali",
 };
 
 /** busiest first; the places list in trip.ts stays the source of names */
+// Manali first (ARPIT, 2026-12-24): one open place; the rest are "coming soon", unnamed
 export const around = [
-  { place: "Manali", n: 14, plans: 9, line: "Snow, cafés, a bonfire most nights", faces: ["tara", "kabir", "ira"] },
-  { place: "Arambol, Goa", n: 11, plans: 6, line: "Sunsets with an audience", faces: ["rohan", "jas", "zara"] },
-  { place: "Kasol", n: 7, plans: 4, line: "River, trails, long breakfasts", faces: ["nikhil", "sana"] },
-  { place: "Rishikesh", n: 6, plans: 2, line: "Rafting by day, aarti by night", faces: ["dev", "leela"] },
-  { place: "Hampi", n: 4, plans: 1, line: "Boulders and bicycles", faces: ["arjun"] },
-  { place: "Spiti", n: 3, plans: 1, line: "Far. Worth it.", faces: ["omar"] },
+  { place: "Manali", n: 41, plans: 23, line: "Snow, cafés, a bonfire most nights", faces: ["tara", "kabir", "ira", "rohan", "jas"] },
 ];
 
 /** Who's in town, for someone with no place: where the club is this week */
@@ -37,7 +33,7 @@ export function ClubAround({ faces }: { faces?: (ids: string[]) => ReactNode }) 
   return (
     <section id="ph-vibers" className={s.around} aria-labelledby="pf-around-h">
       <h2 id="pf-around-h">Where the club is this week</h2>
-      <p className={s.aroundSub}>Tap a place to see who&apos;s there.</p>
+      <p className={s.aroundSub}>Tap it to see who&apos;s there.</p>
       <ul>
         {around.map((a, i) => (
           <li key={a.place}>
@@ -45,7 +41,7 @@ export function ClubAround({ faces }: { faces?: (ids: string[]) => ReactNode }) 
               <span>
                 <b>
                   {a.place}
-                  {i === 0 && <em className={s.busy}>Busy</em>}
+                  {i === 0 && around.length > 1 && <em className={s.busy}>Busy</em>}
                 </b>
                 <small>{a.line}</small>
                 {faces && <span className={s.aroundFaces}>{faces(a.faces)}</span>}
@@ -57,6 +53,7 @@ export function ClubAround({ faces }: { faces?: (ids: string[]) => ReactNode }) 
             </button>
           </li>
         ))}
+        <li className={s.soonRow}>{SOON}.</li>
       </ul>
     </section>
   );
@@ -75,8 +72,8 @@ export function LockedChat() {
   const pick = () => (pf ? pf.askWhere(() => pf.askDates("chat")) : trip.change());
   return (
     <section id="ph-chats" className={s.card} aria-labelledby="pf-locked-h">
-      <h3 id="pf-locked-h">Every place has a group chat</h3>
-      <p>Cab splits, sunset polls, who&apos;s up for what. Pick a place and you&apos;re in its group.</p>
+      <h3 id="pf-locked-h">Manali has a group chat</h3>
+      <p>Cab splits, sunset polls, who&apos;s up for what. Pick Manali and you&apos;re in.</p>
       <div className={s.peek} aria-hidden="true">
         {peek.map((m) => (
           <p key={m.who}>
@@ -86,7 +83,7 @@ export function LockedChat() {
       </div>
       <div className={s.cardRow}>
         <button type="button" className="btn" onClick={pick}>
-          Pick a place, join its group
+          Pick Manali, join the group
         </button>
       </div>
     </section>
@@ -124,16 +121,7 @@ export function WhereSheet({ onPick, onClose }: { onPick: (place: string) => voi
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className={s.later}
-          onClick={() => {
-            onClose();
-            trip.change();
-          }}
-        >
-          Somewhere else
-        </button>
+        <p className={s.sheetSub}>{SOON}.</p>
         <button type="button" className={s.later} onClick={onClose}>
           Not now
         </button>

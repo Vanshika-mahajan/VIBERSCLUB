@@ -80,18 +80,16 @@ test("plans near you shows the hexagons around you", async ({ page }) => {
   await expect(page.getByText("Alerts are off.")).toBeVisible();
 });
 
-test("events point to Vibers Connect, and a quick plan can be outside Manali", async ({ page }) => {
+test("events point to Vibers Connect, and quick plans are in Manali for now", async ({ page }) => {
   await page.goto("/events");
   await expect(page.getByRole("link", { name: /List your property/ })).toHaveAttribute("href", "https://www.vibersconnect.com");
   await page.goto("/plans");
   await page.getByRole("button", { name: /New plan/ }).first().click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: "Man", exact: true }).click();
-  await sheet.getByRole("button", { name: "Somewhere else" }).click();
-  await sheet.getByPlaceholder("Town or city").fill("Kasol");
-  await sheet.getByPlaceholder("A café or a landmark").fill("Evergreen café");
-  await sheet.getByRole("button", { name: "Post plan" }).click();
-  await expect(page.getByText("Kasol").first()).toBeVisible();
+  // Manali first (2026-12-24): other places are "coming soon", so a plan is in Manali
+  await expect(sheet.getByText("More places coming soon")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Somewhere else" })).toHaveCount(0);
 });
 
 test("raise a flag: search for the Viber, or say I don't know", async ({ page }) => {

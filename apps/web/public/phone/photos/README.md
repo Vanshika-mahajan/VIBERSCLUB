@@ -77,3 +77,5 @@ Full profile photo strips (2026-12-21):
 
 Your own profile (2026-12-21):
 - you-cover.webp: https://www.pexels.com/photo/4652275/
+- plan-sunrise-manali.webp: https://www.pexels.com/photo/41104203/ (Manali first, 2026-12-24)
+- plan-river.webp: https://www.pexels.com/photo/29494184/ (Manali first, 2026-12-24)

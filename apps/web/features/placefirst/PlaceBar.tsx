@@ -19,7 +19,7 @@ export function PlaceBar() {
       <div className={t.bar}>
         <span>
           <small>Your trip · {around.reduce((n, a) => n + a.plans, 0)} plans this weekend</small>
-          <b>Exploring everywhere</b>
+          <b>Just looking around</b>
         </span>
         <button type="button" onClick={() => trip.change()}>
           Pick a place

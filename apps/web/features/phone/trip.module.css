@@ -348,3 +348,10 @@
 .onScene .nudge {
   color: var(--color-amber);
 }
+
+/* Manali first: the list's last line says more places are coming, naming none (2026-12-24) */
+.list .soon {
+  padding: 12px 14px;
+  color: var(--color-muted);
+  font: 500 14px var(--font-sans);
+}

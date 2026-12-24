@@ -1541,3 +1541,12 @@ ARPIT scratched Today's stranger with no dates and it said "Same dates as you". 
 - Fixed a crash (React hooks order) when switching from Discover to Today: BarHome called each tab's body as a function; it now renders it as a component.
 - A walk-through script visited every tab and sub-tab in all three cases: no false date or place claims left.
 Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home + club pass except the known "API OK"; 3 e2e tests updated for the new names (Popular now, Who's into Manali, a Viber with a place for the bell).
+
+## 2026-12-24: Manali first, other places "coming soon"
+
+ARPIT: the club covers Manali first; other places say coming soon, without naming any.
+- features/phone/trip.ts: `places = ["Manali"]`, `SOON = "More places coming soon"`, `isOpen()`; the pan-India list stays as `later`, shown nowhere.
+- Start screens (/home TripStart and /preview/place): the list offers Manali and "More places coming soon."; typing another place says "Not there yet" and the button explains "We're in Manali for now". Vibe picks lead to Manali; Beach says Coming soon.
+- Where the club is, the Where? sheet and the locked group chat: Manali only, plus the coming-soon line. Other places' sample plans and the place chips are off (OTHER_PLACES_OPEN in lib/demo/plans.ts). New quick plans are in Manali ("Somewhere else" off behind OTHER_PLACES in NewPlanForm).
+- Phone sample plans moved to Manali spots; two beach photos swapped for new Pexels mountain/river photos (plan-sunrise-manali, plan-river; old files kept). Profile and group chat fall back to Manali instead of Arambol.
+Tests: unit 138/138, typecheck OK, lint 0 errors, e2e sweep + place-first + home + home-v2 + club 144 passed; 4 failed are the known ones ("API OK", "a woman's plan needs her approval").

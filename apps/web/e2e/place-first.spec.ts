@@ -36,14 +36,14 @@ test("place only, then Connect asks for dates and goes through", async ({ page }
 test("just dreaming follows the place; the group waits for dates", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "the bottom-bar Home is the phone layout");
   await page.goto("/preview/place?again");
-  await page.fill("#pf-place", "Arambol");
-  await page.getByRole("button", { name: "Arambol, Goa" }).click();
+  await page.fill("#pf-place", "Manali");
+  await page.getByRole("button", { name: "Manali", exact: true }).click();
   await page.getByRole("button", { name: /let's go/ }).click();
   await page.getByRole("button", { name: /Just dreaming/ }).click();
   await page.getByRole("tab", { name: "Group chat" }).first().click({ timeout: 10_000 });
-  await expect(page.getByRole("heading", { name: "Following Arambol" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Following Manali" })).toBeVisible();
   await page.getByRole("button", { name: "Add dates, join the group" }).click();
   await page.getByRole("button", { name: "I'm here now" }).click();
   await page.getByRole("button", { name: "Save and join" }).click();
-  await expect(page.getByRole("region", { name: "Arambol, Goa group chat" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Manali group chat" })).toBeVisible();
 });

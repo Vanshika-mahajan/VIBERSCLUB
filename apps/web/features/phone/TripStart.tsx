@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Opening } from "@/features/home/Opening";
 import { actions, useDemo } from "@/lib/demo/store";
-import { places, trip, useTrip } from "./trip";
+import { isOpen, places, SOON, trip, useTrip } from "./trip";
 import { PlaceBar } from "@/features/placefirst/PlaceBar";
 import { usePlaceFirst } from "@/features/placefirst/PlaceFirst";
 import s from "./trip.module.css";
@@ -186,6 +186,8 @@ function Step({
   const end = to || start;
   const problem = !typed
     ? "Somewhere first. Type a place or pick one."
+    : !isOpen(typed)
+      ? `We're in Manali for now. ${SOON}.`
     : !start
       ? "Now the dates. Roughly is fine."
       : end < start
@@ -252,17 +254,8 @@ function Step({
                 </button>
               </li>
             ))}
-            {typed && !exact && (
-              <li>
-                <button type="button" onClick={() => {
-                    setPlace(typed);
-                    setInPick(false);
-                    first.current?.blur();
-                  }}>
-                  Go with &ldquo;{typed}&rdquo;
-                </button>
-              </li>
-            )}
+            {/* Manali first: other places are coming, unnamed (ARPIT, 2026-12-24) */}
+            <li className={s.soon}>{typed && !exact ? `Not there yet. ${SOON}.` : `${SOON}.`}</li>
           </ul>
         </div>
 
