@@ -74,6 +74,21 @@ function Ask({
   const { mood: mood0 } = usePlaceState();
   const { area: area0 } = usePlaceState();
   const [phase, setPhase] = useState<"place" | "vibes" | "area" | "mood">("place");
+  // each step remembers the one before it, so Back undoes a choice (ARPIT, 2026-12-24)
+  const [trail, setTrail] = useState<(typeof phase)[]>([]);
+  const go = (next: typeof phase) => {
+    setTrail((tr) => [...tr, phase]);
+    setPhase(next);
+  };
+  const back = () => {
+    setPhase(trail.at(-1) ?? "place");
+    setTrail((tr) => tr.slice(0, -1));
+  };
+  const backButton = (
+    <button type="button" className={s.back} onClick={back}>
+      <span aria-hidden="true">‹ </span>Back
+    </button>
+  );
   const [area, setArea] = useState(area0);
   const [place, setPlace] = useState(startPlace);
   const [tried, setTried] = useState(false);
@@ -114,8 +129,8 @@ function Ask({
     const known = areaFromText(typed);
     if (known) {
       setArea(known);
-      setPhase("mood");
-    } else setPhase("area");
+      go("mood");
+    } else go("area");
   };
   const done = (mood: Mood) =>
     onFinish(() => {
@@ -167,7 +182,7 @@ function Ask({
                 <li className={t.soon}>{typed && !exact ? `Not there yet. ${SOON}.` : `${SOON}.`}</li>
               </ul>
             </div>
-            <button type="button" className={s.unsure} onClick={() => setPhase("vibes")}>
+            <button type="button" className={s.unsure} onClick={() => go("vibes")}>
               Not sure yet? Pick a vibe
             </button>
             <p className={t.nudge} role="status">
@@ -197,7 +212,7 @@ function Ask({
                         type="button"
                         onClick={() => {
                           setPlace(p);
-                          setPhase("area");
+                          go("area");
                         }}
                       >
                         {p.split(",")[0]}
@@ -207,7 +222,7 @@ function Ask({
                 </li>
               ))}
             </ul>
-            <button type="button" className={t.skip} onClick={() => setPhase("place")}>
+            <button type="button" className={t.skip} onClick={back}>
               Back to typing a place
             </button>
           </>
@@ -215,6 +230,7 @@ function Ask({
 
         {phase === "area" && (
           <>
+            {backButton}
             <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
               Where in Manali?
             </h2>
@@ -227,7 +243,7 @@ function Ask({
                     aria-pressed={area === id}
                     onClick={() => {
                       setArea(id);
-                      setPhase("mood");
+                      go("mood");
                     }}
                   >
                     {areaLabel(id)}
@@ -240,7 +256,7 @@ function Ask({
               className={t.skip}
               onClick={() => {
                 setArea("");
-                setPhase("mood");
+                go("mood");
               }}
             >
               Not sure yet, all of Manali
@@ -250,6 +266,7 @@ function Ask({
 
         {phase === "mood" && (
           <>
+            {backButton}
             <h2 id="pf-q" ref={head} tabIndex={-1} className={t.q}>
               {area ? `${areaLabel(area)}, Manali` : where}. Where are you with it?
             </h2>

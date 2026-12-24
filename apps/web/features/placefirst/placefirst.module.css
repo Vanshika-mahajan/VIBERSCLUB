@@ -359,3 +359,24 @@
   outline: 2px solid var(--color-amber);
   outline-offset: 2px;
 }
+
+/* Back on each step of the start (2026-12-24) */
+.back {
+  justify-self: start;
+  align-self: flex-start;
+  text-align: left;
+  min-height: 44px;
+  margin-bottom: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 15px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.back:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
