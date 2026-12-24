@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-25
 
 ## Completed milestones
 - Phase 0 to 2: discovery, PRD, blueprint, ADR-0001 to ADR-0019 (all Accepted; ADR-0013 pending user validation).
@@ -13,6 +13,17 @@
 
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
+
+## 2026-12-25 (12:20 AM IST): backend M0, steps 2, 3 and 5a (staging not live yet)
+
+Rebuilt after the first local copies were lost with an old workspace (never pushed).
+- GitHub checks (`.github/workflows/backend.yml`): lint, formatting, mypy and pytest against a real Postgres with pgvector on every backend change, plus a build of the API image. Branch protection on `main` still needs turning on (repo owner).
+- Sentry and logs (`app/core/observability.py`): off without `SENTRY_DSN`; request bodies, cookies and auth headers are removed before an event leaves. `uv run python -m app.tools.sentry_test` sends a test error.
+- Staging setup: `backend/Dockerfile` (non-root), `render.yaml` (Singapore, migrations before each deploy, traffic only after `/healthz`), database pool 5 + 5 and a 15 s per-query limit.
+- Data design for the new rules approved on 2026-12-10 (Claude Doc "Vibers Club Data Design").
+- Supabase staging project `vibers-club-staging` created by ARPIT in Southeast Asia (Singapore), Data API off.
+- Tests: ruff and mypy clean; pytest 20/20; the image builds, runs migrations and answers `/healthz` locally.
+- Next: merge to `main`, create the Render service from `render.yaml`, set `DATABASE_URL` and `SENTRY_DSN` in Render, send the Sentry test alert.
 
 ## 2026-12-07 (3:00 PM IST): the site opens straight on Home; the intro moves to /intro
 
