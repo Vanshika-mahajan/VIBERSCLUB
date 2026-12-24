@@ -14,10 +14,13 @@ from app.core.config import Settings, get_settings
 from app.core.db import create_engine
 from app.core.errors import register_error_handlers
 from app.core.health import router as health_router
+from app.core.observability import configure_logging, init_sentry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging(settings)
+    init_sentry(settings)
     engine = create_engine(settings.database_url)
 
     @asynccontextmanager
