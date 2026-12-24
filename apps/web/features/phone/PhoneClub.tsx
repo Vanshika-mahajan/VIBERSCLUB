@@ -203,6 +203,7 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
               ))}
             </div>
             {/* step 9 (demo): the posters lead on to the rest, so the part doesn't stop dead */}
+            {more && <CrashMore plans={shown} joined={joined} night={night} onOpen={setPlan} />}
             {more && (
               <button type="button" className={`btn-ghost ${s.morePlans}`} onClick={() => dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }))}>
                 {looking ? "Every plan in the club" : `Every plan in ${pfWhere}`} <span className="arrow" aria-hidden="true">→</span>
@@ -247,6 +248,61 @@ export function PhoneTop({ pass = true }: { pass?: boolean }) {
       )}
       {viber && <ProfileSheet v={viber} onClose={() => setViber(null)} />}
     </div>
+  );
+}
+
+/**
+ * Step 9 (ARPIT, 2026-12-24, "fill Plans you could crash on phone"): under the posters, the plans about to fill
+ * with their seats as dots, who you'd meet across them, and a way to start your own when nothing fits.
+ */
+function CrashMore({ plans: list, joined, night, onOpen }: { plans: Plan[]; joined: string[]; night: boolean; onOpen: (p: Plan) => void }) {
+  const left = (p: Plan) => Math.max(0, p.spots - (joined.includes(p.id) ? 1 : 0));
+  const filling = [...list].filter((p) => left(p) > 0).sort((a, b) => left(a) - left(b)).slice(0, 3);
+  const people = [...new Set(list.flatMap((p) => [p.host, ...p.going]))];
+  const startOne = () => {
+    dispatchEvent(new CustomEvent("vc:open-tab", { detail: "plans" }));
+    setTimeout(() => dispatchEvent(new Event("vc:new-plan")), 120);
+  };
+  return (
+    <>
+      <div className={s.fill}>
+        <h3 className={s.fillHead}>Filling up</h3>
+        <ul>
+          {filling.map((p) => (
+            <li key={p.id}>
+              <button type="button" onClick={() => onOpen(p)}>
+                <span className={s.fillPic} style={bg(p.pic)} aria-hidden="true" />
+                <span className={s.fillText}>
+                  <small>{night ? p.whenNight : p.when}</small>
+                  <b>{p.title}</b>
+                  <span className={s.seats} aria-label={`${left(p)} of ${p.spots + p.going.length + 1} seats left`}>
+                    {Array.from({ length: p.going.length + 1 + p.spots }, (_, i) => (
+                      <i key={i} data-free={i >= p.going.length + 1 + (p.spots - left(p)) || undefined} />
+                    ))}
+                    <em>{left(p) === 1 ? "1 seat left" : `${left(p)} seats left`}</em>
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={s.fillCrowd}>
+        <Faces ids={people.slice(0, 5)} more={people.length > 5 ? people.length - 5 : undefined} />
+        <p>
+          <b>{people.length} Vibers</b> are in these plans. Most still have room for one more.
+        </p>
+      </div>
+      <div className={s.fillHost}>
+        <div>
+          <b>Nothing fits?</b>
+          <span>Start your own. The club will turn up.</span>
+        </div>
+        <button type="button" className="btn" onClick={startOne}>
+          Start a plan
+        </button>
+      </div>
+    </>
   );
 }
 

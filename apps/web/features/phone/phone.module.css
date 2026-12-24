@@ -1091,3 +1091,105 @@
   width: 100%;
   justify-content: center;
 }
+/* step 9 (demo): Plans you could crash, filled in under the posters */
+.fill {
+  margin-top: 22px;
+}
+.fillHead {
+  margin: 0 0 8px;
+  font: 700 1.1rem/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.fill ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-ink);
+}
+.fill li {
+  border-bottom: 1px solid var(--color-line2);
+}
+.fill li > button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.fillPic {
+  width: 64px;
+  height: 64px;
+  background-size: cover;
+  background-position: center;
+}
+.fillText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.fillText small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-ink2);
+}
+.fillText b {
+  font-weight: 650;
+  line-height: 1.2;
+}
+.seats {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.seats i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.seats i[data-free] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.seats em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.fillCrowd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.fillCrowd p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.fillHost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-accent-wash, transparent);
+}
+.fillHost div {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+.fillHost :global(.btn) {
+  white-space: nowrap;
+}
+.fillHost b {
+  font: 700 1.05rem/1.1 var(--font-display);
+}

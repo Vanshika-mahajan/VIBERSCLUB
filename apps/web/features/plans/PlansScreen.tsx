@@ -57,6 +57,12 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
   const [when, setWhen] = useState<When>("all");
   const [kind, setKind] = useState<PlanKind | "all">("all");
   const [composing, setComposing] = useState(false);
+  // "Start a plan" from Home's Plans you could crash (step 9 demo) opens the form here
+  useEffect(() => {
+    const open = () => setComposing(true);
+    addEventListener("vc:new-plan", open);
+    return () => removeEventListener("vc:new-plan", open);
+  }, []);
   const [openId, setOpenId] = useState<string | null>(null);
   const [seatId, setSeatId] = useState<string | null>(null);
   const [flagSpot, setFlagSpot] = useState<string | null>(null);
