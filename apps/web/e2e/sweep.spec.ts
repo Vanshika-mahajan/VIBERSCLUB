@@ -17,7 +17,6 @@ const routes = [
   "/profile",
   "/chats",
   "/chats?with=tashi",
-  "/preview/day",
   "/events",
   "/events/sunrise-jogini",
   "/events/new",

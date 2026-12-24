@@ -200,7 +200,7 @@ function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           <b>Table {c.table}</b>
         </p>
         {c.word === "Pink cassette" ? (
-          <img src="/preview-day/cassette.webp" alt="" className={s.ticketPic} />
+          <img src="/daily/cassette.webp" alt="" className={s.ticketPic} />
         ) : (
           <span className={s.ticketWord} aria-hidden="true">
             {c.word}

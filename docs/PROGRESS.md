@@ -1581,3 +1581,7 @@ Tests: unit 138/138, typecheck OK, lint 0 errors; home, home-v2, place-first, sw
 
 ARPIT: "why there is palette so much, take reference from the given photos to see how the palette is distributed". The reference screens are paper with ink hairlines, one action colour, the yellow only on Events, one soft wash per screen. Colours only, nothing moved: in Mela the tan card fills become paper; marigold stays on main buttons and the Events slot; magenta marks where you are (tab lines, bar and bell badges, story rings, live tick); photo time badges are paper; This or that, tags, poll bars and avatars use one soft pink wash; toasts are ink. New tokens --color-mark, --color-on-mark, --color-badge, --color-pick, --color-on-pick, each with the old colour as fallback so other palettes are unchanged. Mela Nights follows the same rule.
 Tests: typecheck OK, lint 0 errors; sweep, palette, home: 106 passed, 2 failed ("API OK", needs the backend).
+
+## 2026-12-24: /preview/day removed (ARPIT said yes)
+
+Removed the standalone demo (features/dayout, app/preview/day, public/preview-day). The table card picture moved to public/daily/cassette.webp, which Home uses. Sweep: 77 passed, 1 flaky (/preview/daily caught the live ticker mid-slide; 24/24 on repeat).
