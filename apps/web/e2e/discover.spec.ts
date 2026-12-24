@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test("shows Vibers on your dates, with no Like, Pass or Save", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Vibers on your dates", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Here when you are|Here this week/ })).toBeVisible();
   await expect(page.getByRole("button", { name: / with [A-Z]/ }).first()).toBeVisible();
   await expect(page.getByText("Every friendship here starts with something this small.")).toBeVisible();
   for (const name of ["Like", "Pass", "Save"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);

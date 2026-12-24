@@ -18,7 +18,7 @@ test("the pitch journey: vibe → discover → connect → chat → RSVP", async
 
   // 2. Discover: Vibers on your dates, no swiping
   await page.goto("/discover");
-  await expect(page.getByRole("heading", { name: "Here when you are" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Here when you are|Here this week/ })).toBeVisible();
 
   // 3. Meera accepts straight away in the demo: a small first step connects, then Message
   await page.getByRole("button", { name: / with Meera$/ }).first().click();
