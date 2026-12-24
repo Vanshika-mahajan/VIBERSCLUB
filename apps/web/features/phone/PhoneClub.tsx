@@ -1,5 +1,6 @@
 "use client";
 
+import { useNextDemo } from "@/features/daily/NextDemo";
 import { ChatDoor, openGroupChat } from "./chatDoor";
 import { Block } from "@/features/bar/block";
 import Link from "next/link";
@@ -451,6 +452,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const [cards, setCards] = useState<Card[]>(sampleCards);
   const [planned, setPlanned] = useState<string[]>([]);
   const [caught, setCaught] = useState(false);
+  const demo = useNextDemo();
   const [sent, setSent] = useState<string[]>([]);
   const [mineFeed, setMineFeed] = useState<({ kind: "msg"; text: string } | { kind: "card"; id: string })[]>([]);
   const [making, setMaking] = useState(false);
@@ -478,7 +480,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
         p={c}
         onVote={(i) => update(c.id, (x) => ({ ...(x as Poll), my: (x as Poll).my === i ? null : i }))}
         onPlan={
-          planned.includes(c.id)
+          !demo || planned.includes(c.id)
             ? undefined
             : (leader) => {
                 // the poll's leading answer becomes a count-me-in card everyone can join
@@ -564,6 +566,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
               Coincidence is a strong word.
             </p>
             <p className={s.groupNote}>You joined today. You can read back 7 days, nothing older.</p>
+            {demo && (
             <div className={s.task} role="group" aria-label="Catch-up">
               <div className={s.row}>
                 <b>Vibey&apos;s catch-up</b>
@@ -578,6 +581,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
                 </span>
               )}
             </div>
+            )}
             {cards.slice(0, 1).map(card)}
             <div className={s.msgs}>
               {groupLines.map((m) => (

@@ -39,7 +39,7 @@ export function PhoneTabBar() {
   // on /preview (Club now as Home, 2026-12-19) the bar opens the preview screens
   if (pathname === "/preview") return <PreviewBar base={pathname} />;
   // the phone preview keeps Home, Plans and Vibers on its own page, not the old /home (2026-12-20)
-  if (pathname === "/preview/phone/app" || pathname === "/home") return <PreviewBar base={pathname} phone />;
+  if (pathname === "/preview/phone/app" || pathname === "/home" || pathname === "/preview/home") return <PreviewBar base={pathname} phone />;
   return <HomeBar pathname={pathname} />;
 }
 

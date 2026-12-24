@@ -31,7 +31,7 @@ const reduced = () =>
 export function Contents() {
   const pathname = usePathname();
   // /preview is Home with the Vibers Connect polish, so the contents act as on Home
-  const home = pathname === "/home" || pathname === "/home-classic" || pathname === "/preview";
+  const home = pathname === "/home" || pathname === "/preview/home" || pathname === "/home-classic" || pathname === "/preview";
   const [dock, setDock] = useState(!home);
   // the chapter you are reading: an anchor in the contents, while it is on this page
   const [at, setAt] = useState<string | null>(null);

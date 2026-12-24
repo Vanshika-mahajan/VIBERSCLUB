@@ -43,7 +43,7 @@ export function TopBar() {
         {/* themes, /preview only like the palette itself (2026-12-20) */}
         {!pathname?.startsWith("/preview/profile-v2") && !pathname?.startsWith("/home-classic") && <ThemeButton />}
         {/* Vibey's den moved to your profile for now (ARPIT, 2026-12-21) */}
-        {(pathname === "/home" || pathname === "/preview") && <Bell />}
+        {(pathname === "/home" || pathname === "/preview" || pathname === "/preview/home") && <Bell />}
         <Link
           href="/profile"
           className="vc-profile__button"

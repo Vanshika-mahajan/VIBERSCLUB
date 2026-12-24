@@ -1,6 +1,7 @@
 "use client";
 
 import { AskVibey, StayInTouch, TableCardButton } from "./Extras";
+import { useNextDemo } from "./NextDemo";
 import { usePlanWhere } from "@/features/placefirst/facts";
 import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { usePhone } from "@/features/phone/phone";
 import { useTrip } from "@/features/phone/trip";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { ReactNode } from "react";
 import { Avatar, toast } from "@/components/ui";
 import { portrait } from "@/features/club/shared";
 import { useNow } from "@/features/live/live";
@@ -61,7 +63,7 @@ export function TodayInTheClub() {
           {/* the phone bottom bar shows these groups one at a time, as block tabs (ARPIT, 2026-12-22) */}
           <Block id="t-fresh">
           {/* from ARPIT's screens (2026-12-24), added on top of what was here */}
-          <AskVibey now={now} />
+          <AskOnDemo now={now} />
           <Stories now={now} />
           <UpNext now={now} />
           <div className={s.grid}>
@@ -307,7 +309,7 @@ function UpNext({ now }: { now: number }) {
           </Link>
         )}
       </div>
-      {said === "good" && was && <StayInTouch plan={was} />}
+      {said === "good" && was && <OnDemo><StayInTouch plan={was} /></OnDemo>}
       </>
     );
   if (done)
@@ -335,7 +337,7 @@ function UpNext({ now }: { now: number }) {
           ))}
         </span>
       </div>
-      {next && <TableCardButton plan={next} />}
+      {next && <OnDemo><TableCardButton plan={next} /></OnDemo>}
       </>
     );
   if (!next)
@@ -361,7 +363,7 @@ function UpNext({ now }: { now: number }) {
       <span className={s.upWhen}>{left}</span>
     </button>
     {/* how the group finds each other at the meeting point (ARPIT's screens, 2026-12-24) */}
-    <TableCardButton plan={next} />
+    <OnDemo><TableCardButton plan={next} /></OnDemo>
     </>
   );
 }
@@ -709,4 +711,12 @@ function DatesNow() {
       </button>
     </form>
   );
+}
+
+/* the new ideas show only on the /preview/home demo until ARPIT approves them */
+function OnDemo({ children }: { children: ReactNode }) {
+  return useNextDemo() ? <>{children}</> : null;
+}
+function AskOnDemo({ now }: { now: number }) {
+  return useNextDemo() ? <AskVibey now={now} /> : null;
 }

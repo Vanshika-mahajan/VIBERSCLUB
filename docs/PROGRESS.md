@@ -1585,3 +1585,7 @@ Tests: typecheck OK, lint 0 errors; sweep, palette, home: 106 passed, 2 failed (
 ## 2026-12-24: /preview/day removed (ARPIT said yes)
 
 Removed the standalone demo (features/dayout, app/preview/day, public/preview-day). The table card picture moved to public/daily/cassette.webp, which Home uses. Sweep: 77 passed, 1 flaky (/preview/daily caught the live ticker mid-slide; 24/24 on repeat).
+
+## 2026-12-24: unapproved round moved off /home to /preview/home
+
+ARPIT: "i asked for the demo first ... move the changes suggested rn to the preview, i havent approved those changes yet". /home is back to how it was before these two rounds (place-first start and the Chats tab stay). The new ideas from the screens and Mela spread like the screens now show only at /preview/home (NextDemoBox: a context flag plus html[data-demo="next"], which scopes the palette tokens). Tests: sweep (with /preview/home), home, place-first: 97 passed, 2 failed ("API OK", needs the backend).

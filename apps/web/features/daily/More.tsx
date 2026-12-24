@@ -1,6 +1,7 @@
 "use client";
 
 import { useWhy } from "./Extras";
+import { useNextDemo } from "./NextDemo";
 import { openGroupChat } from "@/features/phone/chatDoor";
 import { useTripFacts } from "@/features/placefirst/facts";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -64,6 +65,7 @@ function Slot({ now, onClose }: { now: number; onClose: () => void }) {
   const join = useJoin();
   const ps = usePlansState();
   const why = useWhy();
+  const demo = useNextDemo();
   const [spin, setSpin] = useState(0);
   const [landed, setLanded] = useState(false);
   const pick = plans.length ? seed(`${now}-${spin}`) % plans.length : 0;
@@ -119,9 +121,11 @@ function Slot({ now, onClose }: { now: number; onClose: () => void }) {
                   </p>
                   <p className={m.slotLine}>{storyLine[p.kind]}</p>
                   {/* why the slot landed here (ARPIT's screens, 2026-12-24) */}
-                  <p className={m.slotWhy}>
-                    <b>Why this one?</b> {why(p)}
-                  </p>
+                  {demo && (
+                    <p className={m.slotWhy}>
+                      <b>Why this one?</b> {why(p)}
+                    </p>
+                  )}
                   {isIn(ps, p) ? (
                     <p className={m.slotDone}>You&apos;re in. Boredom: defeated.</p>
                   ) : (
