@@ -33,7 +33,15 @@ test("Connect (with a first chat idea), then Message once they accept", async ({
 test("people from a plan you joined show under In your plans", async ({ page }) => {
   await expect(page.getByText(/Join a plan and the people in it show up here/)).toBeHidden();
   await page.goto("/plans");
-  await page.getByRole("region", { name: "Open plans" }).getByRole("button", { name: /^Join Momos/ }).click();
+  // Momos may lead as the big "Find a group" card (2026-12-24), or sit in the list
+  await page.getByRole("button", { name: /^Join Momos|Meet them/ }).first().waitFor();
+  const lead = page.getByRole("region", { name: "Find a group" });
+  if (await lead.getByRole("heading", { name: /Momos/ }).count()) {
+    await lead.getByRole("button", { name: /Meet them/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /Join this group/ }).click();
+  } else {
+    await page.getByRole("region", { name: "Open plans" }).getByRole("button", { name: /^Join Momos/ }).click();
+  }
   await page.keyboard.press("Escape");
   await page.goto("/discover");
   await expect(page.getByText("In Momos at the bridge stall").first()).toBeVisible();

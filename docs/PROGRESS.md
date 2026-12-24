@@ -1613,3 +1613,8 @@ ARPIT (via the place-first thread): sending a message in Home's group chat previ
 - Chats lists a row for every plan you're in (features/plans/PlanGroupRows.tsx), under the trip's group chat; a row opens the plan's chat.
 - toast() takes an optional action; a host's approval says "Open the chat", which opens that plan's chat.
 Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo, discover: 132 passed, the known two fail, /preview/bar/app flaked once (6/6 on repeat).
+
+## 2026-12-24 8:11 PM IST: steps 1 to 8 and the group chat changes moved to /home (ARPIT, "move to /home")
+
+NextDemo's context now defaults to DEMO_STEP, so /home and /preview/home are the same until the next round; PARKED extras (Ask Vibey, Why this one, catch-up, Mela spread) stay off. e2e/discover.spec joins Momos through the Find a group card when Momos leads.
+Tests: unit 138/138, typecheck OK; full e2e 197 passed, 10 failed: all known (entry door tests, "API OK", "a woman's plan needs her approval") plus discover's join test, fixed and now 9/9.

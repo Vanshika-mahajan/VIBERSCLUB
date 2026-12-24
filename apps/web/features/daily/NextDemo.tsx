@@ -13,7 +13,9 @@ import { createContext, useContext, type ReactNode } from "react";
 export const DEMO_STEP = 8;
 export const PARKED = 99;
 
-const NextDemo = createContext(0);
+// ARPIT (2026-12-24 8:11 PM IST, "move to /home"): steps 1 to 8 and the group chat changes are approved, so
+// they are on everywhere now; /preview/home is the same as /home until the next round. PARKED stays off.
+const NextDemo = createContext(DEMO_STEP);
 
 /** true when the demo has reached this step */
 export const useStep = (step: number) => useContext(NextDemo) >= step;
