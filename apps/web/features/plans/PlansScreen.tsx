@@ -39,6 +39,8 @@ import {
 } from "@/lib/demo/plans";
 import { useToday } from "@/lib/demo/useToday";
 import { NewPlanForm } from "./NewPlanForm";
+import { FindGroup } from "./FindGroup";
+import { useStep } from "@/features/daily/NextDemo";
 import { nameOf, PlanChat } from "./PlanChat";
 import { Sheet } from "./Sheet";
 
@@ -89,6 +91,10 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
     // your area of Manali first, then nearest; nothing is hidden (2026-12-24)
     .sort((a, b) => near(a) - near(b) || a.startsAt - b.startsAt);
   const current = plans.find((p) => p.id === openId);
+  // step 1 of ARPIT's screens (demo only): the open plan with the fewest seats left, as one big card
+  const step1 = useStep(1);
+  const leftOf = (p: Plan) => liveSpotsLeft(spotsLeft(s, p), live.extra[p.id]);
+  const lead = step1 ? [...open].filter((p) => leftOf(p) > 0 && p.startsAt < midnight).sort((a, b) => leftOf(a) - leftOf(b) || a.startsAt - b.startsAt)[0] : undefined;
 
   // the demo's hosts approve a request after a moment (a woman's plan: she picks who joins)
   useEffect(() => {
@@ -200,11 +206,12 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           ))}
         </div>
 
+        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} />}
         {!today ? null : open.length === 0 ? (
           <Empty>No open plans like that right now. Post one, and people nearby will see it.</Empty>
         ) : (
           <ul className="border-t border-line">
-            {open.map((p) => (
+            {open.filter((p) => p !== lead).map((p) => (
               <PlanRow key={p.id} plan={p} now={now} left={liveSpotsLeft(spotsLeft(s, p), isIn(s, p) ? undefined : live.extra[p.id])} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
             ))}
           </ul>
@@ -264,11 +271,12 @@ export function PlansScreen({ inline = false }: { inline?: boolean } = {}) {
           ))}
         </div>
 
+        {today && lead && <FindGroup plan={lead} left={leftOf(lead)} now={now} />}
         {!today ? null : open.length === 0 ? (
           <Empty>No open plans like that right now. Post one, and people nearby will see it.</Empty>
         ) : (
           <ul className="border-t border-line">
-            {open.map((p) => (
+            {open.filter((p) => p !== lead).map((p) => (
               <PlanRow key={p.id} plan={p} now={now} left={liveSpotsLeft(spotsLeft(s, p), isIn(s, p) ? undefined : live.extra[p.id])} asked={journey.asked.includes(p.id)} onJoin={() => join(p)} onFlag={() => setFlagSpot(p.spot)} />
             ))}
           </ul>

@@ -1,22 +1,25 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * The next round, shown only at /preview/home until ARPIT approves it (2026-12-24, "i asked for the demo first"):
- * the new ideas from ARPIT's screens and Mela spread like those screens (html[data-demo="next"] in globals.css).
+ * ARPIT's screens, added to Home one step at a time (2026-12-24: "i want to add everything one at a time and it
+ * should look planned"). Each step shows only at /preview/home until ARPIT approves it.
+ * 1 Find a group · 2 Take a seat · 3 Pick a song, say hello · 4 Group chat · 5 Find your group (table card)
+ * 6 Vote together · 7 The next plan · 8 Group photo, stay in touch.
+ * Earlier extras (Ask Vibey, "Why this one?") and Mela spread like the screens (html[data-demo="next"] in
+ * globals.css) are parked: kept in the code, shown nowhere.
  */
-const NextDemo = createContext(false);
+export const DEMO_STEP = 1;
+export const PARKED = 99;
 
-export const useNextDemo = () => useContext(NextDemo);
+const NextDemo = createContext(0);
+
+/** true when the demo has reached this step */
+export const useStep = (step: number) => useContext(NextDemo) >= step;
+/** the old name: true on the demo at all */
+export const useNextDemo = () => useContext(NextDemo) > 0;
 
 export function NextDemoBox({ children }: { children: ReactNode }) {
-  useEffect(() => {
-    const html = document.documentElement;
-    html.dataset.demo = "next";
-    return () => {
-      delete html.dataset.demo;
-    };
-  }, []);
-  return <NextDemo.Provider value={true}>{children}</NextDemo.Provider>;
+  return <NextDemo.Provider value={DEMO_STEP}>{children}</NextDemo.Provider>;
 }

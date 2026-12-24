@@ -1,7 +1,7 @@
 "use client";
 
 import { useWhy } from "./Extras";
-import { useNextDemo } from "./NextDemo";
+import { PARKED, useStep } from "./NextDemo";
 import { openGroupChat } from "@/features/phone/chatDoor";
 import { useTripFacts } from "@/features/placefirst/facts";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -65,7 +65,7 @@ function Slot({ now, onClose }: { now: number; onClose: () => void }) {
   const join = useJoin();
   const ps = usePlansState();
   const why = useWhy();
-  const demo = useNextDemo();
+  const demo = useStep(PARKED);
   const [spin, setSpin] = useState(0);
   const [landed, setLanded] = useState(false);
   const pick = plans.length ? seed(`${now}-${spin}`) % plans.length : 0;

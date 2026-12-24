@@ -1,7 +1,7 @@
 "use client";
 
 import { AskVibey, StayInTouch, TableCardButton } from "./Extras";
-import { useNextDemo } from "./NextDemo";
+import { PARKED, useStep } from "./NextDemo";
 import { usePlanWhere } from "@/features/placefirst/facts";
 import { useTripFacts } from "@/features/placefirst/facts";
 import Link from "next/link";
@@ -309,7 +309,7 @@ function UpNext({ now }: { now: number }) {
           </Link>
         )}
       </div>
-      {said === "good" && was && <OnDemo><StayInTouch plan={was} /></OnDemo>}
+      {said === "good" && was && <OnDemo step={8}><StayInTouch plan={was} /></OnDemo>}
       </>
     );
   if (done)
@@ -337,7 +337,7 @@ function UpNext({ now }: { now: number }) {
           ))}
         </span>
       </div>
-      {next && <OnDemo><TableCardButton plan={next} /></OnDemo>}
+      {next && <OnDemo step={5}><TableCardButton plan={next} /></OnDemo>}
       </>
     );
   if (!next)
@@ -363,7 +363,7 @@ function UpNext({ now }: { now: number }) {
       <span className={s.upWhen}>{left}</span>
     </button>
     {/* how the group finds each other at the meeting point (ARPIT's screens, 2026-12-24) */}
-    <OnDemo><TableCardButton plan={next} /></OnDemo>
+    <OnDemo step={5}><TableCardButton plan={next} /></OnDemo>
     </>
   );
 }
@@ -713,10 +713,10 @@ function DatesNow() {
   );
 }
 
-/* the new ideas show only on the /preview/home demo until ARPIT approves them */
-function OnDemo({ children }: { children: ReactNode }) {
-  return useNextDemo() ? <>{children}</> : null;
+/* ARPIT's screens, one step at a time, only on the /preview/home demo until approved (features/daily/NextDemo.tsx) */
+function OnDemo({ step, children }: { step: number; children: ReactNode }) {
+  return useStep(step) ? <>{children}</> : null;
 }
 function AskOnDemo({ now }: { now: number }) {
-  return useNextDemo() ? <AskVibey now={now} /> : null;
+  return useStep(PARKED) ? <AskVibey now={now} /> : null;
 }

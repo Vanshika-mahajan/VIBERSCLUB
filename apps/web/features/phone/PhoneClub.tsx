@@ -1,6 +1,6 @@
 "use client";
 
-import { useNextDemo } from "@/features/daily/NextDemo";
+import { PARKED, useStep } from "@/features/daily/NextDemo";
 import { ChatDoor, openGroupChat } from "./chatDoor";
 import { Block } from "@/features/bar/block";
 import Link from "next/link";
@@ -452,7 +452,8 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
   const [cards, setCards] = useState<Card[]>(sampleCards);
   const [planned, setPlanned] = useState<string[]>([]);
   const [caught, setCaught] = useState(false);
-  const demo = useNextDemo();
+  const demo = useStep(PARKED);
+  const voteStep = useStep(6);
   const [sent, setSent] = useState<string[]>([]);
   const [mineFeed, setMineFeed] = useState<({ kind: "msg"; text: string } | { kind: "card"; id: string })[]>([]);
   const [making, setMaking] = useState(false);
@@ -480,7 +481,7 @@ function GroupChat({ onOpen }: { onOpen: (v: Viber) => void }) {
         p={c}
         onVote={(i) => update(c.id, (x) => ({ ...(x as Poll), my: (x as Poll).my === i ? null : i }))}
         onPlan={
-          !demo || planned.includes(c.id)
+          !voteStep || planned.includes(c.id)
             ? undefined
             : (leader) => {
                 // the poll's leading answer becomes a count-me-in card everyone can join

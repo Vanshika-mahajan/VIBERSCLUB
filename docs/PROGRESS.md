@@ -1589,3 +1589,9 @@ Removed the standalone demo (features/dayout, app/preview/day, public/preview-da
 ## 2026-12-24: unapproved round moved off /home to /preview/home
 
 ARPIT: "i asked for the demo first ... move the changes suggested rn to the preview, i havent approved those changes yet". /home is back to how it was before these two rounds (place-first start and the Chats tab stay). The new ideas from the screens and Mela spread like the screens now show only at /preview/home (NextDemoBox: a context flag plus html[data-demo="next"], which scopes the palette tokens). Tests: sweep (with /preview/home), home, place-first: 97 passed, 2 failed ("API OK", needs the backend).
+
+## 2026-12-24: ARPIT's screens, one step at a time (step 1, Find a group)
+
+ARPIT: "i want to add everything one at a time and it should look planned, it should compliment with what we have today". Plan of 8 steps in the order a Viber lives them (features/daily/NextDemo.tsx, DEMO_STEP). /preview/home shows steps up to DEMO_STEP; /home shows none until ARPIT approves. The earlier extras (Ask Vibey, Why this one, catch-up) and the Mela spread are parked (PARKED), kept in code. Table card waits for step 5, Make it a plan for step 6, Stay in touch for step 8.
+Step 1 (features/plans/FindGroup.tsx): above Open plans, "Find a group": today's open plan with the fewest seats left as one big card (photo with seats left, title and time on a soft wash, one line, faces "3 of 5", Meet them opens the host's profile until step 2). That plan leaves the list below so it isn't shown twice; the list is otherwise unchanged.
+Tests: unit 138/138, typecheck OK, lint 0 errors; sweep, home, home-v2, demo: 124 passed, the known two fail ("API OK", "a woman's plan needs her approval").
