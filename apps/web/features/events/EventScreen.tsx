@@ -8,6 +8,7 @@ import { useToday } from "@/lib/demo/useToday";
 import { areas, interestById } from "@/lib/taxonomy";
 import { ShareEvent } from "./ShareEvent";
 import { HostReviews } from "./HostReviews";
+import { AfterEvent } from "./AfterEvent";
 
 export function EventScreen({ id }: { id: string }) {
   const hosted = useDemo((s) => s.hosted);
@@ -88,6 +89,7 @@ export function EventScreen({ id }: { id: string }) {
             ))}
           </ul>
           {mine && today && <HostReviews e={e} today={today} />}
+          {!mine && rsvp === "going" && today && <AfterEvent e={e} today={today} />}
         </div>
         <aside className="card h-fit space-y-4 p-5" aria-label="Join this event">
           <div className="flex items-baseline justify-between">

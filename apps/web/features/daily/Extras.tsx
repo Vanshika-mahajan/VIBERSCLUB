@@ -6,13 +6,13 @@ import { genderOf } from "@/lib/demo/journey";
 import { joinRule } from "@/lib/demo/trust";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { toast } from "@/components/ui";
 import { firstName, viberById } from "@/lib/demo/people";
 import { allPlans, isIn, planStatus, usePlansState, type Plan } from "@/lib/demo/plans";
 import { useDemo } from "@/lib/demo/store";
 import { interestById } from "@/lib/taxonomy";
 import { useJoin } from "./Today";
-import { seed, storyLine } from "./daily";
+import { planPhoto, seed, storyLine } from "./daily";
+import { StayInTouch as Touch } from "@/features/plans/StayInTouch";
 import m from "./more.module.css";
 import s from "./today.module.css";
 
@@ -225,49 +225,6 @@ export function TableCard({ plan, onClose }: { plan: Plan; onClose: () => void }
 /* ---------- Stay in touch? after a plan that went well ---------- */
 
 export function StayInTouch({ plan }: { plan: Plan }) {
-  const ids = [plan.hostId, ...plan.goingIds].filter((id) => viberById[id]).slice(0, 4);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [saved, setSaved] = useState(false);
-  if (!ids.length) return null;
-  if (saved)
-    return (
-      <p className={s.touchDone} role="status">
-        Saved. If they pick you too, a chat opens. Nobody sees who you didn&apos;t pick.
-      </p>
-    );
-  return (
-    <section className={s.touch} aria-label="Stay in touch">
-      <b>Stay in touch?</b>
-      <small>Chat opens only if you both say yes. Your choices stay private.</small>
-      <ul>
-        {ids.map((id) => {
-          const v = viberById[id];
-          const on = picked.includes(id);
-          return (
-            <li key={id}>
-              <span>{firstName(v)}</span>
-              <button
-                type="button"
-                className={s.hi}
-                aria-pressed={on}
-                onClick={() => setPicked(on ? picked.filter((x) => x !== id) : [...picked, id])}
-              >
-                {on ? "✓ Picked" : "Pick"}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <button
-        type="button"
-        className={s.upGo}
-        onClick={() => {
-          setSaved(true);
-          if (picked.length) toast(`Saved. ${picked.length === 1 ? "If they say" : "Anyone who says"} yes too, you can chat.`);
-        }}
-      >
-        Save my choices <span className="arrow" aria-hidden="true">→</span>
-      </button>
-    </section>
-  );
+  // the one Stay in touch, shared with plan chats and events (ARPIT, 2026-12-24)
+  return <Touch id={`plan-${plan.id}`} people={[plan.hostId, ...plan.goingIds]} photo={planPhoto(plan)} />;
 }
