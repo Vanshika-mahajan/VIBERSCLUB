@@ -1,6 +1,6 @@
 # Progress
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-29
 
 ## Completed milestones
 - Phase 0 to 2: discovery, PRD, blueprint, ADR-0001 to ADR-0019 (all Accepted; ADR-0013 pending user validation).
@@ -13,6 +13,16 @@
 
 ## Current milestone
 M0 Foundations. **Plan changed on 2026-10-26: website first** ([ADR-0020](adr/0020-mobile-first-website-first.md)). M0a and M0b are done, plus the Discover design step. Next: M0c (CI and staging deploys).
+
+## 2026-12-29 (6:56 PM IST): backend M0 done, staging is live
+
+- Render staging `vibers-club-api-staging` (free plan, Singapore) is live and connected to Supabase: `https://vibers-club-api-staging.onrender.com/healthz` returns `{"status":"ok","database":"ok"}`. Migrations ran on Supabase at start.
+- Free plan for now (ARPIT, 2026-12-29): it sleeps after 15 minutes idle and has no pre-deploy step, so `backend/scripts/start-with-migrations.sh` runs `alembic upgrade head` and then uvicorn. Switch to Starter before launch (see the comment in `render.yaml`).
+- Fixes found while deploying: Render runs `dockerCommand` without a shell, so the inline `sh -c "a && b"` exited with 127 (PR 7 moved it into the script); the `[YOUR-PASSWORD]` brackets had been left in `DATABASE_URL` (fixed in Render).
+- Sentry project `vibersclub` (US region) set in Render as `SENTRY_DSN`. The test error `SentryTestError` (VIBERSCLUB-1) arrived in Sentry, sent from ARPIT's Mac because Render's shell is paid.
+- Tests: CI green on PR 6 and PR 7 (backend + image); start script checked locally against Postgres 16 (migrations, then `/healthz` ok).
+- Known: phone push for Sentry alerts not confirmed yet; `CORS_ALLOWED_ORIGINS` is still `http://localhost:3000`; branch protection on `main`; delete the old eu-west-1 Supabase project.
+- Next: M1, sign-up and accounts.
 
 ## 2026-12-25 (12:20 AM IST): backend M0, steps 2, 3 and 5a (staging not live yet)
 
