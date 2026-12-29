@@ -20,7 +20,8 @@ services:
         - backend/**
     # The free plan has no pre-deploy step, so migrations run when the container
     # starts. A failed migration stops the start, and Render keeps the old version.
-    dockerCommand: sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'"
+    # A plain script, because Render passes this command without a shell.
+    dockerCommand: sh scripts/start-with-migrations.sh
     # Render switches traffic only once this answers 200.
     healthCheckPath: /healthz
     autoDeploy: true

@@ -22,6 +22,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
+COPY scripts ./scripts
 
 # Never run as root inside the container.
 RUN useradd --create-home --uid 10001 vibers
