@@ -10,14 +10,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.core.auth import TokenVerifier
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine
 from app.core.errors import register_error_handlers
 from app.core.health import router as health_router
 from app.core.observability import configure_logging, init_sentry
+from app.modules.identity.router import router as identity_router
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, token_verifier: TokenVerifier | None = None
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
     init_sentry(settings)
@@ -37,6 +41,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+    if token_verifier is None and settings.supabase_url:
+        token_verifier = TokenVerifier.for_supabase(settings.supabase_url)
+    app.state.token_verifier = token_verifier
 
     # Browsers only let the website call the API if the API names the website's origin.
     # Auth uses the Authorization header (not cookies), so credentials stay off.
@@ -48,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(identity_router)
     return app
 
 

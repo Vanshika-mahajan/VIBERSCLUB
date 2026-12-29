@@ -11,15 +11,17 @@ from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+import app.modules.identity.models  # noqa: F401 - registers the tables on Base.metadata
 from app.core.config import get_settings
+from app.core.models import Base
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
-# No ORM models yet; later milestones set this to the shared SQLAlchemy metadata
-# so `alembic revision --autogenerate` can compare models with the database.
-target_metadata = None
+# The shared metadata, so `alembic revision --autogenerate` can compare models with
+# the database. Migrations themselves are still written and reviewed by hand.
+target_metadata = Base.metadata
 
 
 def _database_url() -> str:

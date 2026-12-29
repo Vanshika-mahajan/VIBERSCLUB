@@ -22,6 +22,16 @@ async def _fetch_state() -> tuple[bool, set[str]]:
     return bool(has_schema), extensions
 
 
+async def _has_users_table() -> bool:
+    engine = create_async_engine(TEST_DATABASE_URL)
+    async with engine.connect() as conn:
+        found = (
+            await conn.execute(text("select to_regclass('app.users') is not null"))
+        ).scalar_one()
+    await engine.dispose()
+    return bool(found)
+
+
 def test_upgrade_downgrade_upgrade_round_trip() -> None:
     config = alembic_config()
 
@@ -29,6 +39,7 @@ def test_upgrade_downgrade_upgrade_round_trip() -> None:
     has_schema, extensions = asyncio.run(_fetch_state())
     assert has_schema
     assert {"vector", "citext"} <= extensions
+    assert asyncio.run(_has_users_table())
 
     command.downgrade(config, "base")
     has_schema, _ = asyncio.run(_fetch_state())
